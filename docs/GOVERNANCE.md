@@ -1,0 +1,63 @@
+# TuxBuddy 组织治理（GOVERNANCE）
+
+> 状态：生效中（随组织演进滚动修订）· 最后核对：2026-12-13
+
+本文定义 TuxBuddy 组织（github.com/TuxBuddy）的决策机制、评审流程、贡献与发布规则。组织级架构见 [ARCHITECTURE.md](./ARCHITECTURE.md)，版本演进见 [ROADMAP.md](./ROADMAP.md)，跨仓兼容规则见 [COMPATIBILITY.md](./COMPATIBILITY.md)，安全问题见 [SECURITY.md](./SECURITY.md)。
+
+## 1. 仓库地图与所有权
+
+| 仓库 | 定位 | 维护归属 |
+| --- | --- | --- |
+| [TuxBuddy/TuxBuddy](https://github.com/TuxBuddy/TuxBuddy) | 组织品牌、治理文档、统一契约规范（本仓） | 组织维护者 |
+| [tuxbuddy.github.io](https://github.com/TuxBuddy/tuxbuddy.github.io) | 官网（纯静态，无构建） | 组织维护者 |
+| [manage-service](https://github.com/TuxBuddy/manage-service) | 控制面服务（Go） | manage 套件维护者 |
+| [manage-agent](https://github.com/TuxBuddy/manage-agent) | 受管节点 Agent（Go） | manage 套件维护者 |
+| [manage-frontend](https://github.com/TuxBuddy/manage-frontend) | 控制台前端（Vue 3） | manage 套件维护者 |
+| [manage](https://github.com/TuxBuddy/manage) | manage 套件部署物与文档站 | manage 套件维护者 |
+| [ai-service](https://github.com/TuxBuddy/ai-service) | AI 服务（Go：会话/工具编排/诊断/MCP） | AI 套件维护者 |
+| [ai-agent](https://github.com/TuxBuddy/ai-agent) | 终端 TUI Agent（Go） | AI 套件维护者 |
+| [ai](https://github.com/TuxBuddy/ai) | AI 套件部署仓与产品站 | AI 套件维护者 |
+| [system-monitor](https://github.com/TuxBuddy/system-monitor) | Linux 主机观测与诊断（Rust + MCP） | system-monitor 维护者 |
+| [bianque](https://github.com/TuxBuddy/bianque) | 存量组件（迁移/退役评估中） | 组织维护者 |
+
+规则：
+
+- 每个仓库至少一名具名维护者，对本仓代码与发版负责；维护者变更需在组织级记录。
+- 跨两仓以上的改动（契约、协议、语义），必须先在本仓走 RFC/规范评审（见 §3），再分仓实现。
+
+## 2. 决策分层
+
+| 层级 | 内容 | 载体 | 评审方 |
+| --- | --- | --- | --- |
+| L1 仓库内 | 本仓实现细节、bug 修复、文档同步 | 普通 issue + PR | 本仓维护者 |
+| L2 跨仓契约 | Resource / Task / Evidence / Capability 四套契约、协议字段、状态机语义 | 本仓 `docs/specs/` 规范 + RFC | 组织级评审 |
+| L3 组织方向 | 路线图阶段、新仓库/新平面、许可证与合规 | 组织评审会 → issue + ADR | 组织维护者 |
+
+- 组织级评审结论必须落为 issue（追踪）与文档（结论），不留在会外记录里。
+- 路线图只引用 issue，不复制内容；阶段推进以 issue 关闭为准。
+
+## 3. RFC 与 ADR 流程
+
+- **RFC**（`RFCs/`）：任何跨仓契约变更、破坏性协议变更、新增平面组件，先提 RFC。生命周期：`Draft → Review → Accepted/Rejected → Implemented`。模板见 [RFCs/template.md](./RFCs/template.md)。
+- **ADR**（`ADRs/`）：已做决策的留档（含背景、备选、后果），编号递增、只增不改（推翻用新 ADR 标记 supersede）。模板见 [ADRs/template.md](./ADRs/template.md)。
+- 已采纳的契约语义写入 `docs/specs/`；规范与实现 issue 双向引用（规范里列实现 issue，实现 issue 里回链规范）。
+
+## 4. 贡献流程
+
+1. Fork 或特性分支（分支名建议 `feat/...`、`docs/...`、`fix/...`），不从 `main` 直接提交。
+2. Commit message 遵循各仓现行约定（如 `docs(xxx): 摘要` / `feat(scope): 摘要`），一次提交一个主题。
+3. PR 必须关联 issue；跨仓 PR 在描述中互链。
+4. 评审标准：正确性、与组织文档/契约一致性、安全边界（见 SECURITY.md）、不引入"重复建设"（见 ARCHITECTURE.md §6）。
+5. CI 绿（构建、单测、lint）方可合并；无 CI 的仓库由维护者手动验证并在 PR 说明验证方式。
+
+## 5. 发布流程
+
+- 各仓独立版本与 Release；manage 套件与 AI 套件的**跨仓组合分发**以统一发行清单为准（见 [COMPATIBILITY.md](./COMPATIBILITY.md)，由 tuxbuddy/manage#1 落地 `release.yaml`）。
+- 发布物完整性要求：sha256 校验和必备；仓库元数据 GPG 签名（manage-service 已实现）；SBOM 与制品签名按 tuxbuddy/manage#3 推进。
+- 破坏性变更不得随常规版本发布，须走 RFC + 兼容窗口（见 COMPATIBILITY.md §5）。
+
+## 6. 文档维护机制
+
+- 本仓 `docs/` 是组织级文档的唯一权威来源；各仓 README 应链接组织级架构与路线图（逐仓补齐，追踪于 tuxbuddy/TuxBuddy#1 验收项）。
+- 文档与实现漂移通过两种方式修正：实现变更的 PR 同步更新对应文档；组织级评审定期核对（docs 与各仓当前实现一致性）。
+- **如实原则**：文档不得声称未实现的能力；未打通的链路标注"规划中/外部依赖"，参见 [closed-loop.md](./closed-loop.md) 的状态标注约定。
