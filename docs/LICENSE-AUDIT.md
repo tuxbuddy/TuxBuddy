@@ -1,0 +1,70 @@
+# 跨仓库许可证与著作权审计（LICENSE-AUDIT）
+
+> 审计日期：2026-12-13 · 方法：GitHub API（`repos/tuxbuddy/<repo>` 的 `license` 字段 + 根目录 contents 列表）逐仓核对，并与各仓 README 声明、LICENSE/NOTICE 文件全文对照
+> 决策记录：[ADRs/ADR-0001-uniform-license.md](./ADRs/ADR-0001-uniform-license.md) · 来源 issue：tuxbuddy/TuxBuddy#2
+
+## 1. 审计结论速览
+
+- 11 个仓库中 **5 个公开仓无 LICENSE 文件**：`ai`、`manage`、`manage-service`、`manage-agent`、`ai-service`。（issue #2 标题计 4 个，实际核对发现 `ai` 仓同样缺失，issue 表格未列出。）
+- `ai-service` 处于矛盾状态：Public 可见，但 README 声明"内部专有软件，未经授权不得分发"。
+- `manage-frontend` 声明与文件不一致：根目录 LICENSE 是第三方 TDesign 的 MIT（1072 B），README 却称第一方代码继承 `../../LICENSE` 的 GPL v2.0——该路径在独立仓内不存在。
+- `ai-agent` 为 GPL-2.0 + NOTICE，源自 ocai-agent，上游义务需持续满足。
+- **建议的统一许可证：Apache-2.0**（组织既有多数：TuxBuddy、tuxbuddy.github.io、bianque 均为 Apache-2.0；标准全文见 [assets/LICENSE-Apache-2.0.txt](./assets/LICENSE-Apache-2.0.txt)）。例外与前置条件见 §5 与 ADR-0001。
+
+## 2. 逐仓状态表（2026-12-13 核对）
+
+| 仓库 | 可见性 | 根目录文件 | GitHub API 检测 | README 声明 | 判定 |
+| --- | --- | --- | --- | --- | --- |
+| TuxBuddy | Public | LICENSE（11358 B） | Apache-2.0 | Apache-2.0（README §License） | ✅ 一致 |
+| tuxbuddy.github.io | Public | LICENSE（11358 B） | Apache-2.0 | Apache-2.0（页脚声明） | ✅ 一致 |
+| bianque | Private | LICENSE（11358 B） | Apache-2.0 | —（另有 CONTRIBUTING/CODE_OF_CONDUCT/SECURITY） | ✅ 一致 |
+| system-monitor | Public | LICENSE（1065 B） | MIT | MIT（README"许可证与安全"节） | ✅ 一致（MIT，`Copyright (c) 2026 tuxbuddy`） |
+| ai-agent | Public | LICENSE（17984 B）+ NOTICE（672 B） | GPL-2.0 | GPL-2.0（NOTICE 注明源自 ocai-agent） | ⚠️ 一致，但上游义务需持续核对 |
+| manage-frontend | Public | LICENSE（1072 B，**实为 TDesign 的 MIT**） | MIT（API 按根文件识别，非第一方） | 第一方代码"继承 `../../LICENSE` 的 GNU GPL v2.0" | ❌ 声明指向仓外路径，第一方许可缺位 |
+| manage-service | Public | 无 | none | 无许可证章节 | ❌ 缺 LICENSE |
+| manage-agent | Public | 无 | none | 无许可证章节 | ❌ 缺 LICENSE |
+| manage | Public | 无 | none | 无许可证章节 | ❌ 缺 LICENSE |
+| ai | Public | 无 | none | 无许可证章节 | ❌ 缺 LICENSE |
+| ai-service | Public | 无 | none | "内部专有软件，未经授权不得分发"（README License 节） | ❌ 专有声明 vs Public 可见性矛盾 |
+
+## 3. 问题分析
+
+1. **公开 ≠ 开源**：无许可证的公开仓默认"保留所有权利"，外部用户无法合法复制/修改/贡献，组织自身跨仓组合分发（发行清单、离线安装包、镜像）的权利基础也不清。
+2. **ai-service 的矛盾**：Public 可见 + 禁止分发声明，读者实际上处于"能看不能用"状态；要么补齐与现状一致的许可，要么把可见性与声明对齐。
+3. **manage 套件的溯源信号**：manage-frontend README 明确写第一方代码"继承 GNU GPL v2.0"——manage 套件（tuxmanger 三件套重构而来）可能携带旧系统的 GPL-2.0 渊源。**这决定了该套件不能盲目套 Apache-2.0**，必须先做权利/溯源确认（ADR-0001 决策 2）。
+4. **上游义务**：ai-agent（ocai-agent，GPL-2.0 + NOTICE）已留 NOTICE；manage-service / manage-agent / ai-service 与 OpenCloudOS 上游（ocai-service / ocai-agent 等）的渊源需逐项核对传染性与 attribution 义务。
+
+## 4. 统一许可证建议
+
+- **组织默认：Apache-2.0**。理由：与既有多数仓一致；含显式专利授权，利于企业采用与生态协作；README/官网页脚已对外声明 Apache-2.0。可直接套用的全文：[assets/LICENSE-Apache-2.0.txt](./assets/LICENSE-Apache-2.0.txt)（与组织既有 LICENSE 同一份标准文本）。建议的版权行格式（Apache-2.0 附录样式）：`Copyright 2026 The TuxBuddy Authors`。
+- **例外（保持/另定）**：
+  - `ai-agent`：**保持 GPL-2.0-only + 现有 NOTICE**（上游义务，不迁移）；
+  - manage 套件（manage / manage-service / manage-agent）与 manage-frontend 第一方代码：溯源确认无 GPL-2.0 渊源 → Apache-2.0；确认继承旧系统 GPL-2.0 → 该套件统一 GPL-2.0 并补全 LICENSE/NOTICE；
+  - `system-monitor`：保持 MIT（已一致，无需迁移；如组织希望全库归一可另行评审，非必须）。
+
+## 5. 逐仓整改动作
+
+| # | 仓库 | 动作 | 前置条件 |
+| --- | --- | --- | --- |
+| 1 | ai / manage / manage-service / manage-agent | 根目录补 LICENSE（按 §4 溯源结论选 Apache-2.0 或 GPL-2.0 全文）；README 加 License 节并指向仓内文件 | 逐仓溯源审计：来源项目与版权人、贡献记录、上游义务（含 GPL 传染性）、第三方依赖再分发授权 |
+| 2 | ai-service | 二选一：(a) 补 Apache-2.0 LICENSE、删除"内部专有"声明、README 同步；(b) 保持专有 → 转 Private 或 README 给出明确受限使用说明 | 同上 + 权利人决策（记录到 ADR-0001 后续动作） |
+| 3 | manage-frontend | ① 第一方许可定案后，根目录 LICENSE 换为第一方全文；② TDesign MIT 移至 `THIRD-PARTY-NOTICES.md`（或 licenses/ 目录）保留；③ README License 节改为区分"第一方许可"与"TDesign（第三方，MIT）"且只引用仓内路径 | 溯源审计（README 现有 GPL v2.0 声明需权利人确认） |
+| 4 | ai-agent | 不改许可证；核对 NOTICE 与 ocai-agent 上游义务清单留档（go 依赖许可声明已覆盖） | 上游仓库权利声明核对 |
+| 5 | TuxBuddy | 本审计留档 + ADR-0001；提供可直接套用的 Apache-2.0 文本（assets/LICENSE-Apache-2.0.txt） | — |
+| 6 | 全部公开仓 | README 的 License 节与根目录文件一致性检查纳入评审核对；LICENSE 引用链接检查进 CI（tuxbuddy/TuxBuddy#2 验收项） | 各仓 CI 就绪 |
+
+## 6. 溯源审计清单（对缺 LICENSE 仓执行）
+
+对每个待整改仓，逐项确认并留档到本文件附录：
+
+- [ ] 来源项目与上游仓库（ocai-service / ocai-agent / tuxmanger / footstone / sysdiagnose 等）及其许可证；
+- [ ] 版权主体与贡献记录（CLAs/DCO 情况）；
+- [ ] 现有许可证义务：GPL-2.0 传染范围、NOTICE/attribution 要求、修改声明义务；
+- [ ] 第三方依赖的再分发授权（go.mod/go.sum、Cargo.lock、npm 依赖的许可证清单）；
+- [ ] 二进制分发物（镜像、安装包）的许可声明与源码提供义务（若 GPL）；
+- [ ] 结论：该仓采用 Apache-2.0 / GPL-2.0 / 其他，写入 §5 表格状态。
+
+## 7. 追踪
+
+- 本审计由 tuxbuddy/TuxBuddy#2 发起；整改动作落地后在本文件勾销，并在各仓 PR 中回链本文件与 ADR-0001。
+- 后续每次组织级评审（GOVERNANCE.md §6）复核一次全仓许可一致性。
