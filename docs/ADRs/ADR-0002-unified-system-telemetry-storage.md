@@ -1,0 +1,57 @@
+# ADR-0002：系统遥测存储采用「关系库 + ClickHouse 双写分层」与「先合桶再算分位」的唯一口径
+
+- 状态：Proposed（待组织级评审 L3 过审；manage-service 实现已按本 ADR 的口径运行）
+- 日期：2026-12-14
+- 决策层级：L3（组织级）
+- 关联：[tuxbuddy/TuxBuddy#12](https://github.com/tuxbuddy/TuxBuddy/issues/12)、[manage-service#42](https://github.com/tuxbuddy/manage-service/issues/42)、[manage-service/docs/TELEMETRY_STORAGE.md](https://github.com/tuxbuddy/manage-service/blob/main/docs/TELEMETRY_STORAGE.md)
+
+## 背景
+
+TuxBuddy 的产品定位已收敛为「AI-Native Linux 系统可观测与故障诊断生态」（[TuxBuddy#8](https://github.com/tuxbuddy/TuxBuddy/issues/8)），Kubernetes 只做系统观测场景。系统观测平台的难点不只是写探针，而是**后续数据管道的容量控制**：按默认参数估算，1000 节点每天约产生 **11.52 亿个样本**。
+
+在此之前，组织层没有遥测存储设计文档——schema、TTL、降采样、分位口径、高基数控制、资源关联各项散落在实现与配置里，无人能在改动前判断影响面，也无法回答「集群 P99 到底怎么算」。
+
+三个必须一次性定死的问题：
+
+1. **分层**：高频内核遥测若全落关系库，生产不可运维；
+2. **分位口径**：P99 若对各节点 P99 取平均，结果无物理意义且系统性低估长尾；
+3. **容量**：无 TTL / 无 rollup 的只增不减存储，1000 节点规模下必然失控。
+
+## 备选方案
+
+| 方案 | 优点 | 代价 |
+|---|---|---|
+| A. 双写分层 + 单一口径（关系库保近期、ClickHouse 保长期；先合桶再算分位） | 近期查询不依赖 ClickHouse 可用性；分位口径唯一且可验证；扩容路径清晰 | 两套存储运维成本；需处理 TTL/rollup 一致性 |
+| B. 全部落 ClickHouse | 单存储、扩展性好 | ClickHouse 不可用时主链路降级；小规模部署过重；资产类数据不适合 |
+| C. 全部落关系库 | 实现最简单 | 高频内核遥测写入放大与膨胀不可控；无法支撑 1000 节点 |
+| D. 节点侧预聚合后上报 | 控制面数据量小 | 多节点口径分裂、桶边界不一致即错并；节点算力成本转移给被观测主机 |
+
+## 决策
+
+1. **采用方案 A：关系库 + ClickHouse 双写分层。**
+   - 关系库（PG/SQLite/MySQL）：主机资产、配置、用户、任务、直方图摘要与逐桶（近期）、内核事件（近期）、诊断结论、审计；
+   - ClickHouse：eBPF 延迟直方图、进程级 Top-K、内核异常事件（长期分析面）、系统基础指标；
+   - 文件 / 对象存储：Profiling 制品（火焰图、调用栈、大型诊断包）。
+2. **分位口径唯一：先合桶再算分位。** 跨节点聚合必须按 `le` 合并累计桶后在合并桶上取分位；**禁止**对各节点 P99 取平均。目标序 `ceil(total × q)`，取累计计数达到目标的第一个桶上界，与节点侧 `HistogramSummaryOf` 同口径。
+3. **保留周期同源可配。** 关系库 TTL 由 `bpf_telemetry.retention_hours`（缺省 720 小时 = 30 天）驱动，每小时分批清理；**ClickHouse 镜像必须使用同源同参的 TTL**，不得另立口径。
+4. **`observed_at` 与 `ingested_at` 严格分离**，前者是内核/节点发生时间（补发不覆盖），后者是入库时间。
+5. **质量四态不可伪装**：`valid` / `stale` / `unsupported` / `error`，非 `valid` 必须带 `reason`；能力不可用时不得以 0 或缺省值冒充。
+6. **降采样集中在控制面。** 节点侧不做降采样决策；存储层 rollup（1m/5m/1h）与原始层**桶边界必须一致**，查询响应须标注数据粒度。
+7. **幂等由内容指纹保证。** 事件与直方图批次的 `event_id` 按内容指纹计算并加唯一索引，agent 重试与 spool 补发不产生重复行，亦不产生重复告警。
+8. **设计文档随实现演进。** 完整 schema / TTL / 降采样 / 合并口径 / 时间对齐 / 高基数控制 / 资源关联见 manage-service 仓 `docs/TELEMETRY_STORAGE.md`；实现与文档不一致时，以**修正文档或修正实现并同步**为准，不允许文档声称与实现脱节。
+
+## 后果
+
+- 正面：集群级分位口径唯一且可判真；容量有明确分层与 TTL 路径；1000 节点压测有可对照的设计依据；跨仓（agent 桶边界、control 合并、monitor 侧展示）有一份共同口径文档。
+- 负面 / 义务：需长期维护两套存储的清理与观测（ClickHouse TTL 尚属缺口 G1）；rollup 层需要物化视图与口径校验（G2/G3）；分母截断风险需要在用例中锁死（G4）。
+- 边界：设计文档 **Approved 前**，本文与 manage-service 实现存在口径漂移的可能；组织级评审须确认 §决策 3 与 §决策 6 的落地优先级（均已挂在 [manage-service#43](https://github.com/tuxbuddy/manage-service/issues/43) / [#44](https://github.com/tuxbuddy/manage-service/issues/44) / [#46](https://github.com/tuxbuddy/manage-service/issues/46)）。
+
+## 评审待确认项
+
+1. ClickHouse TTL 与 rollup 的优先级是否与 v0.2「内核观测基础」阶段同批交付；
+2. 进程级 Top-K 与 Profiling 制品的具体存储归属（G5）；
+3. 诊断结论 180 天保留是否需要独立保留策略（G6）。
+
+## 变更历史
+
+- 2026-12-14：创建（Proposed），依据 manage-service 实现的实证核对（2026-12-14）起草。
