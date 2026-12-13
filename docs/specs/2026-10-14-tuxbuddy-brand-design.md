@@ -1,6 +1,8 @@
 # TuxBuddy 品牌基建设计文档（Phase 0）
 
-日期：2026-10-14 · 状态：待用户评审
+日期：2026-10-14 · 状态：历史存档（Phase 0 当时口径）
+
+> ⚠️ **2026-12-13 起定位与口号以 [README](../../README.md) 为准**（Linux-first 收敛，[TuxBuddy#8](https://github.com/TuxBuddy/TuxBuddy/issues/8)）：组织定位为 AI-Native Linux System Observability & Diagnostics Ecosystem，口号演进为 “A penguin buddy for your Linux.”。本文 §1 的 Cloud Native / 跨集群管理口径仅作历史记录，不再作为对外定位依据。
 
 ## 1. 定位
 
