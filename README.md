@@ -4,9 +4,9 @@
 
 # TuxBuddy
 
-**A penguin buddy for your clusters.**
+**A penguin buddy for your Linux.**
 
-给集群配一只企鹅伙伴。
+深入系统，洞察内核——让每一台 Linux 主机更可观测、更易诊断、更可靠。
 
 [Website](https://tuxbuddy.github.io) · [GitHub Org](https://github.com/TuxBuddy)
 
@@ -16,28 +16,31 @@
 
 ## What is TuxBuddy?
 
-TuxBuddy is an open-source cloud-native ecosystem that watches over every cluster you run — from your first dev cluster to a fleet of production ones. One buddy, every layer: Kubernetes automation, eBPF observability, network diagnostics, and MCP-native AI operations.
+TuxBuddy is an AI-native **Linux system observability & diagnostics ecosystem**: eBPF kernel observability, performance diagnosis, hardware health, and AI-driven root-cause analysis — across bare metal, VMs, Kubernetes nodes and edge devices. Kubernetes is an observation scenario, not the center: TuxBuddy drills from Pod and Cgroup all the way down to the Linux kernel.
 
-TuxBuddy 是一个开源云原生运维生态：Kubernetes 自动运维、eBPF 可观测、网络故障诊断与 MCP 智能运维。一只企鹅，照看你的所有集群。
+TuxBuddy 是 AI 原生的 **Linux 系统可观测与故障诊断生态**：eBPF 内核观测、性能诊断、硬件健康与 AI 根因分析，横向覆盖裸金属 / 虚拟机 / Kubernetes / 边缘设备，纵向深入硬件、内核、进程、线程与容器。Linux 是核心，Kubernetes 是观测场景而非管理对象。
 
 ## Capability Map
 
 | Capability | Description | 简述 |
 |---|---|---|
-| **Kubernetes Ops** | Audits, healing and routine operations — done on intent | K8s 自动运维 |
-| **eBPF Observability** | Runtime visibility with zero code changes | eBPF 零侵入可观测 |
-| **Network Diagnostics** | Trace any failed request to its root cause | 网络故障根因定位 |
-| **MCP Native** | Every capability is a tool your AI agents can call | 能力封装为 MCP 工具 |
-| **Multi-Cluster** | Dev to prod, ARM to x86 — anywhere K8s runs | 跨集群统一管理 |
+| **Kernel Observability** | eBPF probes: scheduler, IO, TCP, OOM, IRQ — down to the kernel | eBPF 内核观测 |
+| **System Diagnostics** | CPU / memory / storage / network bottleneck root-causing | 系统瓶颈根因定位 |
+| **Hardware Health** | SMART · NVMe · EDAC · hwmon · MCE · PCIe AER, multi-source | 硬件健康与坏盘预警 |
+| **Container & K8s Observation** | Pod → Cgroup → Process → Kernel resource correlation (read-only) | 容器与 K8s 系统观测（只读） |
+| **AI Diagnosis** | Evidence-driven root cause analysis with professional agents | AI 证据驱动诊断 |
 
 ## Roadmap
 
 | Phase | Scope | Status |
 |---|---|---|
-| **Phase 0** | Brand & site — mascot, profile, landing page | 🟢 Now |
-| **Phase 1** | Core + MCP — multi-cluster management, CLI, MCP server | 🔵 Next |
-| **Phase 2** | eBPF observability — metrics, tracing | ⚪ Planned |
-| **Phase 3** | Network diagnosis & auto-remediation | ⚪ Planned |
+| **v0.2** | Kernel observability foundations — correctness, compatibility matrix, telemetry storage | 🟢 Now |
+| **v0.4** | Deep system observability — CPU / memory / IO / network / hardware health | 🔵 Next |
+| **v0.6** | Container & K8s system observation (read-only boundary) | ⚪ Planned |
+| **v0.8** | AI-driven system diagnosis — professional agents, evidence chain | ⚪ Planned |
+| **v1.0** | Production grade — accuracy, overhead, long-run, scale | ⚪ Planned |
+
+Full roadmap: [`docs/ROADMAP.md`](docs/ROADMAP.md) · Architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
 
 ## Brand & Mascot
 
