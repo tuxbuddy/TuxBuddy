@@ -1,6 +1,6 @@
 # TuxBuddy 组织治理（GOVERNANCE）
 
-> 状态：生效中（随组织演进滚动修订）· 最后核对：2026-12-13
+> 状态：生效中（随组织演进滚动修订）· 最后核对：2026-12-14（Linux-first 收敛）
 
 本文定义 TuxBuddy 组织（github.com/TuxBuddy）的决策机制、评审流程、贡献与发布规则。组织级架构见 [ARCHITECTURE.md](./ARCHITECTURE.md)，版本演进见 [ROADMAP.md](./ROADMAP.md)，跨仓兼容规则见 [COMPATIBILITY.md](./COMPATIBILITY.md)，安全问题见 [SECURITY.md](./SECURITY.md)。
 
@@ -10,14 +10,14 @@
 | --- | --- | --- |
 | [TuxBuddy/TuxBuddy](https://github.com/TuxBuddy/TuxBuddy) | 组织品牌、治理文档、统一契约规范（本仓） | 组织维护者 |
 | [tuxbuddy.github.io](https://github.com/TuxBuddy/tuxbuddy.github.io) | 官网（纯静态，无构建） | 组织维护者 |
-| [manage-service](https://github.com/TuxBuddy/manage-service) | 控制面服务（Go） | manage 套件维护者 |
-| [manage-agent](https://github.com/TuxBuddy/manage-agent) | 受管节点 Agent（Go） | manage 套件维护者 |
-| [manage-frontend](https://github.com/TuxBuddy/manage-frontend) | 控制台前端（Vue 3） | manage 套件维护者 |
-| [manage](https://github.com/TuxBuddy/manage) | manage 套件部署物与文档站 | manage 套件维护者 |
-| [ai-service](https://github.com/TuxBuddy/ai-service) | AI 服务（Go：会话/工具编排/诊断/MCP） | AI 套件维护者 |
-| [ai-agent](https://github.com/TuxBuddy/ai-agent) | 终端 TUI Agent（Go） | AI 套件维护者 |
+| [manage-service](https://github.com/TuxBuddy/manage-service) | 分布式系统观测与健康管理服务（控制面，Go） | manage 套件维护者 |
+| [manage-agent](https://github.com/TuxBuddy/manage-agent) | 通用 Linux 系统观测 Agent（Go） | manage 套件维护者 |
+| [manage-frontend](https://github.com/TuxBuddy/manage-frontend) | 系统观测与诊断工作台（Vue 3） | manage 套件维护者 |
+| [manage](https://github.com/TuxBuddy/manage) | 企业级系统观测产品及统一发行（部署物与文档站） | manage 套件维护者 |
+| [ai-service](https://github.com/TuxBuddy/ai-service) | Linux 智能诊断服务（Go：会话/工具编排/诊断/MCP） | AI 套件维护者 |
+| [ai-agent](https://github.com/TuxBuddy/ai-agent) | AI 原生 Linux 终端助手（TUI，Go） | AI 套件维护者 |
 | [ai](https://github.com/TuxBuddy/ai) | AI 套件部署仓与产品站 | AI 套件维护者 |
-| [system-monitor](https://github.com/TuxBuddy/system-monitor) | Linux 主机观测与诊断（Rust + MCP） | system-monitor 维护者 |
+| [system-monitor](https://github.com/TuxBuddy/system-monitor) | 专业系统性能诊断工具（Rust + MCP） | system-monitor 维护者 |
 | [bianque](https://github.com/TuxBuddy/bianque) | 存量组件（迁移/退役评估中） | 组织维护者 |
 
 规则：
@@ -35,6 +35,22 @@
 
 - 组织级评审结论必须落为 issue（追踪）与文档（结论），不留在会外记录里。
 - 路线图只引用 issue，不复制内容；阶段推进以 issue 关闭为准。
+
+### 2.1 产品能力范围与需求准入（Linux-first，[TuxBuddy#8](https://github.com/TuxBuddy/TuxBuddy/issues/8)）
+
+新需求准入判据（一票否决）：**这项能力能否帮助用户更好地了解、诊断或维护 Linux 系统？** 不能则不进核心。
+
+| 能力 | 战略定位 |
+| --- | --- |
+| Linux / eBPF 系统观测、系统性能分析（CPU/内存/IO/磁盘/网络诊断）、硬件健康与故障预测、进程/线程/Cgroup、容器系统观测、AI 系统故障诊断 | 核心 |
+| 操作系统资产管理、系统配置与巡检、补丁管理、Kubernetes Node / Pod 观测 | 重要 |
+| RPM / DEB 软件仓库 | 可选模块 |
+| Kubernetes 集群生命周期管理 / 应用发布 / Helm / Ingress / RBAC 管理、通用 DevOps / CI/CD、公有云资源生命周期、通用 CMDB、通用 AI Agent 平台 | **不做** |
+| 全链路 APM、通用告警平台 | 对接外部平台 / 轻量规则集成 |
+
+- **Kubernetes 边界**：只做系统观测（Pod → Cgroup → Process → Linux Kernel 资源关联），接入一律只读；「部署在 K8s 中」（交付方式）≠「观测 K8s」（观测场景）。详见 [ARCHITECTURE.md](./ARCHITECTURE.md) §4。
+- 本表与 ARCHITECTURE.md §4 边界表互为镜像，一致性纳入 §6 文档核对；偏离本表的需求须经 L3 组织评审并落 ADR。
+- 三条产品线与各仓终局定位见 §1 仓库地图。
 
 ## 3. RFC 与 ADR 流程
 
