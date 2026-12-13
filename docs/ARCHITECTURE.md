@@ -101,3 +101,5 @@ TuxBuddy 是 AI Native 的智能运维（AIOps）平台生态。本文给出组�
 ## 7. 契约与协议
 
 四套统一契约（Resource / Task / Evidence / Capability）的规范文本位于 [specs/](./specs/)；跨仓版本兼容规则见 [COMPATIBILITY.md](./COMPATIBILITY.md)。规范只定义接口与语义，不规定实现方式。
+
+外部 Agent 协议（ACP / A2A）当前**只评估、不实现**：评估记录（候选协议对比、与现有形态的契合点与成本、若二选一优先评估 ACP 的建议、重评触发条件、明确不做的事）见 [ai-agent/docs/agent-protocols.md](https://github.com/tuxbuddy/ai-agent/blob/main/docs/agent-protocols.md)。任何落地动作需先另立 issue 并重新评估（跟踪单 ai-agent#7）。
