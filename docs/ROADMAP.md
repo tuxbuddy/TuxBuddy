@@ -87,10 +87,10 @@
 
 | # | 门槛 | 度量方式 | 关联 |
 | --- | --- | --- | --- |
-| 1 | 1000 节点规模压测 | 1000 节点、60s 心跳 + 常驻指标上报下，控制面 API P99 < 500ms、无消息积压告警；出具压测报告 | [TuxBuddy#12](https://github.com/TuxBuddy/TuxBuddy/issues/12) |
+| 1 | 1000 节点规模压测 | 1000 节点、60s 心跳 + 常驻指标上报下，控制面 API P99 < 500ms、无消息积压告警；出具压测报告 | [manage-service#15](https://github.com/tuxbuddy/manage-service/issues/15)、[TuxBuddy#12](https://github.com/TuxBuddy/TuxBuddy/issues/12) |
 | 2 | K8s 观测接入验证 | ≥10 个真实/仿真集群经只读 Metadata Collector 接入，Pod→内核资源关联全链路可用；无任何 K8s 写操作面 | [TuxBuddy#9](https://github.com/TuxBuddy/TuxBuddy/issues/9)、[manage-service#7](https://github.com/TuxBuddy/manage-service/issues/7) |
 | 3 | 控制面 3 副本 HA | 故障注入副本切换，进行中任务零丢失、零重复副作用（fencing 审计） | manage#2、manage-service#1 |
-| 4 | Agent 资源占用 | 常驻态 RSS ≤ 50 MiB、稳态 CPU ≤ 1%（单核，5 分钟均值），压测报告附曲线 | manage-agent 压测（待开 issue） |
+| 4 | Agent 资源占用 | 常驻态 RSS ≤ 50 MiB、稳态 CPU ≤ 1%（单核，5 分钟均值），压测报告附曲线 | [manage-agent#52](https://github.com/tuxbuddy/manage-agent/issues/52) |
 | 5 | 遥测正确性 | 正确性套件 10 项判据全绿（真实内核档）；blockio / Major Fault / IRQ 配对用例通过 | [TuxBuddy#10](https://github.com/TuxBuddy/TuxBuddy/issues/10) |
 | 6 | 兼容矩阵 | AMD64 + ARM64 × 主流/国产 Linux 内核矩阵绿，降级语义一致 | [TuxBuddy#11](https://github.com/TuxBuddy/TuxBuddy/issues/11)、[manage-agent#30](https://github.com/TuxBuddy/manage-agent/issues/30) |
 | 7 | 任务可靠性 | 断链/超时/副本切换注入用例下，任务终态收敛正确（Unknown→对账→终态），无僵尸执行（探针/命令残留为零） | manage-service#3、manage-agent#3 |
