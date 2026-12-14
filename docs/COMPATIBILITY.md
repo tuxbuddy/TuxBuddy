@@ -1,6 +1,6 @@
 # TuxBuddy 跨仓兼容策略（COMPATIBILITY）
 
-> 状态：生效中（矩阵随各仓发版回填）· 最后核对：2026-12-13
+> 状态：生效中（矩阵随各仓发版回填）· 最后核对：2026-12-14
 
 本文定义 TuxBuddy 组件间的版本兼容规则与配对矩阵。原则：**协议类契约带版本号；新增字段向后兼容；破坏性变更走 RFC + Legacy Adapter + 兼容窗口。**
 
@@ -52,4 +52,65 @@
 ## 6. 矩阵维护
 
 - 各仓发版 PR 有义务回填 §2 矩阵相应行（版本列由 release.yaml 统一生成后改为引用）。
+- **运行环境矩阵（内核 × 架构）见 §7**：其真相源在实现仓，本文件只登记覆盖范围与核对入口；增删档位不改本文件细节，只在覆盖范围变化时更新 §7.2。
 - 文档链接检查进组织级评审核对范围（GOVERNANCE.md §6）。
+
+## 7. 内核 × 架构兼容矩阵
+
+> 与 §6 矩阵维护配套。§2 是**组件间配对**矩阵，本节是**运行环境**（内核 × 架构）矩阵；
+> 真相源不同——本节的唯一真相源在实现仓，本文件只登记**覆盖范围与核对入口**，
+> 不复制档位细节（避免两处漂移，同 Evidence Contract §4 的登记纪律）。
+
+### 7.1 真相源与核对入口
+
+| 项 | 位置 |
+| --- | --- |
+| 档位定义（机器可读唯一源） | `manage/scripts/ci/kernel-matrix-tiers.yaml`（schema `ebpf-kernel-matrix-tiers/v1`） |
+| 消费入口 | `python3 manage/scripts/ci/kernel-matrix-tiers.py`（`list` / `default-list` / `get` / `dump` / `check`） |
+| 执行脚本 | `manage/scripts/ci/ebpf-kernel-matrix.sh` |
+| CI 工作流 | `manage/.github/workflows/ebpf-kernel-matrix.yaml`（nightly + 手动 dispatch） |
+| 运行入口 | <https://github.com/tuxbuddy/manage/actions/workflows/ebpf-kernel-matrix.yaml> |
+| 报告产物 | `matrix-report.md` / `summary.json` / `matrix-result.json`（随 run artifact 分发） |
+
+增删档位、换镜像、调期望**只改源文件**，不改脚本，也不改本节的档位细节。
+
+### 7.2 覆盖矩阵（截至 2026-12-14 核对）
+
+状态：✔ 已在 CI 验证 · ✘ 未通过 · ? 未跑
+
+| 档位 id | 架构 | 发行版 | 内核 | 档位语义 | perf 门槛 | 最近一次 CI 验证 | 状态 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `old` | amd64 | Debian 11 | 5.10 | 降级档（degrade） | info | [run 49164587528](https://github.com/tuxbuddy/manage/actions/runs/49164587528)（2026-12-13） | ✔ |
+| `new` | amd64 | Ubuntu 24.04 | 6.8 | 全量档（full） | hard | [run 49164587528](https://github.com/tuxbuddy/manage/actions/runs/49164587528)（2026-12-13） | ✔ |
+| `arm64` | arm64 | Ubuntu 24.04 | 6.8 | 全量档（full） | info | [run 49221991922](https://github.com/tuxbuddy/manage/actions/runs/49221991922)（2026-12-14） | ✔ |
+
+**明确未覆盖**（未验证 ≠ 不支持；本矩阵不含的组合一律按「未验证」读，不得推断为可用）：
+
+- 内核早于 5.10、Debian/Ubuntu 之外的发行版、amd64/arm64 之外的架构（riscv64 / ppc64le 等）；
+- x86 两档 `default_run=true`（nightly `--tier both` 必跑），arm64 档 `default_run=false`（独立 job：nightly 必跑 + 手动 `tier=arm64`）。
+
+**最新运行状态**：[run 49301554016](https://github.com/tuxbuddy/manage/actions/runs/49301554016)（2026-12-14 派发，进行中）。上一次 [run 49256398161](https://github.com/tuxbuddy/manage/actions/runs/49256398161)（2026-12-14 09:38）两档均在「构建 ebpf-sensor 插件」步骤失败，原因是插件模块 go.mod 漂移（`go: updates to go.mod needed`），**不是内核回归**；manage-agent `plugins/ebpf-sensor/go.mod` 在当前 main 已 `go mod tidy` 干净（本机 `go mod tidy -diff` 与 `go build ./...` 均 0），待 CI 复跑确认。
+
+### 7.3 每档的期望降级语义
+
+能力缺失时**不返回 0、不静默跳过**——按 [Evidence Contract](./specs/evidence-contract.md) §3.1 标 `quality=unsupported` 并带 `reason`：
+
+| 场景 | doctor 判定 | 探针行为 | 证据口径 |
+| --- | --- | --- | --- |
+| 全量档（`new` / `arm64`） | 能力可用 | 必须 attach，attach 失败即矩阵 FAIL | `quality=valid` |
+| 降级档（`old`，Debian 11 / 5.10） | BTF 依赖探针判不可用 | 无 BTF 依赖的基线探针必须 attach，其余结构化降级 | 降级探针 `quality=unsupported` + 原因；由 doctor 决策与 `probe.status` 事件留证据 |
+| 运行期降级（如 `arm64` 档 `vfs_pagefault`） | doctor 仍判可用 | attach 成功但功能降级（`pf_mode=vmstat-only`） | `probe.status degraded` 注记**先于** `started`；主机侧记「已 attach 带降级」，计入达成与降级计数器，**不判「状态缺失」** |
+
+**静默降级是禁止的**：降级必须在 doctor 决策或 `probe.status` 事件里可见，并进入 `summary.json` 的 `degraded` 计数。
+
+### 7.4 漂移如何被发现
+
+1. **档位源漂移闸**：`kernel-matrix-tiers.py --self-test` 对源文件做 schema 校验 + `dump`/`list` 对账 + 逐档 dry-run 接受性检查 + 干跑文案数字对账 + `expect`/`min_attached` 夹具；
+2. **报告 ↔ 源对账**：`matrix-result.json` 记录源文件 `sha256`，CI 报告与源文件可逐字对账；
+3. **文档链接**：本文件引用的路径进组织级评审核对范围（GOVERNANCE.md §6）。
+
+**核对节奏**（与 §6 同口径）：
+
+- **谁更新**：档位变更由 manage 仓 PR 改 `kernel-matrix-tiers.yaml`；本文件只在**覆盖范围变化**（新增/移除架构或内核档）时更新 §7.2 表；
+- **何时更新**：随档位变更 PR 同批，或每轮 nightly 后核对 §7.2 的「最近一次 CI 验证」列；
+- **如何核对**：`kernel-matrix-tiers.py list` 取档位 → 与 §7.2 逐行比对 → 再到上面的运行入口核对最近一次成功 run。
