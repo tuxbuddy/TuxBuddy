@@ -44,7 +44,7 @@
 
 ## 4. kind 登记
 
-证据 `kind` 命名 `<domain>.<name>`；首批（对齐现状与规划）：`cpu.throttling`、`cpu.runqlat`、`memory.oom`、`blockio.latency`、`net.tcp_retrans`、`process.exit`。新增 kind 由实现仓提出、组织级评审登记（同 Resource Contract 扩展规则）。
+证据 `kind` 命名 `<domain>.<name>`；首批（对齐现状与规划）：`cpu.throttling`、`cpu.runqlat`、`memory.oom`、`blockio.latency`、`net.tcp_retrans`、`process.exit`；硬件健康扩展（实现仓 manage-agent 提出，2026-12-14，Epic#13 / manage-agent#57–#59）：`blockio.error`（块 I/O 错误与坏盘预警）、`disk.smart`（磁盘 SMART 劣化计数）、`memory.edac`（EDAC 内存纠错计数）。新增 kind 由实现仓提出、组织级评审登记（同 Resource Contract 扩展规则）。
 
 ## 5. 兼容策略
 
