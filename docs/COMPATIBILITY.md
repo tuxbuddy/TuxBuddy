@@ -80,8 +80,8 @@
 
 | 档位 id | 架构 | 发行版 | 内核 | 档位语义 | perf 门槛 | 最近一次 CI 验证 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `old` | amd64 | Debian 11 | 5.10 | 降级档（degrade） | info | [run 49164587528](https://github.com/tuxbuddy/manage/actions/runs/49164587528)（2026-12-13） | ✔ |
-| `new` | amd64 | Ubuntu 24.04 | 6.8 | 全量档（full） | hard | [run 49164587528](https://github.com/tuxbuddy/manage/actions/runs/49164587528)（2026-12-13） | ✔ |
+| `old` | amd64 | Debian 11 | 5.10 | 降级档（degrade） | info | [run 49301554016](https://github.com/tuxbuddy/manage/actions/runs/49301554016)（2026-12-14） | ✔ |
+| `new` | amd64 | Ubuntu 24.04 | 6.8 | 全量档（full） | hard | [run 49301554016](https://github.com/tuxbuddy/manage/actions/runs/49301554016)（2026-12-14） | ✔ |
 | `arm64` | arm64 | Ubuntu 24.04 | 6.8 | 全量档（full） | info | [run 49221991922](https://github.com/tuxbuddy/manage/actions/runs/49221991922)（2026-12-14） | ✔ |
 
 **明确未覆盖**（未验证 ≠ 不支持；本矩阵不含的组合一律按「未验证」读，不得推断为可用）：
@@ -89,7 +89,7 @@
 - 内核早于 5.10、Debian/Ubuntu 之外的发行版、amd64/arm64 之外的架构（riscv64 / ppc64le 等）；
 - x86 两档 `default_run=true`（nightly `--tier both` 必跑），arm64 档 `default_run=false`（独立 job：nightly 必跑 + 手动 `tier=arm64`）。
 
-**最新运行状态**：[run 49301554016](https://github.com/tuxbuddy/manage/actions/runs/49301554016)（2026-12-14 派发，进行中）。上一次 [run 49256398161](https://github.com/tuxbuddy/manage/actions/runs/49256398161)（2026-12-14 09:38）两档均在「构建 ebpf-sensor 插件」步骤失败，原因是插件模块 go.mod 漂移（`go: updates to go.mod needed`），**不是内核回归**；manage-agent `plugins/ebpf-sensor/go.mod` 在当前 main 已 `go mod tidy` 干净（本机 `go mod tidy -diff` 与 `go build ./...` 均 0），待 CI 复跑确认。
+**最新运行状态**：[run 49301554016](https://github.com/tuxbuddy/manage/actions/runs/49301554016)（2026-12-14）**成功**，x86 两档通过；arm64 档因 `default_run=false` 在该 dispatch 下 skipped（最近一次 arm64 成功见上表）。上一次 [run 49256398161](https://github.com/tuxbuddy/manage/actions/runs/49256398161)（2026-12-14 09:38）两档均在「构建 ebpf-sensor 插件」步骤失败，根因是插件模块 go.mod 漂移（`go: updates to go.mod needed`），**不是内核回归**——manage-agent `plugins/ebpf-sensor/go.mod` 已 `go mod tidy` 干净，本次复跑成功即为确认。
 
 ### 7.3 每档的期望降级语义
 
