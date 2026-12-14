@@ -69,6 +69,7 @@ capability:
 | [manage-service#4](https://github.com/TuxBuddy/manage-service/issues/4) | 控制面以业务工具形式向 ai-service 暴露能力 | **已落地**（已关闭） |
 | [manage-service#40](https://github.com/TuxBuddy/manage-service/issues/40) | K8s 只读资源 Provider（`k8s.node` / `container.instance`，`read_only` 声明） | **已落地**（已关闭，§9.1） |
 | [manage-agent#64](https://github.com/TuxBuddy/manage-agent/issues/64) | 插件探针级能力清单（`probes[]` 的 `capability` / `risk_level` / `approval_required`） | **已落地**（已关闭，§9.2） |
+| [manage-service#59](https://github.com/TuxBuddy/manage-service/issues/59) | `/resource-providers` 补 `risk_level` / `approval_required`（§9.1 三字段机器可读背书） | **已落地**（已关闭，§9.1） |
 | ai-service（已实现） | `GET /tools` 目录（kind/read_only/needs_confirm）+ user_confirm 工具确认流 | 已具备 |
 | system-monitor（已实现） | MCP 33 工具 + mcp-policy 分级 + mcp-approve 一次性凭证 + 审计 jsonl | 已具备 |
 
@@ -88,15 +89,21 @@ capability:
 > 对外承诺能力。实现侧的逐条明细（探针级能力、工具级目录）留在各自真相源，本表只做跨仓
 > 映射、不重复枚举，避免两处漂移。
 
-### 9.1 Kubernetes 只读观测能力
+### 9.1 控制面资源 Provider 能力
 
-K8s 只做系统观测、接入一律只读（[ARCHITECTURE.md](../ARCHITECTURE.md) §4、
-[TuxBuddy#9](https://github.com/TuxBuddy/TuxBuddy/issues/9)）。此前该边界**只存在于文字**
-（ARCHITECTURE.md / ROADMAP.md），本节是它在本契约里的机器可读登记。
+控制面资源 Provider 目录（`GET /api/v1/resource-providers`）逐条给出能力声明：
+`read_only` / `risk_level` / `approval_required` 三项都由 Provider 自己声明，
+注册期校验——**缺字段即拒绝注册，控制面不猜默认值**
+（[manage-service#59](https://github.com/TuxBuddy/manage-service/issues/59)）。
 
 | 能力名（登记键） | 提供方 | 形态 | read_only | risk_level | approval_required | 机器可读真相源 |
 | --- | --- | --- | --- | --- | --- | --- |
-| `k8s` | manage-agent（节点侧采集）+ manage-service（控制面查询） | 控制面资源 Provider，产出 kinds `k8s.node` / `container.instance` | `true` | `low` | `false` | `GET /api/v1/resource-providers` → `{name:"k8s", source:"k8s", kinds:[...], read_only:true}`；节点侧 `manage-agent/internal/k8sreport` |
+| `agents` | manage-service | 控制面资源 Provider，产出 kinds `linux.host`（纯 agents 表 DB 读，无写、无特权调用） | `true` | `low` | `false` | `GET /api/v1/resource-providers` |
+| `k8s` | manage-agent（节点侧采集）+ manage-service（控制面查询） | 控制面资源 Provider，产出 kinds `k8s.node` / `container.instance` | `true` | `low` | `false` | `GET /api/v1/resource-providers` → `{name:"k8s", source:"k8s", kinds:[...], read_only:true, risk_level:"low", approval_required:false}`；节点侧 `manage-agent/internal/k8sreport` |
+
+**Kubernetes 只读观测边界**：K8s 只做系统观测、接入一律只读
+（[ARCHITECTURE.md](../ARCHITECTURE.md) §4、[TuxBuddy#9](https://github.com/TuxBuddy/TuxBuddy/issues/9)）。
+此前该边界**只存在于文字**（ARCHITECTURE.md / ROADMAP.md），本表是它在本契约里的机器可读登记。
 
 - **写操作面不存在**：Provider 契约结构性只有 `List` / `Get`，控制面无任何 k8s 写路由
   （manage-service#40 判据 3）；
@@ -106,9 +113,9 @@ K8s 只做系统观测、接入一律只读（[ARCHITECTURE.md](../ARCHITECTURE.
   原因码（`cri_socket_not_found` / `cri_unavailable` / `node_api_not_configured` /
   `node_api_fetch_failed`），不静默缺席，`k8s.node` 行照常产出（状态标 unsupported）。
 
-> **待补（本契约已登记、实现侧尚未暴露）**：`risk_level` 与 `approval_required` 目前只在本表
-> 登记——`/resource-providers` 的响应体只有 `name / source / kinds / read_only`，未带这两字段。
-> 二者须由实现侧补齐后本行才算完全由机器可读真相源背书。
+> **实现侧已补齐（2026-12-14，[manage-service#59](https://github.com/TuxBuddy/manage-service/issues/59)）**：
+> `risk_level` 与 `approval_required` 已随 `/resource-providers` 响应体逐条暴露，本表三字段
+> 全部由机器可读真相源背书（原「待补」说明随之关闭）。
 
 ### 9.2 插件能力（已实现，字段齐备）
 
