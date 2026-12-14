@@ -74,7 +74,7 @@
 
 增删档位、换镜像、调期望**只改源文件**，不改脚本，也不改本节的档位细节。
 
-### 7.2 覆盖矩阵（截至 2026-12-14 核对）
+### 7.2 覆盖矩阵（截至 2026-12-15 核对）
 
 状态：✔ 已在 CI 验证 · ✘ 未通过 · ? 未跑
 
@@ -86,7 +86,7 @@
 
 **明确未覆盖**（未验证 ≠ 不支持；本矩阵不含的组合一律按「未验证」读，不得推断为可用）：
 
-- 内核早于 5.10、Debian/Ubuntu 之外的发行版（**含国产 Linux：麒麟 / 统信 / 欧拉 / Anolis / deepin** —— 矩阵三档均为 Debian/Ubuntu，该侧缺口由 [system-monitor#73](https://github.com/TuxBuddy/system-monitor/issues/73) 承接，仍 OPEN）、amd64/arm64 之外的架构（riscv64 / ppc64le 等）；
+- 内核早于 5.10、Debian/Ubuntu 之外的发行版（**矩阵三档均为 Debian/Ubuntu，无国产档**；国产侧已有一次等价环境跑测记录——openEuler 24.03 LTS aarch64（QEMU/HVF 虚拟机，内核 6.6.0-28.0.0.34.oe2403.aarch64）跑 `verify-ebpf-kernel.sh` 全过，见 [system-monitor#73](https://github.com/TuxBuddy/system-monitor/issues/73) 关单评论与该仓设计档 §13；**麒麟 / 统信 / deepin / Anolis 仍无记录，虚拟机 ≠ 物理真机**）、amd64/arm64 之外的架构（riscv64 / ppc64le 等）；
 - x86 两档 `default_run=true`（nightly `--tier both` 必跑），arm64 档 `default_run=false`（独立 job：nightly 必跑 + 手动 `tier=arm64`）。
 
 **arm64 档生效核对（2026-12-14，对应 [manage#11](https://github.com/TuxBuddy/manage/issues/11) 判据 1/2）—— 已生效**：
@@ -97,7 +97,7 @@
 **尚未生效的部分（如实披露）**：
 
 - **nightly（schedule）尚无绿跑**：cron `30 21 * * *` 与 arm64 job 的 `if: schedule || tier=arm64` 均已配置，但迄今**唯一一次 schedule 触发**（run 49256398161）两档都失败在构建步骤——上表 arm64 的成功证据来自 `workflow_dispatch`，nightly 双 job 并行首验仍待下一次调度；
-- **[manage#11](https://github.com/TuxBuddy/manage/issues/11) 判据 3 未由本矩阵满足**：该判据要求「国产 Linux 档案在 arm64 上有真实跑测记录」，而矩阵三档均为 Debian/Ubuntu、无国产 Linux 档 —— 见上方「明确未覆盖」，缺口由 [system-monitor#73](https://github.com/TuxBuddy/system-monitor/issues/73) 承接。
+- **[manage#11](https://github.com/TuxBuddy/manage/issues/11) 判据 3 已由等价环境记录满足（2026-12-15）**：[system-monitor#73](https://github.com/TuxBuddy/system-monitor/issues/73) 已关——openEuler 24.03 aarch64（QEMU 虚拟机，完整 guest 内核）跑测 `verify-ebpf-kernel.sh` exit 0，16 kind 中 15 ok + `blockio.latency` 显式 unsupported+reason，CI run 49349396910 绿后关单；注意：虚拟机 ≠ 物理真机、矩阵本身仍无国产档（见上方「明确未覆盖」）。
 
 **最新运行状态**：[run 49301554016](https://github.com/tuxbuddy/manage/actions/runs/49301554016)（2026-12-14）**成功**，x86 两档通过；arm64 档因 `default_run=false` 在该 dispatch 下 skipped（最近一次 arm64 成功见上表）。上一次 [run 49256398161](https://github.com/tuxbuddy/manage/actions/runs/49256398161)（2026-12-14 09:38）两档均在「构建 ebpf-sensor 插件」步骤失败，根因是插件模块 go.mod 漂移（`go: updates to go.mod needed`），**不是内核回归**——manage-agent `plugins/ebpf-sensor/go.mod` 已 `go mod tidy` 干净，本次复跑成功即为确认。
 
