@@ -43,7 +43,7 @@ TuxBuddy 的产品定位已收敛为「AI-Native Linux 系统可观测与故障�
 ## 后果
 
 - 正面：集群级分位口径唯一且可判真；容量有明确分层与 TTL 路径；1000 节点压测有可对照的设计依据；跨仓（agent 桶边界、control 合并、monitor 侧展示）有一份共同口径文档。
-- 负面 / 义务：需长期维护两套存储的清理与观测（ClickHouse TTL 缺口 G1 **已闭合**，manage-service#43）；rollup 层的口径校验（G3）与分母截断风险（G4）**仍开着**——rollup 缺口 G2 **已闭合**（manage-service#44，1m/5m/1h 三层 + 按窗口选层 + 响应标注数据粒度），但它继承原始层的同一套合并语义，**不修复** G3/G4。
+- 负面 / 义务：需长期维护两套存储的清理与观测（ClickHouse TTL 缺口 G1 **已闭合**，manage-service#43）；存储层 rollup 缺口 G2 **已闭合**（manage-service#44，1m/5m/1h 三层 + 按窗口选层 + 响应标注数据粒度）；合并口径缺口 G3（桶边界校验）与 G4（分母/截断口径、判别性用例）**已闭合**（manage-service#45 / #46，commit 39a2f41）——稀疏尾桶按样本结转后合并，桶集合与上报总量不自洽时显式拒绝合并，分布与分母同源。**仍开着**：G5（进程级 Top-K 与 Profiling 制品存储归属，manage-service#53）、G6（诊断结论 180 天保留，ai-service#8/#9）。
 - 边界：设计文档 **Approved 前**，本文与 manage-service 实现存在口径漂移的可能；组织级评审须确认 §决策 3 与 §决策 6 的落地优先级。落地事实：**§决策 3（ClickHouse TTL）已于 2026-12-14 由 [manage-service#43](https://github.com/tuxbuddy/manage-service/issues/43) 落地、§决策 6（存储层 rollup）由 [#44](https://github.com/tuxbuddy/manage-service/issues/44) 落地**，两者的口径已在 manage-service `docs/TELEMETRY_STORAGE.md` §2.4 / §2.3 / §3 / §4 回写；**实现落地不等于本文获批**（G3 仍挂在 [#46](https://github.com/tuxbuddy/manage-service/issues/46)）。
 
 ## 评审待确认项
@@ -56,3 +56,4 @@ TuxBuddy 的产品定位已收敛为「AI-Native Linux 系统可观测与故障�
 
 - 2026-12-14：创建（Proposed），依据 manage-service 实现的实证核对（2026-12-14）起草。
 - 2026-12-14：缺口状态回填——G1（ClickHouse TTL）随 manage-service#43 闭合、G2（存储层 rollup）随 manage-service#44 闭合；G3 / G4 仍开。本文状态仍为 **Proposed**，未获组织级 L3 评审。
+- 2026-12-14：缺口状态再回填——G3（桶边界校验）与 G4（分母/截断口径 + 判别性用例）随 manage-service#45 / #46 闭合（合并改为逐样本结转，分布与分母同源，不自洽输入显式拒绝合并）；G5 落单 manage-service#53。本文状态仍为 **Proposed**，未获组织级 L3 评审。
