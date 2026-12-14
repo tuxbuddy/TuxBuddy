@@ -20,7 +20,11 @@ RFC（Request for Comments）用于在**实现之前**讨论跨仓的接口、�
 
 ## 目录
 
-（暂无；第一份 RFC 建议从 manage-service#5 Legacy Adapter 收敛方案或 manage-service#8 遥测分级契约起笔）
+| 编号 | 标题 | 状态 | 关联 |
+| --- | --- | --- | --- |
+| [RFC-0001](./RFC-0001-unified-telemetry-storage.md) | 统一遥测存储的跨仓契约（分层、分位口径、时间语义、幂等与进程级 Top-K） | **Implemented**（补记） | [ADR-0002](../ADRs/ADR-0002-unified-system-telemetry-storage.md)、[TuxBuddy#12](https://github.com/tuxbuddy/TuxBuddy/issues/12)、[TuxBuddy#27](https://github.com/tuxbuddy/TuxBuddy/issues/27) |
+
+> **补记说明**：RFC-0001 按 GOVERNANCE §3「影响两个及以上仓库的行为变更先提 RFC」补记**已实施**的契约变更——该契约在实施时未走 RFC 流程，由 2026-12-14 的 L3 评审（[TuxBuddy#27](https://github.com/tuxbuddy/TuxBuddy/issues/27) 流程项）识别为缺口后补齐，故状态直接为 Implemented 并在正文中标注补记，不伪造 Draft → Review 的历史。
 
 ## 流程
 
