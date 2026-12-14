@@ -86,8 +86,18 @@
 
 **明确未覆盖**（未验证 ≠ 不支持；本矩阵不含的组合一律按「未验证」读，不得推断为可用）：
 
-- 内核早于 5.10、Debian/Ubuntu 之外的发行版、amd64/arm64 之外的架构（riscv64 / ppc64le 等）；
+- 内核早于 5.10、Debian/Ubuntu 之外的发行版（**含国产 Linux：麒麟 / 统信 / 欧拉 / Anolis / deepin** —— 矩阵三档均为 Debian/Ubuntu，该侧缺口由 [system-monitor#73](https://github.com/TuxBuddy/system-monitor/issues/73) 承接，仍 OPEN）、amd64/arm64 之外的架构（riscv64 / ppc64le 等）；
 - x86 两档 `default_run=true`（nightly `--tier both` 必跑），arm64 档 `default_run=false`（独立 job：nightly 必跑 + 手动 `tier=arm64`）。
+
+**arm64 档生效核对（2026-12-14，对应 [manage#11](https://github.com/TuxBuddy/manage/issues/11) 判据 1/2）—— 已生效**：
+
+- **进矩阵工作流并产出报告**：run 49221991922 的 `kernel-matrix-arm64` job 全绿（含「运行内核矩阵（tier: arm64）」步骤），证据 artifact `ebpf-kernel-matrix-evidence-arm64` 未过期；其中 `matrix-result.json` 记 `arch: aarch64` / `kernel: 6.8.0-147-generic` / `verdict: pass`、`attached: 9` `degraded: 1` `failed: 0`、`correctness_ok: 3` `correctness_fail: 0`，并带 `tiers_source.sha256` 可与 §7.1 源文件对账；
+- **同一 correctness 场景在 arm64 上判真**：blockio / vfs / irq 三场景 PASS=1 FAIL=0；`vfs_pagefault` 为 PASS-DEGRADED（`page_fault_user` tracepoint 在 arm64 缺席 → 运行期 vmstat-only，doctor 仍判可用），降级**可见**、非静默（§7.3 口径）。
+
+**尚未生效的部分（如实披露）**：
+
+- **nightly（schedule）尚无绿跑**：cron `30 21 * * *` 与 arm64 job 的 `if: schedule || tier=arm64` 均已配置，但迄今**唯一一次 schedule 触发**（run 49256398161）两档都失败在构建步骤——上表 arm64 的成功证据来自 `workflow_dispatch`，nightly 双 job 并行首验仍待下一次调度；
+- **[manage#11](https://github.com/TuxBuddy/manage/issues/11) 判据 3 未由本矩阵满足**：该判据要求「国产 Linux 档案在 arm64 上有真实跑测记录」，而矩阵三档均为 Debian/Ubuntu、无国产 Linux 档 —— 见上方「明确未覆盖」，缺口由 [system-monitor#73](https://github.com/TuxBuddy/system-monitor/issues/73) 承接。
 
 **最新运行状态**：[run 49301554016](https://github.com/tuxbuddy/manage/actions/runs/49301554016)（2026-12-14）**成功**，x86 两档通过；arm64 档因 `default_run=false` 在该 dispatch 下 skipped（最近一次 arm64 成功见上表）。上一次 [run 49256398161](https://github.com/tuxbuddy/manage/actions/runs/49256398161)（2026-12-14 09:38）两档均在「构建 ebpf-sensor 插件」步骤失败，根因是插件模块 go.mod 漂移（`go: updates to go.mod needed`），**不是内核回归**——manage-agent `plugins/ebpf-sensor/go.mod` 已 `go mod tidy` 干净，本次复跑成功即为确认。
 
