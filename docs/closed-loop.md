@@ -1,6 +1,6 @@
 # 智能运维闭环（CLOSED LOOP）：发现 → 定位 → 采集 → 分析 → 规划 → 审批 → 执行 → 验证 → 沉淀
 
-> 状态：生效中 · 来源：组织级评审（tuxbuddy/TuxBuddy#5）· 组件现状核对：2026-12-14（各仓 main；定位口径对齐 Linux-first 收敛 [TuxBuddy#8](https://github.com/TuxBuddy/TuxBuddy/issues/8)）
+> 状态：生效中 · 来源：组织级评审（tuxbuddy/TuxBuddy#5）· 组件现状核对：2026-12-15（各仓 main；定位口径对齐 Linux-first 收敛 [TuxBuddy#8](https://github.com/TuxBuddy/TuxBuddy/issues/8)）
 >
 > **如实声明**：本文标注每阶段的"已具备 / 部分具备 / 规划中 / 外部依赖"。组织不允许"文档声称已闭环但代码未打通"；未打通的阶段如实标注，并在 §4 给出断点跟踪。
 
@@ -12,15 +12,15 @@
 
 | # | 阶段 | 负责组件 | 输入 → 产出 | 当前状态 |
 | --- | --- | --- | --- | --- |
-| 1 | 发现 | Prometheus / DeepFlow（外部）；manage-service 告警规则（规划） | 监控数据 → 告警事件 | **规划中 + 外部依赖**：外部接入契约未定义（§4 断点①）；控制面规则引擎规划中（[manage-service#10](https://github.com/TuxBuddy/manage-service/issues/10)）；system-monitor 桌面侧有本地告警阈值 |
-| 2 | 定位资源 | manage-service | 告警事件 → 受影响主机 / Pod（resource_id） | **部分具备**：可按实例/IP 定位主机；Resource Contract 落地前 IP 是主标识（[manage-service#6](https://github.com/TuxBuddy/manage-service/issues/6)） |
-| 3 | 采集 | system-monitor；manage-agent 插件 | resource_id → PSI / cgroup / 调度证据、指标、内核事件 | **已具备（单机）/ 部分具备（节点通道）**：system-monitor 已实现 PSI、cgroup、探针与诊断会话（[system-monitor#39](https://github.com/TuxBuddy/system-monitor/issues/39)）；manage-agent L1 插件指标已通；eBPF Sensor 已落地（调度/块 IO/TCP/OOM/回收/VFS/IRQ 等多探针，#10–#23），深度按需诊断（On-CPU/Off-CPU）在建（[manage-agent#16](https://github.com/TuxBuddy/manage-agent/issues/16)）；直方图/事件摄取已实现（[manage-service#8](https://github.com/TuxBuddy/manage-service/issues/8)） |
-| 4 | 分析 | ai-service | 证据链 → 根因假设 + 证据引用 | **部分具备**：diaglite/diagagent 多轮 LLM 诊断已实现；证据驱动编排（结论必须引用 evidence_id）规划中（[ai-service#5](https://github.com/TuxBuddy/ai-service/issues/5)） |
+| 1 | 发现 | Prometheus / DeepFlow（外部）；manage-service 告警规则 | 监控数据 → 告警事件 | **已具备（契约已落地，外部依赖部分）**：控制面规则引擎已交付（[manage-service#10](https://github.com/TuxBuddy/manage-service/issues/10) 已关，f88749e：内核异常告警规则 + 自动触发限时诊断 L1→L2 联动）；外部告警入站契约已交付（[TuxBuddy#19](https://github.com/TuxBuddy/TuxBuddy/issues/19) 已关：Alertmanager/Prometheus 入站端点 manage-service#38 + OTel 导出 #39；**如实缺口**：DeepFlow 未覆盖、OTel 导出缺省关闭未做远端联通演练）；system-monitor 桌面侧有本地告警阈值 |
+| 2 | 定位资源 | manage-service | 告警事件 → 受影响主机 / Pod（resource_id） | **已具备**：Resource Contract 已交付（[manage-service#6](https://github.com/TuxBuddy/manage-service/issues/6) 已关），稳定 `resource_id` 替代 IP 主标识，资源解析面 `GET /resources/:resource_id` 可用（TuxBuddy#9 演示实测：container.instance / k8s.node 按 id 解析） |
+| 3 | 采集 | system-monitor；manage-agent 插件 | resource_id → PSI / cgroup / 调度证据、指标、内核事件 | **已具备（单机）/ 部分具备（节点通道）**：system-monitor 已实现 PSI、cgroup、探针与诊断会话（[system-monitor#39](https://github.com/TuxBuddy/system-monitor/issues/39)）；manage-agent L1 插件指标已通；eBPF Sensor 已落地（调度/块 IO/TCP/OOM/回收/VFS/IRQ 等多探针，#10–#23），深度按需诊断 On-CPU/Off-CPU 已交付（[manage-agent#16](https://github.com/TuxBuddy/manage-agent/issues/16) 已关；TuxBuddy#9/#15 演示实测 `sched_offcpu` 经控制面诊断任务走通并回执 `unload_confirmed=true`）；直方图/事件摄取已实现（[manage-service#8](https://github.com/TuxBuddy/manage-service/issues/8) 已关）。**如实缺口**：常驻 ebpf-sensor 事件流 → 控制面未接线（演示中 Off-CPU 走诊断任务路径） |
+| 4 | 分析 | ai-service | 证据链 → 根因假设 + 证据引用 | **已具备**：diaglite/diagagent 多轮 LLM 诊断已实现；证据驱动编排已交付（[ai-service#5](https://github.com/TuxBuddy/ai-service/issues/5) 已关，177c7a7：证据层 Evidence Contract 对齐 + 结论必须引用 evidence_id/artifact_ref 硬规则 + 按需探针工具 5 个走 guardx/invoke 门禁） |
 | 5 | 规划 | ai-service | 根因 → 修复计划 + 风险等级 | **局部具备（单机）**：system-monitor 诊断会话含 `diag_submit_plan`；统一的计划结构 / risk_level 标准未定（依赖 [capability-contract](./specs/capability-contract.md)） |
-| 6 | 审批 | manage-service（目标）；system-monitor mcp-approve（单机已实现） | 计划 → 授权凭证 | **局部具备（单机 MCP 内）**：system-monitor 已有一次性审批凭证 + 审计；控制面侧"凭证绑定具体执行参数"规划中（[manage-agent#6](https://github.com/TuxBuddy/manage-agent/issues/6)、[manage-service#9](https://github.com/TuxBuddy/manage-service/issues/9)）（断点③） |
-| 7 | 执行 | manage-agent；system-monitor（单机） | 授权凭证 + 参数 → 执行记录 | **部分具备**：命令/运维任务通道已实现（默认关闭，需显式开启）；诊断类任务（TTL、取消即卸载探针、制品回传）规划中（[manage-service#9](https://github.com/TuxBuddy/manage-service/issues/9)） |
-| 8 | 验证 | system-monitor / Prometheus | 修复前后指标 → 验证结论 | **局部具备（单机）**：诊断会话含 `diag_verify`；跨系统的"修复前后指标对比"标准任务未建（[manage-service#31](https://github.com/tuxbuddy/manage-service/issues/31)） |
-| 9 | 沉淀 | ai-service | 执行与验证记录 → 故障案例 / Runbook | **部分具备**：机器记忆、技能、知识库检索已实现；"案例 ↔ 证据链 ↔ 任务"的结构化沉淀未建（[ai-service#7](https://github.com/tuxbuddy/ai-service/issues/7)） |
+| 6 | 审批 | manage-service（目标）；system-monitor mcp-approve（单机已实现） | 计划 → 授权凭证 | **已具备**：system-monitor 单机一次性审批凭证 + 审计；控制面侧凭证绑定已交付——一次性审批凭证绑定 params 哈希（[manage-service#9](https://github.com/TuxBuddy/manage-service/issues/9) 已关，消费原子占位/重放拒绝/过期拒绝，见 manage-service docs/DIAGNOSIS.md）+ 插件能力协商对齐 Capability Contract（[manage-agent#6](https://github.com/TuxBuddy/manage-agent/issues/6) 已关）+ 节点本地策略拒绝权（[manage-agent#29](https://github.com/TuxBuddy/manage-agent/issues/29) 已关） |
+| 7 | 执行 | manage-agent；system-monitor（单机） | 授权凭证 + 参数 → 执行记录 | **已具备**：命令/运维任务通道已实现（默认关闭，需显式开启）；诊断类任务已交付（[manage-service#9](https://github.com/TuxBuddy/manage-service/issues/9) 已关：白名单模板、TTL 到点卸载、取消即卸载、证据/制品回传；TuxBuddy#9 演示实测 `actual_runtime_ms=100031` + `unload_confirmed=true`） |
+| 8 | 验证 | system-monitor / Prometheus | 修复前后指标 → 验证结论 | **已具备**：诊断会话含 `diag_verify`（单机）；跨系统"修复前后指标对比"标准任务已交付（[manage-service#31](https://github.com/tuxbuddy/manage-service/issues/31) 已关，b503fb5：verification_tasks 域、基线窗→验证窗→判定、每判定携带 evidence_id） |
+| 9 | 沉淀 | ai-service | 执行与验证记录 → 故障案例 / Runbook | **已具备**：机器记忆、技能、知识库检索已实现；结构化沉淀已交付（[ai-service#7](https://github.com/TuxBuddy/ai-service/issues/7) 已关，94e05e5 等四提交：incident_cases 全链六阶段、导出幂等、相似检索注入、自动归档、180 天保留期；**如实缺口**：runbook 反链单向、mysql/postgres 主库时 diagagent 侧案例库静默关） |
 
 状态口径：**已具备** = 实现已合入 main 且有验收；**部分/局部具备** = 关键子能力已实现、契约或跨组件链路未通；**规划中** = 只有 issue，无实现；**外部依赖** = 依赖组织外系统。
 
@@ -40,22 +40,22 @@
 
 ### 当前能跑通到第几阶段（如实声明）
 
-| 链路 | 可跑通范围（2026-12-13） |
+| 链路 | 可跑通范围（2026-12-15） |
 | --- | --- |
 | **单机链路**（system-monitor 自身 + MCP 客户端） | 九阶段全部：本地阈值告警 → 本机定位 → PSI/cgroup/探针采集（#39 结构化证据）→ LLM 分析（diagagent / 任意 MCP 客户端）→ `diag_submit_plan` → `diag_approve`（一次性凭证）→ `diag_execute` → `diag_verify` → 案例存留本地。**能跑通到"审批"及之后** |
-| **跨组件链路**（控制面 → 节点 → AI） | 可达"采集 + 人工执行"：manage-agent L1 指标 → 控制面图表；人工下发的命令/运维任务可执行并回执。ai-service 的 `manage_*` 工具可只读查询节点/资产并经 user_confirm 流走工具确认。**自动联动（发现→定位→自动采集）与 eBPF 深度诊断未打通**，分别依赖 manage-service#10、manage-agent#1/#16、manage-service#8/#9 |
+| **跨组件链路**（控制面 → 节点 → AI） | 可达"采集 + 深度诊断 + 人工审批执行"：manage-agent L1 指标与内核事件 → 控制面图表/事件面；**eBPF 深度诊断已打通**——控制面创建 `sched_offcpu` 诊断任务 → 节点挂载探针 → 证据回传 + `unload_confirmed`（TuxBuddy#9 演示实测，见 [demos/2026-12-15-pod-to-kernel-drilldown.md](./demos/2026-12-15-pod-to-kernel-drilldown.md)）；告警规则 + 自动触发限时诊断联动已交付（manage-service#10）。**仍缺**：AI 侧自动联动（发现→定位→自动采集的无人值守链）与常驻探针事件流接线——前者依赖告警→AI 的触发编排，后者见 TuxBuddy#9 演示记录 §7 缺口 2 |
 
 ## 4. 断点与跟踪（闭环三大缺口）
 
 | 断点 | 缺什么 | 跟踪 |
 | --- | --- | --- |
-| ① 告警事件如何进入 | 外部系统接入契约（Prometheus/Alertmanager/DeepFlow → 统一告警事件）；控制面规则引擎与自动诊断联动 | [manage-service#10](https://github.com/TuxBuddy/manage-service/issues/10)；外部接入 [TuxBuddy#19](https://github.com/TuxBuddy/TuxBuddy/issues/19)（External Observability Platform Integration） |
-| ② 证据如何串成链 | Evidence Contract 全链路：evidence_id 贯通采集 → 分析 → 结论；直方图/事件摄取 | 已实现：[system-monitor#39](https://github.com/TuxBuddy/system-monitor/issues/39)；规划：[manage-service#8](https://github.com/TuxBuddy/manage-service/issues/8)、[ai-service#5](https://github.com/TuxBuddy/ai-service/issues/5) |
-| ③ 审批凭证如何绑定执行 | 审批凭证 ↔ Capability 声明 ↔ 具体参数的三方绑定；节点本地策略拒绝权 | [manage-agent#6](https://github.com/TuxBuddy/manage-agent/issues/6)、[manage-agent#29](https://github.com/TuxBuddy/manage-agent/issues/29)、[manage-service#9](https://github.com/TuxBuddy/manage-service/issues/9) |
+| ① 告警事件如何进入 | ~~外部系统接入契约；控制面规则引擎与自动诊断联动~~ **已交付**（2026-12-15 核对）：[manage-service#10](https://github.com/TuxBuddy/manage-service/issues/10) 已关（f88749e，告警规则 + L1→L2 自动限时诊断联动）；外部接入 [TuxBuddy#19](https://github.com/TuxBuddy/TuxBuddy/issues/19) 已关（Alertmanager/Prometheus 入站 #38 + OTel 导出 #39）。**残余**：DeepFlow 未覆盖；OTel 导出缺省关闭、未做远端 collector 联通演练 |
+| ② 证据如何串成链 | ~~Evidence Contract 全链路；直方图/事件摄取~~ **已交付**（2026-12-15 核对）：[system-monitor#39](https://github.com/TuxBuddy/system-monitor/issues/39)、[manage-service#8](https://github.com/TuxBuddy/manage-service/issues/8) 已关（直方图/内核事件摄取）、[ai-service#5](https://github.com/TuxBuddy/ai-service/issues/5) 已关（177c7a7，evidence_id 贯通采集→分析→结论）。**残余**：常驻 ebpf-sensor 事件流 → 控制面未接线（TuxBuddy#9 演示 §7 缺口 2） |
+| ③ 审批凭证如何绑定执行 | ~~审批凭证 ↔ Capability ↔ 参数三方绑定；节点本地策略拒绝权~~ **已交付**（2026-12-15 核对）：[manage-agent#6](https://github.com/TuxBuddy/manage-agent/issues/6)、[manage-agent#29](https://github.com/TuxBuddy/manage-agent/issues/29)、[manage-service#9](https://github.com/TuxBuddy/manage-service/issues/9) 均已关（一次性凭证绑定 params 哈希、原子消费、本地策略 deny） |
 
 配套契约规范见 [specs/](./specs/)（Resource / Task / Evidence / Capability）；阶段推进与里程碑归属见 [ROADMAP.md](./ROADMAP.md)（Linux-first 五阶段：L1→L2 联动提前至 v0.2，证据驱动诊断与工作台在 v0.8，生态接入为并行 P2 Epic）。
 
 ## 5. 验收方式
 
-- 每次组织级评审更新 §2 状态列与 §3 声明：一条端到端样例（当前为单机 CPU Throttling）+ "能跑通到第几阶段"的如实声明。
+- 每次组织级评审更新 §2 状态列与 §3 声明：一条端到端样例 + "能跑通到第几阶段"的如实声明。样例现有两条：单机 CPU Throttling（system-monitor 全九阶段）与**跨组件 Pod→内核下钻**（2026-12-15 kind 实测，[demos/2026-12-15-pod-to-kernel-drilldown.md](./demos/2026-12-15-pod-to-kernel-drilldown.md)，覆盖发现→定位→采集→分析（证据定位根因候选）→审批（诊断凭证）→执行（探针挂载/卸载）→验证（证据回执），沉淀阶段未走）。
 - 禁止出现"文档声称已闭环但代码未打通"：状态标注必须有合入 main 的实现或活跃 issue 佐证；闭环整体验收见 [ROADMAP.md](./ROADMAP.md) v1.0 门槛 #8（≥30 类故障用例）。
