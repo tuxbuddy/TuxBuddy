@@ -53,10 +53,10 @@ resource:
 
 | 仓库/issue | 内容 | 状态 |
 | --- | --- | --- |
-| [manage-service#6](https://github.com/TuxBuddy/manage-service/issues/6) | 通用资源模型落地：稳定 resource_id 替代主机 IP 主标识 | 规划中 |
-| [manage-service#8](https://github.com/TuxBuddy/manage-service/issues/8) | 遥测/事件从 agent_id+ip 过渡到 resource_id | 规划中 |
-| [manage-service#9](https://github.com/TuxBuddy/manage-service/issues/9) | 诊断任务目标支持 agent_id / resource_id 双寻址 | 规划中 |
-| [manage-agent#15](https://github.com/TuxBuddy/manage-agent/issues/15) | 容器/Pod 元数据关联，为 k8s.pod / container.instance 提供数据 | 规划中 |
+| [manage-service#6](https://github.com/TuxBuddy/manage-service/issues/6) | 通用资源模型落地：稳定 resource_id 替代主机 IP 主标识 | **已落地**（已关闭） |
+| [manage-service#8](https://github.com/TuxBuddy/manage-service/issues/8) | 遥测/事件从 agent_id+ip 过渡到 resource_id | **已落地**（已关闭） |
+| [manage-service#9](https://github.com/TuxBuddy/manage-service/issues/9) | 诊断任务目标支持 agent_id / resource_id 双寻址 | **已落地**（已关闭） |
+| [manage-agent#15](https://github.com/TuxBuddy/manage-agent/issues/15) | 容器/Pod 元数据关联，为 k8s.pod / container.instance 提供数据 | **已落地**（已关闭） |
 
 ## 6. 开放问题
 
