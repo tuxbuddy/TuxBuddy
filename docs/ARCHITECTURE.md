@@ -75,12 +75,14 @@ TuxBuddy 是 **AI-Native Linux 系统可观测与故障诊断生态**（AI-Nativ
 
 新需求判断原则：**这项能力能否帮助用户更好地了解、诊断或维护 Linux 系统？** 不能则不进核心。
 
+> 本表与 [GOVERNANCE.md](./GOVERNANCE.md) §2.1 能力准入表**逐行互为镜像**，一致性由 `scripts/check-docs.py` 门禁校验（改一处必须同步另一处）。
+
 | 能力 | 定位 |
 | --- | --- |
-| Linux / eBPF 系统观测、性能分析、CPU/内存/IO/磁盘/网络诊断、硬件健康、进程/线程/Cgroup、容器系统观测、AI 系统故障诊断 | 核心 |
-| 操作系统资产管理、系统配置与巡检、补丁管理、K8s Node/Pod 观测 | 重要 |
-| RPM/DEB 软件仓库 | 可选模块 |
-| K8s 集群生命周期/应用发布/Helm/Ingress/RBAC 管理、通用 DevOps、公有云生命周期、通用 CMDB、通用 AI Agent 平台 | **不做** |
+| Linux / eBPF 系统观测、系统性能分析（CPU/内存/IO/磁盘/网络诊断）、硬件健康与故障预测、进程/线程/Cgroup、容器系统观测、AI 系统故障诊断 | 核心 |
+| 操作系统资产管理、系统配置与巡检、补丁管理、Kubernetes Node / Pod 观测 | 重要 |
+| RPM / DEB 软件仓库 | 可选模块 |
+| Kubernetes 集群生命周期管理 / 应用发布 / Helm / Ingress / RBAC 管理、通用 DevOps / CI/CD、公有云资源生命周期、通用 CMDB、通用 AI Agent 平台 | **不做** |
 | 全链路 APM、通用告警平台 | 对接外部平台 / 轻量规则集成 |
 
 - **Kubernetes 观测边界**：K8s 只做系统观测（Pod → Container/Cgroup → Process/Thread → Linux Kernel 资源关联），接入一律只读（Metadata Collector + 只读 RBAC），不做写操作面；详见 [TuxBuddy#9](https://github.com/TuxBuddy/TuxBuddy/issues/9)。"部署在 K8s 中"（交付方式）与"观测 K8s"（观测场景）是两个独立能力。
