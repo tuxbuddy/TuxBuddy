@@ -3,7 +3,7 @@
 - 状态：Proposed（待组织级评审 L3 过审；manage-service 实现已按本 ADR 的口径运行）
 - 日期：2026-12-14
 - 决策层级：L3（组织级）
-- 关联：[tuxbuddy/TuxBuddy#12](https://github.com/tuxbuddy/TuxBuddy/issues/12)、[manage-service#42](https://github.com/tuxbuddy/manage-service/issues/42)、[manage-service/docs/TELEMETRY_STORAGE.md](https://github.com/tuxbuddy/manage-service/blob/main/docs/TELEMETRY_STORAGE.md)
+- 关联：[tuxbuddy/TuxBuddy#12](https://github.com/tuxbuddy/TuxBuddy/issues/12)、[tuxbuddy/TuxBuddy#27](https://github.com/tuxbuddy/TuxBuddy/issues/27)（L3 评审记录）、[manage-service#42](https://github.com/tuxbuddy/manage-service/issues/42)、[manage-service#78](https://github.com/tuxbuddy/manage-service/issues/78)（评审整改单）、[manage-service/docs/TELEMETRY_STORAGE.md](https://github.com/tuxbuddy/manage-service/blob/main/docs/TELEMETRY_STORAGE.md)
 
 ## 背景
 
@@ -50,7 +50,8 @@ TuxBuddy 的产品定位已收敛为「AI-Native Linux 系统可观测与故障�
 
 1. ClickHouse TTL 与 rollup 的优先级是否与 v0.2「内核观测基础」阶段同批交付（**实施事实：二者已于 2026-12-14 同批落地**——manage-service#43 / #44，并于同日**经真实环境验证**（ClickHouse 24.8 + MySQL 8.0：manage-service#49 / #52）；本文仍待 L3 评审，落地不替代评审）；
 2. 进程级 Top-K 与 Profiling 制品的具体存储归属（G5）——**实施事实：制品侧已落定并落地**（manage-service#53，commit 291d6c4；口径见 manage-service `docs/TELEMETRY_STORAGE.md` §1 / §2.5 / §3 / §7），**Top-K 侧存储归属与实现均已落地**（manage-service#54 已关闭：控制面 `d959b87` + 节点侧 manage-agent `b4a2ba6`，契约规范 [docs/specs/process-topk-contract.md](../specs/process-topk-contract.md)）；
-3. 诊断结论 180 天保留是否需要独立保留策略（G6）——**实施事实：不需要**；ai-service 以保留期下限 180 天（`internal/app/incident/incident.go` `MinRetentionDays`）+ 周期清理器（`internal/app/incident/store.go`、`cmd/server/bootstrap/routes.go`）落实；诊断结果引用制品的下载保障窗口由制品侧引用保护兜底（manage-service#53）。
+3. 诊断结论 180 天保留是否需要独立保留策略（G6）——**实施事实：不需要**；ai-service 以保留期下限 180 天（`internal/app/incident/incident.go` `MinRetentionDays`）+ 周期清理器（`internal/app/incident/store.go`、`cmd/server/bootstrap/routes.go`）落实；诊断结果引用制品的下载保障窗口由制品侧引用保护兜底（manage-service#53）；
+4. **§决策 1 的分层归属与实现不一致（2026-12-14 L3 评审发现，阻断过审）**——①指标面在 ClickHouse 启用时是「选层」（只写 CH、不写关系库，`internal/app/metric/service.go:117-126`）而非双写；②进程级 Top-K **无任何 CH 路径**（`internal/app/toptelemetry` 直插 `metric_samples`），与本 ADR 把它归给 ClickHouse 相反。**二选一待定**：路径 A 补实现（Top-K 随指标面选层进 CH，「双写」按数据类澄清为 bpf 面双写 + 指标面选层）；路径 B 改口径（新增 ADR 记录分层事实，本文标 `Superseded`）。跟踪：[manage-service#78](https://github.com/tuxbuddy/manage-service/issues/78)、[TuxBuddy#27](https://github.com/tuxbuddy/TuxBuddy/issues/27)。
 
 ## 变更历史
 
@@ -60,3 +61,4 @@ TuxBuddy 的产品定位已收敛为「AI-Native Linux 系统可观测与故障�
 - 2026-12-14：缺口状态三回填——G5 的 Profiling 制品侧随 manage-service#53 闭合（commit 291d6c4：节点侧制品带过期时刻、保留期清理器、CAS 引用计数回收、孤儿上传会话清理），Top-K 侧实现面转 manage-service#54；G6 确认已实现（ai-service 保留期下限 180 天 + 清理器已接线）并更正跟踪指针为 ai-service#7（原 #8 / #9 指向无关主题）。本文状态仍为 **Proposed**，未获组织级 L3 评审。
 - 2026-12-14：缺口状态四回填——G1 / G2 补记**真实环境验证**（manage-service#49 真实 ClickHouse 24.8、manage-service#52 真实 MySQL 8.0）：验证中暴露并修掉 ClickHouse 镜像面两处静默失效（TTL 表达式被 CH 拒绝 ⇒ 镜像表建不出来；purge 时间戳未加引号 ⇒ 主动清理一直失败），修法与用例见 commit 4eec8a9 / 672cf1f。本文状态仍为 **Proposed**，未获组织级 L3 评审。
 - 2026-12-14：缺口状态五回填——**G5 的 Top-K 侧闭合**（manage-service#54 已关闭）：控制面 `d959b87` 落地上报契约 `POST /agents/:id/topk`、摄取闸门（K=10 / 单快照 200 / 维度白名单 / 序列 1000·20000）与查询面 `GET /projects/:id/metrics/topk`；节点侧 manage-agent `b4a2ba6` 把 `/proc` Top-K 采集对齐该契约（`topk.process.cpu_pct` / `topk.process.rss_kb`，此前发的 `process_top_*` 走普通指标面、进不了 Top-K 查询面，属跨仓契约不一致，已修）；契约规范落 [docs/specs/process-topk-contract.md](../specs/process-topk-contract.md)。本文状态仍为 **Proposed**，未获组织级 L3 评审。
+- 2026-12-14：**首轮 L3 组织级评审**（记录 [TuxBuddy#27](https://github.com/tuxbuddy/TuxBuddy/issues/27)）——结论 **暂不过审**。逐条取证：D3 / D4 / D6 / D7 落地；D2 主体落地但目标序两处写法不一致（控制面 `+0.9999999999` vs 节点侧 `math.Ceil`）；D5 只在采集面强制、`unsupported/error` 在控制面链路无生产者；**D1 与实现不一致**（指标面 CH 启用时是选层非双写、进程级 Top-K 无任何 CH 路径，与「ClickHouse：进程级 Top-K」相反）⇒ 新增 §评审待确认项 4 待组织二选一；D8 有两条文档失实（已随评审更正为 manage-service §9 G7）。整改跟踪 [manage-service#78](https://github.com/tuxbuddy/manage-service/issues/78)；复审判据见评审单 §五。本文状态仍为 **Proposed**，未获组织级 L3 评审。
