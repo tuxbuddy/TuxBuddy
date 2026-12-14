@@ -1,0 +1,21 @@
+name: docs
+
+# 组织仓文档一致性门禁（GOVERNANCE §6 文档核对 / §2.1 能力表镜像）。
+# 本仓此前没有任何 CI，镜像表与链接全靠人工核对；本 workflow 把这三条纪律
+# 变成强制检查：相对链接可达、ADR/RFC 状态与目录表一致、能力表逐行镜像。
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  consistency:
+    name: 文档一致性门禁
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 链接 / ADR·RFC 状态 / 能力表镜像
+        run: python3 scripts/check-docs.py
