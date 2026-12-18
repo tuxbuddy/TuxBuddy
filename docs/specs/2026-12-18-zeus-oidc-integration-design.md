@@ -266,7 +266,7 @@ TuxBuddy 同一份产物常经多个入口访问（节点 IP:port 或统一域�
 ### 5.6 身份映射契约
 - **主键 `(iss, sub)`（已落地）**：身份主键是 issuer + subject（OIDC Core §5.7）；不同 issuer 下相同 `sub` 视为不同身份，不得关联已有账号。id_token 验签 + iss/aud/exp/nonce 校验保留。
   - manage：`users` 新增可空 `oidc_issuer`，与可空 `oidc_sub` 建联合唯一索引 `uk_user_oidc_identity(oidc_issuer, oidc_sub)`；未绑定两列为 NULL。查询/绑定/back-channel 全部按 `(issuer, sub)`。
-  - bianque：`bq_user` 新增可空 `oidc_issuer`，与 `oidc_sub` 建联合唯一索引 `uk_bq_user_oidc_identity`；编号迁移 0006 删除旧单列唯一索引 `idx_bq_user_oidc_sub`（否则跨 issuer 同 sub 仍被拦）。
+  - bianque：`bq_user` 新增可空 `oidc_issuer`，与 `oidc_sub` 建联合唯一索引 `uk_bq_user_oidc_identity`；编号迁移 0008（跳过较新上游已占用的 6/7）删除旧单列唯一索引 `idx_bq_user_oidc_sub`（否则跨 issuer 同 sub 仍被拦）。
   - **存量数据迁移**：manage `RepairData.backfillUserOIDCIssuer` 把旧模型空串 `oidc_sub=''` 归一为 NULL；旧非唯一索引下的重复 `sub` 保留最早一行、其余解除绑定并记日志；按 `AUTH_OIDC_ISSUER_URL` 回填 `oidc_issuer`（未配置 issuer 时跳过并告警，需带配置执行迁移/重启补齐）。bianque 启动时 `repo.BackfillOidcIssuer` 按 `auth.oidc.issuer` 回填空 issuer 行（幂等，已有 issuer 不改写）。两者均为单 issuer 部署迁移口径。
 - **首次登录（Q2 已定案）**：默认 **JIT 建普通用户**（manage：随机 bcrypt 口令不可本地登录；bianque：role=user、无口令）。**不按 email 自动绑定已有本地账号**（zeus 不声明 email 已验证，manage 原先 email 匹配即绑定并可被 claim 升超管 ⇒ 接管面；现已收口）：
   - manage：`upsertOIDCUser` 第 2 步配置门控 `AUTH_OIDC_LINK_BY_EMAIL`（**缺省 false**）；开启时也只允许绑定普通 active 且未绑定的账号——超管、已绑其他身份、禁用账号一律拒绝；绑定走条件更新 `WHERE id=? AND oidc_sub IS NULL AND is_super_admin=false AND status=active`（防并发覆盖，0 行时按身份回读）。JIT 建号撞唯一索引时回读同身份（并发首登幂等）。`AUTH_OIDC_ADMIN_CLAIM(_VALUE)` 不再解析（不按 claim 提权）。
@@ -307,7 +307,7 @@ TuxBuddy 同一份产物常经多个入口访问（节点 IP:port 或统一域�
 - ✅ 测试：`src/manage/oidc.test.ts`、`auth.test.ts`、`SsoPages.test.ts`（过渡页/回调页状态与操作）通过；`typecheck` 通过。
 
 ### 6.3 bianque
-- ✅ 已落地：`internal/auth/oidc.go` state 改 AES-256-GCM 加密 Cookie + 按 state 派生 Cookie 名；回调换票用 state 里的 `redirect_uri`；`CompleteLogin` 返回 issuer；`internal/model/identity.go` + `repo/repo_user.go` 身份 `(iss, sub)` 联合唯一 + 迁移 0006 删旧索引 + 启动回填；`user_svc.go` 统一绑定函数（admin/disabled/auto_link/条件更新，并发分支不再绕过）。
+- ✅ 已落地：`internal/auth/oidc.go` state 改 AES-256-GCM 加密 Cookie + 按 state 派生 Cookie 名；回调换票用 state 里的 `redirect_uri`；`CompleteLogin` 返回 issuer；`internal/model/identity.go` + `repo/repo_user.go` 身份 `(iss, sub)` 联合唯一 + 迁移 0008 删旧索引 + 启动回填；`user_svc.go` 统一绑定函数（admin/disabled/auto_link/条件更新，并发分支不再绕过）。
 - ✅ `biz/handler/bianque/bianque_api.go`：`OidcLogin` 走 origin 白名单 + `return_to`；`OidcCallback` 改一次性 `sso_code`（浏览器绑定 Cookie `bianque_oidc_exchange`）+ 白名单错误码；新增 `/api/v1/auth/oidc/exchange`、`/api/v1/auth/oidc/backchannel-logout`（按 sid 精确吊销）、`POST /api/v1/auth/logout`。
 - ✅ `internal/conf/config.go` / `config_env.go`：新增 `public_origins`、`redirect_url` 与对应 env；`auto_link` 默认 false 已落地。
 - ✅ `internal/auth/auth.go` + `oidc.go`：`VerifyLogoutToken`、`ResolveRedirectURI`、logout token 校验；中间件支持 `jti` 单令牌吊销与 `sid` OIDC 会话吊销。
@@ -372,7 +372,7 @@ TuxBuddy 同一份产物常经多个入口访问（节点 IP:port 或统一域�
 | zeus back-channel logout token 形态（`typ=logout+jwt`、`aud`、`sid`、`jti`、无 `nonce`、`sub` 可缺）与 TuxBuddy 验签器兼容性 | manage 已按真实形态收紧校验并加单测（typ/aud/iat/exp/jti/nonce/events）；联调前用真实 token 样本复测；`sid` 精确吊销，`sub` 仅作降级 |
 | `backchannel_logout_uris` 要求公网 HTTPS | zeus 配置校验接受公网 HTTPS URL；**投递时 zeus `netguard.Allow{}` 在拨号层拒绝解析到私网/回环的地址**（实测 `nip.io→10.60.226.44` 报 `backchannel logout POST failed`）。生产必须使用真实公网入口/DNS 或让 zeus 侧显式配置内网放行；k3s43 验收用 externalIP 公网 IP DNAT 临时验证，见 runbook §9 |
 | 反向代理覆盖 `X-Forwarded-Proto` 导致 Secure Cookie / HTTPS scheme 判定错误 | 前端 nginx 必须透传外层 `X-Forwarded-Proto`（无该头才回退 `$scheme`）：manage 部署示例已改为 `map $http_x_forwarded_proto $upstream_proto`；bianque 部署 nginx 同样处理（runbook §2.2/§9） |
-| bianque 存量库由较新上游版本迁移过（迁移编号 6/7 已被占用） | 本分支迁移 0006 `oidc_identity_issuer` 与上游 0006 `unify_created_by_to_creator`/0007 `requirement_source_identity_index` 编号冲突，启动会因 checksum 漂移失败；上线前需按上游迁移账本重排本分支迁移编号或确认全新库，见 runbook §9.4 |
+| bianque 存量库由较新上游版本迁移过（迁移编号 6/7 已被占用） | 本分支迁移已从 0006 调整为 **0008** `oidc_identity_issuer`，避开上游 6=`unify_created_by_to_creator` / 7=`requirement_source_identity_index`；存量库账本 6/7 作为已应用孤儿行保留、不触发 checksum 漂移，0008 正常执行，全新库同样兼容（已加 `TestRunMigrationsToleratesUpstreamLedger6And7` 回归） |
 | 多入口 IP:port 与 zeus 精确白名单漂移 | 白名单清单与 zeus 登记同一份 runbook；启动日志打印生效 origin 列表（不含 secret） |
 | 多副本密钥不一致（`AUTH_JWT_SECRET` / `auth.jwt_secret` 漂移）导致 state 解封失败 | cluster 模式启动校验强制共享密钥；密钥轮换后在途 state 作废重登；本地口令登录兜底 |
 | hash 路由的 `#` 与回跳/登出冲突 | 登出已用无 fragment 中转；登录 `return_to` 只 302 到 `/#<path>`，前后端均有 `SanitizeReturnTo` 校验与单测 |

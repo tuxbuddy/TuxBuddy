@@ -131,12 +131,11 @@ auth:
     SELECT COUNT(*) FROM users WHERE oidc_sub IS NOT NULL AND oidc_issuer IS NULL; -- 期望 0
     ```
 - **bianque**：
-  - 新表 `bq_oidc_session`、`bq_oidc_exchange_code`、`bq_oidc_logout_jti`、`bq_revoked_token_jti`、`bq_console_session`（P2 Cookie 会话）；编号迁移 0006 删除旧单列唯一索引 `idx_bq_user_oidc_sub`，新建联合唯一索引 `uk_bq_user_oidc_identity(oidc_issuer, oidc_sub)`。
-  - **⚠️ 迁移编号冲突（k3s43 实弹）**：若存量库曾被较新上游 bianque 版本迁移过，`bq_schema_migrations` 账本可能已有 6=`unify_created_by_to_creator`、7=`requirement_source_identity_index`；本分支 0006 `oidc_identity_issuer` 会因 checksum 漂移拒绝启动（`迁移 6 checksum 漂移`）。升级前先查账本：
+  - 新表 `bq_oidc_session`、`bq_oidc_exchange_code`、`bq_oidc_logout_jti`、`bq_revoked_token_jti`、`bq_console_session`（P2 Cookie 会话）；编号迁移 **0008** 删除旧单列唯一索引 `idx_bq_user_oidc_sub`，新建联合唯一索引 `uk_bq_user_oidc_identity(oidc_issuer, oidc_sub)`。
+  - **存量账本兼容（k3s43 实弹）**：较新上游 bianque 已把 6=`unify_created_by_to_creator`、7=`requirement_source_identity_index` 写入线上账本；本分支 OIDC 迁移已从 0006 调到 **0008**，避开 6/7。存量库的 6/7 作为已应用孤儿行保留、不校验 checksum，0008 正常执行；全新库直接落 0008，后续合入上游 6/7 迁移时仍可正常应用。回归用例 `TestRunMigrationsToleratesUpstreamLedger6And7` 覆盖。升级前仍建议查账本留档：
     ```sql
     SELECT version, name, checksum FROM bq_schema_migrations ORDER BY version;
     ```
-    与上游合并时需将本分支 OIDC 迁移重排到账本最大版本之后（并更新测试/注册表），或确认全新库；不要把两套编号硬覆盖。
   - 启动时 `repo.BackfillOidcIssuer` 按 `auth.oidc.issuer` 原子回填空 `oidc_issuer` 行（幂等，已有 issuer 不改写）。核对：
     ```sql
     SELECT COUNT(*) FROM bq_user WHERE oidc_sub IS NOT NULL AND oidc_issuer IS NULL; -- 期望 0
@@ -202,7 +201,7 @@ auth:
 1. **关闭 OIDC 入口**：manage 设 `AUTH_OIDC_ENABLED=false`（或撤销 env/ConfigMap 覆盖并 `rollout restart`）；bianque 清空 `auth.oidc.{issuer,client_id,client_secret}` 或移除 env 后重启（四要素缺一即整关闭、status=false、登录面回本地口令）。
 2. **前端**：如需回到旧行为，用 `VITE_AUTH_MODE=storage` 重新构建部署（cookie 会话与 local token 由后端同时签发，向后兼容）。
 3. **zeus**：DB `sso_client` 设 `enabled=false`（立即吊销）或从 chart 客户端表移除后重启 sso。
-4. **数据**：迁移只增表/列/索引（bianque 0006 删旧单列索引为不可逆），回滚程序版本不回滚 schema；新表无数据依赖，可保留。
+4. **数据**：迁移只增表/列/索引（bianque 0008 删旧单列索引为不可逆），回滚程序版本不回滚 schema；新表无数据依赖，可保留。
 5. **备注**：回滚到不识别 DB 会话的旧版 manage-service 后，现有 Cookie 会话全部失效，用户需重新登录；这是预期行为。
 
 ## 7. 已知限制与后续
@@ -211,7 +210,7 @@ auth:
 - bianque 目前只有本地服务端登出（按 sid/jti 吊销并删 Cookie 会话行），未实现 zeus RP-Initiated Logout 中转（「退出统一身份」对 bianque 为可选后续项）；P2 HttpOnly cookie 会话已落地（2026-12-18）。
 - 未配置 Redis 的多副本部署，JWT 单令牌吊销/`sid` 会话吊销依赖各副本 DB 查询（`jti`/`sid` hook 已走 DB），但 `revokeAllForUser` 类 jti 黑名单仍沿用内存+Redis 写穿语义（见设计文档 §10）。
 - **zeus back-channel 的 netguard 限制**：zeus `auth-edge/sso/init.go` 使用 `netguard.NewClient(..., netguard.Allow{})`，拨号时拒绝私网/回环地址；`backchannel_logout_uris` 必须解析到公网 IP 且从 zeus 可达。生产请使用真实公网 HTTPS 入口/DNS；若 zeus 与接入方只能内网互通，需要 zeus 侧显式放行私网（另一条安全决策），不能用 nip.io 指向 10.x。
-- **bianque 迁移账本版本**：本分支迁移 0006 与较新上游 0006/0007 编号冲突，合并/升级存量库前必须按 §3 重排迁移编号或确认全新库。
+- **bianque 迁移账本版本**：OIDC 迁移已重排为 **0008** 避开较新上游的 0006/0007（存量账本 6/7 作为孤儿行保留，0008 正常执行）；历史版本（0006 旧账本库）升级后也会幂等重跑 0008。合并上游后需保持 0008 序号不再与上游新增迁移冲突。
 - 本地真实 zeus 栈联调已通过（§8）；k3s43 zeus HTTPS 环境验收已通过（§9，含真实 back-channel 投递、浏览器 E2E、多副本）；生产真实公网域名/证书与真实网络拓扑仍需按同一清单复验。
 
 ## 8. 本地真实 zeus 栈联调记录（2026-12-18）
@@ -263,10 +262,10 @@ auth:
 ### 9.4 验收临时措施与生产注意（k3s43 仅验收用）
 
 - **back-channel 公网 IP 路由**：zeus `netguard.Allow{}` 拒绝私网解析结果（`nip.io→10.60.226.44` 会失败）；验收时临时给 `kube-system/traefik` Service 的 `spec.externalIPs` 追加两个公网 IP（`45.33.32.156`、`45.33.32.155`，kube-proxy 会 DNAT 到 Traefik），并把 `zeus/sso` Deployment 的 `hostAliases` 指向这两个公网 IP（manage→45.33.32.156、bianque→45.33.32.155），使真实 zeus 在通过 netguard 公网校验的同时访问到验收入口。**这是 lab 绕过，不可照抄生产**；生产应使用真实公网域名解析到公网入口，或让 zeus 按安全评审显式放行内网目标。清理：将 `kube-system/traefik` `externalIPs` 还原为 `10.60.226.43/44/45`，并删除/还原 `zeus/sso` 的临时公网 `hostAliases`。
-- **bianque 既有库迁移账本**：k3s43 原 `bianque` 命名空间运行的较新上游镜像已将 `bq_schema_migrations` 的 6/7 占用为 `unify_created_by_to_creator` / `requirement_source_identity_index`；本分支直接替换镜像启动会报迁移 6 checksum 漂移。因此本轮 P2 在独立命名空间 `bianque-oidc` 用全新 SQLite 验收，既有 `bianque` 已恢复原样；生产合并/升级存量库前需按 §3 重排迁移编号或使用全新库。
+- **bianque 既有库迁移账本**：k3s43 原 `bianque` 命名空间运行的较新上游镜像已将 `bq_schema_migrations` 的 6/7 占用为 `unify_created_by_to_creator` / `requirement_source_identity_index`；本分支首版 0006 会报迁移 6 checksum 漂移。**已修复**：本分支 OIDC 迁移改为 0008（跳过 6/7），并加 `TestRunMigrationsToleratesUpstreamLedger6And7` 回归测试；存量账本 6/7 作为孤儿行保留，0008 正常落账。本轮 k3s43 验收仍在独立命名空间 `bianque-oidc` 用全新 SQLite 完成，既有 `bianque` 已恢复原样；生产升级建议先在备份库按 §3 复验启动。
 - **验收测试账号**：验收使用临时 zeus 账号 `oidc-e2e`（仅 test，无 admin 角色），验收完成后已从 zeus `admin_user` 删除，口令不入库不入 git。JIT 登录在 manage 主库生成的 `oidc-e2e@example.com` 及 `bianque-oidc` 验收命名空间中的测试用户仍留在测试数据中，可由管理员清理；如复跑浏览器 E2E 需重新创建专用 zeus 测试账号。
 
 ### 9.5 验收结论
 
 - k3s43 zeus HTTPS 环境下：manage/bianque OIDC 登录、回调落地、一次性 state/交换码、失败错误页、无 fragment 登出中转、真实 back-channel 按 sid 吊销、manage 共享会话多副本、bianque P2 HttpOnly Cookie + CSRF、浏览器页面流转均通过。
-- 上线前剩余外部动作：生产真实公网 HTTPS 域名/证书与 DNS；若 zeus 与接入方仅内网互通，需 zeus 侧明确是否放行私网 back-channel；bianque 存量库合并时对齐迁移编号。
+- 上线前剩余外部动作：生产真实公网 HTTPS 域名/证书与 DNS；若 zeus 与接入方仅内网互通，需 zeus 侧明确是否放行私网 back-channel；bianque 存量库升级前按 §3 在备份库复验 0008 迁移启动。
