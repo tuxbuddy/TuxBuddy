@@ -1,7 +1,7 @@
 # TuxBuddy 接入 zeus OIDC 重设计（登录页 / 配置 / 跳转链）
 
 - 日期：2026-12-18
-- 状态：Draft（Q1/Q2 已定案并落地；P0/P1 全部落地：共享会话、身份主键 `(iss, sub)`、origin 白名单与 `return_to` 深链、错误码、登录页/前端、bianque `sso_code` 浏览器绑定 + back-channel + 服务端登出；Q3–Q5 待拍板；部署 runbook 已落地；本地真实 zeus 栈联调通过，生产 zeus HTTPS 环境验收待执行）
+- 状态：Draft（Q1–Q5 均已定案；P0/P1 全部落地：共享会话、身份主键 `(iss, sub)`、origin 白名单与 `return_to` 深链、错误码、登录页/前端、bianque `sso_code` 浏览器绑定 + back-channel + 服务端登出；P2 bianque HttpOnly cookie 会话收敛已落地；部署 runbook 已落地；本地真实 zeus 栈与 k3s43 HTTPS 环境验收记录见 runbook）
 - 范围：TuxBuddy 侧各应用（manage-service + manage-frontend、bianque + bianque/web）以 zeus 为 OP 的 OIDC 登录接入
 - 上游规范：zeus 仓 `docs/oidc-integration-standard.md`（协议事实源以其 discovery 与现网为准；本文只写 TuxBuddy 侧的契约与缺口）
 - 实现追踪：manage-service issue #23（OIDC RP 首版）
@@ -313,6 +313,7 @@ TuxBuddy 同一份产物常经多个入口访问（节点 IP:port 或统一域�
 - ✅ `internal/auth/auth.go` + `oidc.go`：`VerifyLogoutToken`、`ResolveRedirectURI`、logout token 校验；中间件支持 `jti` 单令牌吊销与 `sid` OIDC 会话吊销。
 - ✅ `internal/model/oidc.go` + `repo/repo_oidc.go` + 表注册：`bq_oidc_session`、`bq_oidc_exchange_code`、`bq_oidc_logout_jti`、`bq_revoked_token_jti`。
 - ✅ `web/src/store/authStore.ts`、`LoginDialog.tsx`、`api/auth.ts`：`sso_code` 交换（浏览器绑定 Cookie）、错误码文案、服务端登出；新增全屏 `SsoRedirectPage` / `SsoCallbackPage`（`#/sso/redirect`、`#/sso/callback`）+ App hash 路由识别 + 旧 query 归一；登录弹框改为 SSO 主入口 + 分隔线 + 本地 Tabs。
+- ✅ P2 cookie 会话：`internal/auth/cookie.go` + `auth.go`（Cookie/Bearer 双凭证、Bearer 优先、写方法 CSRF 双提交、tolerant 模式）；`internal/model/console_session.go` + `repo/repo_console_session.go` 表 `bq_console_session`（用户/角色/CSRF/source/issuer/sub/sid/jti/epoch/last_seen/expires_at）；`internal/service/identity/console_session.go` 会话创建/滑动续期/空闲与绝对过期/吊销；`biz/handler/bianque/bianque_api.go` 登录/注册/OIDC exchange 签发、改密轮换会话、登出按 jti/sid 吊销并删行清 Cookie；`internal/conf/config.go` `auth.cookie.*` 与 `BQ_AUTH_COOKIE_*` env；`web/src/api/client.ts` cookie 模式默认生产启用（令牌不落 localStorage，credentials include + CSRF header），SSE/分享页/overview 统一改造，新增 `client.cookie.test.ts`。
 
 ### 6.4 部署与文档
 - `manage` 部署示例（k8s / compose）补 `AUTH_OIDC_*` 与 secret 挂载说明；`manage-frontend` 无需新增构建变量。
@@ -334,10 +335,10 @@ TuxBuddy 同一份产物常经多个入口访问（节点 IP:port 或统一域�
 ### P1（登出闭环与 bianque 对齐）
 1. ✅ manage back-channel 校验收紧（`typ/aud/iat/exp/jti/nonce/events`，按 sid 精确吊销 + jti 跨副本去重）；✅「退出统一身份」经无 fragment 中转端点（`/oidc/logout` + `/oidc/logout/callback`）。
 2. ✅ bianque：一次性 `sso_code` 交换（**绑定发起登录的浏览器 Cookie**）、错误码、origin 白名单、back-channel 端点 + 按 sid 服务端吊销、服务端登出；回调 URL 不再带 token/错误原文。
-3. ✅ zeus 登记清单与部署示例落地（含登出中转端点登记 `redirect_uris`）——见 [runbook](2026-12-18-zeus-oidc-rollout-runbook.md)；✅ 2026-12-18 本地真实 zeus 栈联调通过（manage/bianque 授权码 + PKCE、回调落地、回调重放拒绝、登出中转/服务端吊销）；⏳ 生产 zeus HTTPS 环境验收（含 back-channel 公网投递、浏览器页面 E2E）。
+3. ✅ zeus 登记清单与部署示例落地（含登出中转端点登记 `redirect_uris`）——见 [runbook](2026-12-18-zeus-oidc-rollout-runbook.md)；✅ 2026-12-18 本地真实 zeus 栈联调通过（manage/bianque 授权码 + PKCE、回调落地、回调重放拒绝、登出中转/服务端吊销）；✅ 2026-12-18 k3s43 zeus HTTPS 环境验收通过（真实 zeus back-channel 公网 IP 入口投递按 sid 吊销、manage 双副本跨副本会话/吊销、Playwright 浏览器页面 E2E、TLS 反向代理头修正，详见 runbook §9）。
 
 ### P2（收敛）
-- ⏳（P2）bianque 收敛到 HttpOnly cookie 会话（与 manage 一致）；storage 模式仅保留本地账号路径（或随迁移退役）。
+- ✅（P2）bianque 收敛到 HttpOnly cookie 会话（与 manage 同构）：`bq_console_session` 服务端会话表 + `bianque_session` HttpOnly/Secure/SameSite=Lax Cookie + `bianque_csrf` 双提交 + `X-CSRF-Token` 写方法校验；登录/注册/OIDC 一次性交换统一签发服务端会话，改密吊销旧会话并重签，登出按 jti/sid 吊销并删行清 Cookie；空闲 30m / 绝对 12h 可配。前端生产构建默认 cookie 模式（`VITE_AUTH_MODE=storage` 显式兜底，令牌不落 localStorage），SSE/分享页统一走 credentials+CSRF；`pnpm test`（129 files / 946 tests）与 `pnpm build` 通过。storage 模式仅保留本地账号路径（或随迁移退役）。
 - 如 zeus 侧提供 groups / 角色 claim，再做组织/团队同步（当前明确不做）。
 
 ## 8. 验收清单
@@ -358,9 +359,9 @@ TuxBuddy 同一份产物常经多个入口访问（节点 IP:port 或统一域�
 |---|---|---|---|
 | Q1 | state 存储选型：Redis（A）还是签名 Cookie（B） | **已定案并落地：B 加密 Cookie（AES-256-GCM）**。manage/bianque 均以共享密钥派生 AES-GCM 密钥，HttpOnly+SameSite=Lax+Secure(按 scheme)，Path=/api/v1/auth/oidc，TTL 10 分钟，按 state 派生 Cookie 名隔离并发登录；不选 Redis（manage Redis 可选、bianque Redis 未接入鉴权链路，避免新增部署依赖）。**正式 Session 与会话吊销索引另放数据库 `user_sessions` 共享表（多副本一致），与 state Cookie 解耦**；一次性语义 = 回调清 Cookie + IdP 授权码一次性（重复回调不建立新会话；不要求服务端 state 单次消费） | 已实现于两仓 |
 | Q2 | 首次登录账号策略：默认 JIT 新用户（推荐）还是允许 email 自动绑定 | **已定案并落地：默认 JIT 建普通用户 + 禁止 email 自动绑定 + 不按 admin claim 提权 + 禁用账号拒绝 + 身份主键 `(iss, sub)`**。manage `AUTH_OIDC_LINK_BY_EMAIL` 缺省 false（显式开也仅限普通 active 且未绑定账号，超管/已绑他身份/禁用拒绝，条件更新）；bianque `auto_link` 缺省 false，统一绑定函数写入前校验 admin/disabled/auto_link 并条件更新（并发分支同路径）；**Zeus 环境彻底关闭自动绑定**；需要绑定走管理员显式绑定 | 已实现于两仓 |
-| Q3 | bianque 是否纳入本轮（迁移/退役评估中） | **建议**：若计划退役仅做最低安全修复（token 出 URL + Host 白名单）；若仍运营再全量对齐（P1） | 范围与工作量 |
-| Q4 | 统一入口：是否收敛为单一 HTTPS 域名 / 入口 | **建议**：生产统一收敛单一 HTTPS 域名；内网多 IP 入口保留兼容（origin 白名单） | zeus 登记条数与运维 |
-| Q5 | 是否需要 zeus 提供 groups / 角色 claim 以做组织同步 | **建议**：暂不需要，权限继续由 TuxBuddy 本地管理 | 依赖 zeus 扩展 |
+| Q3 | bianque 是否纳入本轮（迁移/退役评估中） | **已定案并落地：bianque 仍在本轮运营范围**——P0/P1（加密 state、身份主键 `(iss, sub)`、一次性 `sso_code` 浏览器绑定、按 sid 吊销、服务端登出、SSO 页面）已对齐，并完成 P2 HttpOnly cookie 会话收敛（DB 会话表 + CSRF 双提交，与 manage 同构）；长期退役评估继续但不阻塞本轮上线 | 已实现于 bianque/bianque-web |
+| Q4 | 统一入口：是否收敛为单一 HTTPS 域名 / 入口 | **已定案：生产统一收敛单一 HTTPS 域名/入口**（manage、bianque 各一个 HTTPS origin；`redirect_uris`/`post_logout_redirect_uri`/`backchannel_logout_uris` 按该 origin 登记）；内网多 IP 过渡入口保留 `PUBLIC_ORIGINS` 白名单兼容，生产不登记 | 已落实到 runbook 与 k3s43 验收拓扑 |
+| Q5 | 是否需要 zeus 提供 groups / 角色 claim 以做组织同步 | **已定案：暂不需要**；权限与组织关系继续由 TuxBuddy/bianque 本地管理，不消费 `groups`/角色 claim 提权；bianque `team_sync` 保持关闭 | 依赖 zeus 扩展，后续如需再单独立项 |
 
 ## 10. 风险与外部依赖
 
@@ -369,7 +370,9 @@ TuxBuddy 同一份产物常经多个入口访问（节点 IP:port 或统一域�
 | zeus 对 `post_logout_redirect_uri` 仍按 `redirect_uris` 校验 | 过渡期把无 fragment 登出中转端点 `<origin>/api/v1/auth/oidc/logout/callback` 加入 `redirect_uris`；推动 zeus 侧独立 `post_logout_redirect_uris` 字段 |
 | zeus `ValidRedirect` 拒绝带 `#` 的登出回跳地址 | 已新增无 fragment 中转端点 `/api/v1/auth/oidc/logout` + `/logout/callback`；`/#/manage/login` 仅作为本地 302 目标，不登记到 zeus |
 | zeus back-channel logout token 形态（`typ=logout+jwt`、`aud`、`sid`、`jti`、无 `nonce`、`sub` 可缺）与 TuxBuddy 验签器兼容性 | manage 已按真实形态收紧校验并加单测（typ/aud/iat/exp/jti/nonce/events）；联调前用真实 token 样本复测；`sid` 精确吊销，`sub` 仅作降级 |
-| `backchannel_logout_uris` 要求公网 HTTPS | 入口统一 HTTPS；纯内网明文环境需先解决 TLS 入口（不得降级跳过校验） |
+| `backchannel_logout_uris` 要求公网 HTTPS | zeus 配置校验接受公网 HTTPS URL；**投递时 zeus `netguard.Allow{}` 在拨号层拒绝解析到私网/回环的地址**（实测 `nip.io→10.60.226.44` 报 `backchannel logout POST failed`）。生产必须使用真实公网入口/DNS 或让 zeus 侧显式配置内网放行；k3s43 验收用 externalIP 公网 IP DNAT 临时验证，见 runbook §9 |
+| 反向代理覆盖 `X-Forwarded-Proto` 导致 Secure Cookie / HTTPS scheme 判定错误 | 前端 nginx 必须透传外层 `X-Forwarded-Proto`（无该头才回退 `$scheme`）：manage 部署示例已改为 `map $http_x_forwarded_proto $upstream_proto`；bianque 部署 nginx 同样处理（runbook §2.2/§9） |
+| bianque 存量库由较新上游版本迁移过（迁移编号 6/7 已被占用） | 本分支迁移 0006 `oidc_identity_issuer` 与上游 0006 `unify_created_by_to_creator`/0007 `requirement_source_identity_index` 编号冲突，启动会因 checksum 漂移失败；上线前需按上游迁移账本重排本分支迁移编号或确认全新库，见 runbook §9.4 |
 | 多入口 IP:port 与 zeus 精确白名单漂移 | 白名单清单与 zeus 登记同一份 runbook；启动日志打印生效 origin 列表（不含 secret） |
 | 多副本密钥不一致（`AUTH_JWT_SECRET` / `auth.jwt_secret` 漂移）导致 state 解封失败 | cluster 模式启动校验强制共享密钥；密钥轮换后在途 state 作废重登；本地口令登录兜底 |
 | hash 路由的 `#` 与回跳/登出冲突 | 登出已用无 fragment 中转；登录 `return_to` 只 302 到 `/#<path>`，前后端均有 `SanitizeReturnTo` 校验与单测 |
