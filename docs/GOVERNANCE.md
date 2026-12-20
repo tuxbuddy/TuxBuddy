@@ -1,6 +1,6 @@
 # TuxBuddy 组织治理（GOVERNANCE）
 
-> 状态：生效中（随组织演进滚动修订）· 最后核对：2026-12-15（§1.1 拆仓判据，TuxBuddy#7）
+> 状态：生效中（随组织演进滚动修订）· 最后核对：2026-12-20（§2.1 补 CMDB/ark 边界行；§1.1 拆仓判据 2026-12-15，TuxBuddy#7）
 
 本文定义 TuxBuddy 组织（github.com/TuxBuddy）的决策机制、评审流程、贡献与发布规则。组织级架构见 [ARCHITECTURE.md](./ARCHITECTURE.md)，版本演进见 [ROADMAP.md](./ROADMAP.md)，跨仓兼容规则见 [COMPATIBILITY.md](./COMPATIBILITY.md)，安全问题见 [SECURITY.md](./SECURITY.md)。
 
@@ -78,9 +78,11 @@
 | 操作系统资产管理、系统配置与巡检、补丁管理、Kubernetes Node / Pod 观测 | 重要 |
 | RPM / DEB 软件仓库 | 可选模块 |
 | Kubernetes 集群生命周期管理 / 应用发布 / Helm / Ingress / RBAC 管理、通用 DevOps / CI/CD、公有云资源生命周期、通用 CMDB、通用 AI Agent 平台 | **不做** |
+| 轻量 CMDB（[ark](https://github.com/tuxbuddy/ark)，组织姊妹仓） | 姊妹仓（TuxBuddy 产品线外；不改变「通用 CMDB 不做」） |
 | 全链路 APM、通用告警平台 | 对接外部平台 / 轻量规则集成 |
 
 - **Kubernetes 边界**：只做系统观测（Pod → Cgroup → Process → Linux Kernel 资源关联），接入一律只读；「部署在 K8s 中」（交付方式）≠「观测 K8s」（观测场景）。详见 [ARCHITECTURE.md](./ARCHITECTURE.md) §4。
+- **CMDB 边界**：产品线不做通用 CMDB；独立姊妹仓 ark 在五平面与三条产品线之外，与产品代码零耦合，仅只读拉取 manage-service 主机清单。详见 [ARCHITECTURE.md](./ARCHITECTURE.md) §4。
 - 本表与 ARCHITECTURE.md §4 边界表互为镜像，一致性纳入 §6 文档核对；偏离本表的需求须经 L3 组织评审并落 ADR。
 - 三条产品线与各仓终局定位见 §1 仓库地图。
 

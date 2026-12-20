@@ -1,6 +1,6 @@
 # TuxBuddy 组织架构（ARCHITECTURE）
 
-> 状态：生效中 · 最后核对：2026-12-13（与各仓 main 分支实现对照）
+> 状态：生效中 · 最后核对：2026-12-20（补入独立姊妹仓 ark；其余沿用 2026-12-13 与各仓 main 分支实现对照）
 
 TuxBuddy 是 **AI-Native Linux 系统可观测与故障诊断生态**（AI-Native Linux System Observability & Diagnostics Ecosystem）。Linux 是核心 · eBPF 是技术壁垒 · Kubernetes 是观测场景 · AI 是诊断与分析能力的放大器。本文给出组织级架构：五平面职责边界、组件地图、产品边界、关键不变量与"不重复建设"清单。端到端业务视角见 [closed-loop.md](./closed-loop.md)，契约规范见 [specs/](./specs/)。
 
@@ -60,6 +60,7 @@ TuxBuddy 是 **AI-Native Linux 系统可观测与故障诊断生态**（AI-Nativ
 | ai | Go + 静态站 | ② AI 平面（部署） | ai-service / ai-agent 部署仓 + 产品站 | 维护 |
 | system-monitor | Rust + egui/TUI | ④ 节点平面 | Linux 主机观测/调度/探针/诊断会话；MCP 暴露 33 个工具；Evidence Contract 首个实现（#39） | 活跃开发 |
 | bianque | Go | ④ 节点平面（遗留） | 存量组件；逐步迁移至 manage 套件或退役 | 维护/评估 |
+| ark | Go · Hertz + oekit · GORM（内嵌静态前端） | 五平面外（姊妹仓） | 轻量 CMDB：从 manage-service 只读拉取主机清单、手工维护集群/应用/负责人与 `belongs_to` 关系拓扑、字段级变更历史；Zeus OIDC 登录；独立部署（SQLite/MySQL） | 活跃开发（v0.1.0） |
 | TuxBuddy（本仓） | — | 治理 | 品牌、治理文档、契约规范、ADR/RFC | 活跃 |
 | tuxbuddy.github.io | HTML/CSS | 门户 | 官网（定位/生态地图/使用路径） | 活跃 |
 
@@ -83,9 +84,11 @@ TuxBuddy 是 **AI-Native Linux 系统可观测与故障诊断生态**（AI-Nativ
 | 操作系统资产管理、系统配置与巡检、补丁管理、Kubernetes Node / Pod 观测 | 重要 |
 | RPM / DEB 软件仓库 | 可选模块 |
 | Kubernetes 集群生命周期管理 / 应用发布 / Helm / Ingress / RBAC 管理、通用 DevOps / CI/CD、公有云资源生命周期、通用 CMDB、通用 AI Agent 平台 | **不做** |
+| 轻量 CMDB（[ark](https://github.com/tuxbuddy/ark)，组织姊妹仓） | 姊妹仓（TuxBuddy 产品线外；不改变「通用 CMDB 不做」） |
 | 全链路 APM、通用告警平台 | 对接外部平台 / 轻量规则集成 |
 
 - **Kubernetes 观测边界**：K8s 只做系统观测（Pod → Container/Cgroup → Process/Thread → Linux Kernel 资源关联），接入一律只读（Metadata Collector + 只读 RBAC），不做写操作面；下钻判据链见 [pod-to-kernel-drilldown.md](./pod-to-kernel-drilldown.md)，详见 [TuxBuddy#9](https://github.com/TuxBuddy/TuxBuddy/issues/9)。"部署在 K8s 中"（交付方式）与"观测 K8s"（观测场景）是两个独立能力。
+- **CMDB 边界（ark）**：TuxBuddy 产品线仍**不做通用 CMDB**；组织另设独立姊妹仓 [ark](https://github.com/tuxbuddy/ark)（轻量资产台账，v0.1.0，设计与范围见 [specs/2026-12-19-cmdb-ark-design.md](./specs/2026-12-19-cmdb-ark-design.md)），**不属三条产品线、不在五平面内**，与 TuxBuddy 产品代码零耦合（仅共享 oekit 库）。它与产品线的唯一事实集成是只读拉取 manage-service 主机清单（`GET /api/v1/agents`，服务账号 `X-API-Key` 的 read 范围，默认 5 分钟），不改 manage-service / manage-agent / manage-frontend；集群、应用、负责人及其归属关系在 ark 手工维护，变更留字段级历史。在线状态时序与告警仍归 TuxBuddy / bianque，ark 不承担。
 - **三条产品线**：Manage（集中式系统观测与运维）· System Monitor（独立深度诊断工具）· TuxBuddy AI（智能诊断助手），可独立或组合使用。
 - **资源分配**：前期约 75% 研发资源投入 manage-agent / manage-service / system-monitor——系统观测先做专业，AI 才有技术壁垒。
 
