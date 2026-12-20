@@ -1,5 +1,7 @@
 # bianque 与 ark 依赖升级 Implementation Plan
 
+> **适用范围更新（2026-12-21）**　本文保留原依赖评估与当时的工作区快照。扁鹊项目已删除，涉及它的步骤已取消。Ark 由 [tuxbuddy/ark](https://github.com/tuxbuddy/ark) 独立维护，按[当前实施基线](../../specs/2026-12-19-cmdb-ark-design.md)执行。
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** 在独立工作树完成 bianque 的 Go/Web 依赖与大版本迁移，并在不提交他人源码的前提下完成 ark 的独立依赖验证。

@@ -1,5 +1,7 @@
 # TuxBuddy 依赖升级与逻辑优化设计
 
+> **适用范围更新（2026-12-21）**　本文保留原依赖评估与当时的工作区快照。扁鹊项目已删除，涉及它的步骤已取消。Ark 由 [tuxbuddy/ark](https://github.com/tuxbuddy/ark) 独立维护，按[当前实施基线](../../specs/2026-12-19-cmdb-ark-design.md)执行。
+
 - 日期：2026-12-20
 - 状态：已确认（用户选择「全量含大版本迁移」，并确认分批设计与 ark 只验证不代提交）
 - 范围：TuxBuddy 工作区的一手依赖清单、构建链、UI 框架、CI Actions 与 Docker 基础镜像
