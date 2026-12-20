@@ -16,6 +16,6 @@ jobs:
     name: 文档一致性门禁
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: 链接 / ADR·RFC 状态 / 能力表镜像
         run: python3 scripts/check-docs.py
