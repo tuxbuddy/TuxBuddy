@@ -24,7 +24,8 @@
 | 外部系统 ↔ manage-service | 旧 tRPC 适配与二进制协议 | ✘ | manage-service v0.3.0 已移除该入口，使用 REST API |
 | manage-frontend ↔ manage-service | REST `/api/v1` + 响应信封 `{code, message, data}` | ✔ | 客户端规划改由 IDL 生成（manage-frontend#1） |
 | Ark v0.1.0 → manage-service v0.2.0 | `GET /api/v1/agents`，服务账号 `read` | ✔ | 2026-12-20 核对了 7 台主机的清单导入 |
-| Ark v0.1.0 → manage-service v0.3.0 | 同一主机清单接口 | ? | 新版部署组合待复验。环境同步和反向查询仍为[提案](./RFCs/RFC-0002-manage-ark.md) |
+| Ark v0.1.0 → manage-service v0.3.0 | 同一主机清单接口 | ✔ | 2026-12-21 升级前核对 7 台主机 |
+| Ark v0.2.0 `c815e9e` ↔ manage-service `09b4330` + manage-frontend `a20a683` | 部门、环境和主机同步，授权摘要单查与批查 | ✔ | [单部门试运行](./RFCs/RFC-0002-manage-ark.md)，按提交构建，未更改组合发行版本 |
 | manage ↔ manage-service/agent/frontend | 部署编排（Compose/systemd/Helm） | ? | 随 manage#1 发行清单回填版本配对 |
 | ai-service ↔ manage-service | `MANAGER_BASE_URL` 业务工具（REST） | ✔ | ip→agent_id 解析等语义随 Resource Contract（manage-service#6）演进 |
 | ai-service ↔ ai-agent | OpenAI 兼容 `/chat/completions`、MCP stdio | ✔ | 双方共享 goagent-kernel/runtime 版本要求见各仓 README（收敛中：ai-service#3、ai-agent#1） |

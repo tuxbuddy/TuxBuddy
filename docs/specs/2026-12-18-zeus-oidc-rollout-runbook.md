@@ -92,7 +92,7 @@ auth:
 
 ### 2.2 Ark（独立部署时）
 
-使用 `tuxbuddy/ark` 的 `README.md`、`configs/example.env` 和 `docs/kubernetes.md`。每个环境分配独立的机密客户端，如 `tuxbuddy-ark`。在 Zeus 限制客户端准入，v0.1.0 登录用户都能维护全库。
+使用 `tuxbuddy/ark` 的 `README.md`、`configs/example.env` 和 `docs/kubernetes.md`。每个环境分配独立的机密客户端，如 `tuxbuddy-ark`。在 Zeus 限制客户端准入，v0.2.0 独立控制台登录用户都能维护全库。Manage 归属查询另用专用令牌，与 Zeus 会话分开验证。
 
 | 登记项 | 示例或要求 |
 | --- | --- |

@@ -1,6 +1,6 @@
 # TuxBuddy 组织治理（GOVERNANCE）
 
-> 状态：生效中（随组织演进滚动修订）· 最后核对：2026-12-20（核对仓库地图与 Ark 定位，§1.1 拆仓判据 2026-12-15，TuxBuddy#7）
+> 状态：生效中（随组织演进滚动修订）· 最后核对：2026-12-21（核对仓库地图与 Ark 定位，§1.1 拆仓判据 2026-12-15，TuxBuddy#7）
 
 本文定义 TuxBuddy 组织（github.com/TuxBuddy）的决策机制、评审流程、贡献与发布规则。组织级架构见 [ARCHITECTURE.md](./ARCHITECTURE.md)，版本演进见 [ROADMAP.md](./ROADMAP.md)，跨仓兼容规则见 [COMPATIBILITY.md](./COMPATIBILITY.md)，安全问题见 [SECURITY.md](./SECURITY.md)。
 
@@ -82,7 +82,7 @@
 | 全链路 APM、通用告警平台 | 对接外部平台 / 轻量规则集成 |
 
 - **Kubernetes 边界**：只做系统观测（Pod → Cgroup → Process → Linux Kernel 资源关联），接入一律只读；「部署在 K8s 中」（交付方式）≠「观测 K8s」（观测场景）。详见 [ARCHITECTURE.md](./ARCHITECTURE.md) §4。
-- **CMDB 边界**　Ark 独立存储和发布，当前只读拉取 Manage 主机。[RFC-0002](./RFCs/RFC-0002-manage-ark.md) 提议在 Manage 查询归属摘要，跨仓接口按 L2 评审。告警规则、通知与处置归 Manage。
+- **CMDB 边界**　Ark 独立存储和发布，只读同步 Manage 主机与环境。[RFC-0002](./RFCs/RFC-0002-manage-ark.md) 在单部门试运行归属查询，跨仓接口按 L2 评审。告警规则、通知与处置归 Manage。
 - 本表与 ARCHITECTURE.md §4 边界表互为镜像，一致性纳入 §6 文档核对；偏离本表的需求须经 L3 组织评审并落 ADR。
 - 三条产品线与各仓终局定位见 §1 仓库地图。
 

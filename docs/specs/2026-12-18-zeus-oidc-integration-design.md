@@ -29,7 +29,7 @@
 #### B. Ark 轻量 CMDB（`tuxbuddy/ark`）
 
 - Ark 是 TuxBuddy 组织内独立部署的 CMDB，后端与内嵌控制台共用一个专属客户端，例如 `tuxbuddy-ark`。采用授权码、PKCE S256 和 HttpOnly Cookie。与 Manage 分开登记回调、保管凭据、执行退出和轮换。
-- Ark v0.1.0 登录用户可以读写全部资产。用 Zeus 客户端限制准入。Manage 项目授权、Ark 登录会话和主机采集账号分别管理。即使使用同一身份，也不能将 Manage 会话交给 Ark 代理查询。
+- Ark v0.2.0 独立控制台的登录用户可以读写全部资产。用 Zeus 客户端限制准入。Manage 项目授权、Ark 登录会话、主机采集账号和归属查询的专用令牌分别管理。即使使用同一身份，也不能将 Manage 会话交给 Ark 代理查询。
 - 登记和验收见[上线手册](2026-12-18-zeus-oidc-rollout-runbook.md) §2.2 与 §5.5。以下 §1.2–10 的配置、前端路由、会话存储及测试均描述 Manage。Ark 的当前接口以其 `README.md`、`docs/openapi.json` 和 `docs/kubernetes.md` 为准。
 
 #### C. zeus 侧前提（来自 zeus 对接标准）

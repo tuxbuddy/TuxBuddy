@@ -1,6 +1,6 @@
 # TuxBuddy 组织架构（ARCHITECTURE）
 
-> 状态：生效中 · 2026-12-21 核对 Ark 定位、告警职责与 Agent 通道。RFC-0002 为提案，其余组件沿用 2026-12-13 的核对结果。
+> 状态：生效中 · 2026-12-21 核对 Ark 定位、告警职责与 Agent 通道。RFC-0002 已有单部门试运行，其余组件沿用 2026-12-13 的核对结果。
 
 TuxBuddy 是 **AI-Native Linux 系统可观测与故障诊断生态**（AI-Native Linux System Observability & Diagnostics Ecosystem）。Linux 是核心 · eBPF 是技术壁垒 · Kubernetes 是观测场景 · AI 是诊断与分析能力的放大器。本文给出组织级架构：五平面职责边界、组件地图、产品边界、关键不变量与"不重复建设"清单。端到端业务视角见 [closed-loop.md](./closed-loop.md)，契约规范见 [specs/](./specs/)。
 
@@ -58,11 +58,11 @@ TuxBuddy 是 **AI-Native Linux 系统可观测与故障诊断生态**（AI-Nativ
 | ai-agent | Go（TUI） | ① 交互 + ② AI | 终端原生 Agent（沙箱执行/MCP/技能/多子代理）；规划收敛到 goagent-kernel/goagent-runtime（#1） | 活跃开发 |
 | ai | Go + 静态站 | ② AI 平面（部署） | ai-service / ai-agent 部署仓 + 产品站 | 维护 |
 | system-monitor | Rust + egui/TUI | ④ 节点平面 | Linux 主机观测/调度/探针/诊断会话；MCP 暴露 33 个工具；Evidence Contract 首个实现（#39） | 活跃开发 |
-| [tuxbuddy/ark](https://github.com/tuxbuddy/ark) | Go · Hertz + oekit · GORM | 五平面外，独立部署 | 只读导入 Manage 主机，维护集群、应用、负责人、关系拓扑与变更历史，使用 Zeus 登录 | v0.1.0 |
+| [tuxbuddy/ark](https://github.com/tuxbuddy/ark) | Go · Hertz + oekit · GORM | 五平面外，独立部署 | 同步 Manage 主机与环境，维护业务归属与变更历史，使用 Zeus 登录 | v0.2.0 |
 | TuxBuddy（本仓） | — | 治理 | 品牌、治理文档、契约规范、ADR/RFC | 活跃 |
 | tuxbuddy.github.io | HTML/CSS | 门户 | 官网（定位/生态地图/使用路径） | 活跃 |
 
-**跨项目协作**　Manage 管主机、项目权限、告警通知和运维操作，Ark 管业务归属，Zeus 提供统一登录。[RFC-0002](./RFCs/RFC-0002-manage-ark.md) 给出了项目关系图、数据归属、权限约束和上线顺序。当前 Ark 已读取主机清单，Manage 内的归属卡片仍在提案阶段。
+**跨项目协作**　Manage 管主机、项目权限、告警通知和运维操作，Ark 管业务归属，Zeus 提供统一登录。[RFC-0002](./RFCs/RFC-0002-manage-ark.md) 给出了项目关系图、数据归属、权限约束和上线顺序。Manage 的主机列表、详情和告警按当前用户权限查询 Ark 归属。用户可在提问时带入可见的诊断信息。
 
 ## 3. 平面职责边界
 
@@ -88,7 +88,7 @@ TuxBuddy 是 **AI-Native Linux 系统可观测与故障诊断生态**（AI-Nativ
 | 全链路 APM、通用告警平台 | 对接外部平台 / 轻量规则集成 |
 
 - **Kubernetes 观测边界**：K8s 只做系统观测（Pod → Container/Cgroup → Process/Thread → Linux Kernel 资源关联），接入一律只读（Metadata Collector + 只读 RBAC），不做写操作面；下钻判据链见 [pod-to-kernel-drilldown.md](./pod-to-kernel-drilldown.md)，详见 [TuxBuddy#9](https://github.com/TuxBuddy/TuxBuddy/issues/9)。"部署在 K8s 中"（交付方式）与"观测 K8s"（观测场景）是两个独立能力。
-- **CMDB 边界**　Ark v0.1.0 用只读服务账号拉取 `GET /api/v1/agents`，默认每 5 分钟同步一次。项目与环境编号仅为来源属性。业务关系在 Ark 维护，在线状态、任务和告警由 Manage 管理。两者独立发布，详见 [Ark 实施基线](./specs/2026-12-19-cmdb-ark-design.md)。
+- **CMDB 边界**　Ark v0.2.0 用只读服务账号拉取主机清单，默认每 5 分钟同步一次。指定来源后同步部门和环境。反向查询使用单独服务凭据和部门白名单。业务关系在 Ark 维护，在线状态、任务和告警由 Manage 管理。两者独立发布，详见 [Ark 实施基线](./specs/2026-12-19-cmdb-ark-design.md)。
 - **三条产品线**：Manage（集中式系统观测与运维）· System Monitor（独立深度诊断工具）· TuxBuddy AI（智能诊断助手），可独立或组合使用。
 - **资源分配**：前期约 75% 研发资源投入 manage-agent / manage-service / system-monitor——系统观测先做专业，AI 才有技术壁垒。
 

@@ -32,9 +32,9 @@ TuxBuddy 是 AI 原生的 **Linux 系统可观测与故障诊断生态**：eBPF 
 
 ### Manage and Ark
 
-Manage owns host operations, alert rules, notifications and incident handling. [Ark](docs/specs/2026-12-19-cmdb-ark-design.md) is the independently deployed CMDB in `tuxbuddy/ark`. It reads Manage’s inventory and records ownership and configuration history.
+Manage owns host operations, alert rules, notifications and incident handling. [Ark](docs/specs/2026-12-19-cmdb-ark-design.md) is the independently deployed CMDB in `tuxbuddy/ark`. It syncs hosts and environments from Manage. Users can view authorized ownership details and recent configuration changes in Manage.
 
-Manage 负责主机管理、告警通知与处置。[Ark](docs/specs/2026-12-19-cmdb-ark-design.md) 是 TuxBuddy 组织内独立部署的轻量 CMDB，读取 Manage 主机清单，维护业务归属与变更历史。两者分别接入 Zeus 登录。
+Manage 负责主机管理、告警通知与处置。[Ark](docs/specs/2026-12-19-cmdb-ark-design.md) 是 TuxBuddy 组织内独立部署的轻量 CMDB，同步 Manage 主机与环境。启用后可在主机和告警中查看归属与变更。两者可分别接入 Zeus 登录。
 
 ## Roadmap
 
@@ -46,7 +46,7 @@ Manage 负责主机管理、告警通知与处置。[Ark](docs/specs/2026-12-19-
 | **v0.8** | AI-driven system diagnosis — professional agents, evidence chain | ⚪ Planned |
 | **v1.0** | Production grade — accuracy, overhead, long-run, scale | ⚪ Planned |
 
-[Roadmap](docs/ROADMAP.md) · [Architecture](docs/ARCHITECTURE.md) · [Proposal for asset ownership in Manage](docs/RFCs/RFC-0002-manage-ark.md)
+[Roadmap](docs/ROADMAP.md) · [Architecture](docs/ARCHITECTURE.md) · [Asset ownership in Manage](docs/RFCs/RFC-0002-manage-ark.md)
 
 ## Brand & Mascot
 

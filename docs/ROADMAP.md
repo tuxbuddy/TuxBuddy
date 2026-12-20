@@ -18,7 +18,7 @@
 
 三条产品线：**Manage**（集中式系统观测与运维，manage / manage-service / manage-agent / manage-frontend）· **System Monitor**（独立深度系统诊断工具）· **TuxBuddy AI**（智能系统诊断助手）。三者可独立使用，也可组合使用。
 
-**可选协作服务**　组织内的 `tuxbuddy/ark` 独立发布，现已支持导入 Manage 主机清单。告警规则、通知和处置由 Manage 负责。　[RFC-0002](./RFCs/RFC-0002-manage-ark.md) 讨论如何在 Manage 主机详情和告警诊断中复用 Ark 的资产归属。提案尚未纳入版本里程碑，实施阶段以评审结论和后续 issue 为准。
+**可选协作服务**　组织内的 `tuxbuddy/ark` 独立发布。已在单部门试运行环境同步、主机和告警归属查询及 AI 附件。告警通知和处置由 Manage 负责。后续按 [RFC-0002](./RFCs/RFC-0002-manage-ark.md) 验证普通成员权限、跨部门移动和完整会话。
 
 ## v0.2 内核观测基础
 
