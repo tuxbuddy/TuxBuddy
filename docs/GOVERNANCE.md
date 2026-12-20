@@ -19,6 +19,7 @@
 | [ai](https://github.com/TuxBuddy/ai) | AI 套件部署仓与产品站 | AI 套件维护者 |
 | [system-monitor](https://github.com/TuxBuddy/system-monitor) | 专业系统性能诊断工具（Rust + MCP） | system-monitor 维护者 |
 | [bianque](https://github.com/TuxBuddy/bianque) | 存量组件（迁移/退役评估中） | 组织维护者 |
+| [ark](https://github.com/TuxBuddy/ark) | 轻量 CMDB 资产服务（独立姊妹仓，五平面与产品线外） | 组织维护者 |
 
 规则：
 
