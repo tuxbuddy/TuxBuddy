@@ -1,9 +1,9 @@
-# TuxBuddy 接入 zeus OIDC 上线 Runbook（登记 / 配置 / 迁移 / 验收）
+# Manage 与 Ark 接入 Zeus 的上线手册
 
-- 日期：2026-12-18
+- 2026-12-18 完成 Manage 验收，2026-12-20 按当前项目范围修订。
 - 关联设计：[2026-12-18-zeus-oidc-integration-design.md](2026-12-18-zeus-oidc-integration-design.md)
-- 适用：manage-service / manage-frontend、bianque / bianque-web 以 zeus 为 OP 的 OIDC 上线
-- 状态：已验收（2026-12-18：本地真实 zeus 栈 + k3s43 zeus HTTPS 环境验收通过；含真实 back-channel 投递、浏览器页面 E2E、manage 双副本验证，见 §8/§9）
+- 适用于 Manage（manage-service、manage-frontend）和单独部署的 [Ark](2026-12-19-cmdb-ark-design.md)（`tuxbuddy/ark`）。各应用使用独立客户端和会话。
+- §1–7 为现行步骤。§8–9 为 2026-12-18 历史记录，其中扁鹊项目已删除，旧客户端、环境变量和迁移步骤不再使用。历史结果不代表 Ark 已通过验收。
 
 ## 0. 前置条件
 
@@ -12,13 +12,13 @@
 3. **manage-frontend 构建模式**：`VITE_AUTH_MODE=cookie`（`.env.release` 默认已是 cookie；`VITE_AUTH_MODE=storage` 的构建无法恢复 OIDC Cookie 会话）。
 4. **manage-service 会话模式**：`auth.cookie.enabled=true`；关闭时 OIDC 会自动停用（`status.enabled=false`）并打印配置告警。
 5. **zeus 客户端 PKCE**：新接入统一使用 authorization code + PKCE S256；`sso.oidc.require_pkce` 开启时新客户端不得进入豁免清单。
-6. **前端反向代理必须透传 `X-Forwarded-Proto`**：TLS 在 Ingress 终止后，nginx 不能再写死 `proxy_set_header X-Forwarded-Proto $scheme;`（会把 HTTPS 覆盖成 `http`，导致 `secure=auto` Cookie 不带 Secure / origin 判定错误）。用 `map $http_x_forwarded_proto $upstream_proto { default $http_x_forwarded_proto; "" $scheme; }` 并在 `/api/`、`/trpc.` 等代理块写 `proxy_set_header X-Forwarded-Proto $upstream_proto;`（manage 部署示例已修，bianque 部署 nginx 同改）。
+6. **前端反向代理必须透传 `X-Forwarded-Proto`**：TLS 在 Ingress 终止后，nginx 不能再写死 `proxy_set_header X-Forwarded-Proto $scheme;`（会把 HTTPS 覆盖成 `http`，导致 `secure=auto` Cookie 不带 Secure / origin 判定错误）。用 `map $http_x_forwarded_proto $upstream_proto { default $http_x_forwarded_proto; "" $scheme; }` 并在 `/api/`、`/trpc.` 等代理块写 `proxy_set_header X-Forwarded-Proto $upstream_proto;`（Manage 部署示例已更新）。
 
 ## 1. zeus 侧登记（配置单）
 
 ### 1.1 客户端条目（`deploy/helm/zeus/config/sso.yaml` 的 `sso.clients`）
 
-把下面两个客户端加入 `sso.clients`（域名替换为实际 HTTPS 入口；`client_secret` 的真实值由部署 Secret/注册表覆盖）：
+为 Manage 登记以下客户端。将示例域名替换为对应环境的固定入口，凭据由部署环境注入。Ark 单独部署时按 §2.2 登记独立客户端。
 
 ```yaml
     - name: tuxbuddy-manage
@@ -30,21 +30,13 @@
         - https://manage.example.com/api/v1/auth/oidc/logout/callback
       backchannel_logout_uris:
         - https://manage.example.com/api/v1/auth/oidc/backchannel-logout
-
-    - name: tuxbuddy-bianque
-      client_id: tuxbuddy-bianque
-      client_secret: CHANGE_ME_TUXBUDDY_BIANQUE_SECRET
-      redirect_uris:
-        - https://bianque.example.com/api/v1/auth/oidc/callback
-      backchannel_logout_uris:
-        - https://bianque.example.com/api/v1/auth/oidc/backchannel-logout
 ```
 
 要点：
 
 - `redirect_uris` 逐字精确匹配（协议/主机/端口/路径/查询串）；多入口（如内网多 IP:port）需逐条登记，且与 TuxBuddy 的 `PUBLIC_ORIGINS` 一一对应。生产建议收敛到单一 HTTPS origin。
 - manage 的 `post_logout_redirect_uri` **不得**写 `https://manage.example.com/#/manage/login`（zeus `ValidRedirect` 拒绝 `#`）；中转端点 `/api/v1/auth/oidc/logout/callback` 已加入 `redirect_uris`，校验 logout state 后再本地 302 回 `/#/manage/login`。
-- zeus `backchannel_logout_uris` 要求 HTTPS；TuxBuddy 两个应用的后端各暴露 `https://<origin>/api/v1/auth/oidc/backchannel-logout`。配置校验通过不等于投递成功：zeus 发送时按拨号层 netguard 拒绝私网/回环解析结果，公网域名必须解析到公网 IP；验收时确认 zeus 日志无 `backchannel logout POST failed` 且应用侧收到 POST 200。
+- zeus `backchannel_logout_uris` 要求 HTTPS；Manage 后端暴露 `https://<origin>/api/v1/auth/oidc/backchannel-logout`。配置校验通过不等于投递成功：zeus 发送时按拨号层 netguard 拒绝私网/回环解析结果，公网域名必须解析到公网 IP；验收时确认 zeus 日志无 `backchannel logout POST failed` 且应用侧收到 POST 200。
 - scope 统一 `openid profile email`；zeus 不发 `groups`/角色 claim，TuxBuddy 不做 claim 提权或团队自动同步。
 
 ### 1.2 onboard 声明（如 zeus 门禁要求）
@@ -59,14 +51,14 @@ deploy: { by: external }
 sso_client: tuxbuddy-manage
 ```
 
-（`tuxbuddy-bianque` 同理；以 zeus 运维当前的声明单命名/字段约定为准。）改完执行 zeus 仓 `make check-config check-helm check-onboard`，随后 `rollout restart deploy/sso`（配置为 ConfigMap subPath，挂载不热更）。
+以 Zeus 运维当前的声明单和字段约定为准。改完执行 zeus 仓 `make check-config check-helm check-onboard`，随后 `rollout restart deploy/sso`（配置为 ConfigMap subPath，挂载不热更）。
 
 ### 1.3 凭据注入（TuxBuddy 侧）
 
 | 应用 | 环境变量 | 说明 |
 | --- | --- | --- |
 | manage-service | `AUTH_OIDC_CLIENT_SECRET` | Helm：`secrets.oidcClientSecret`（chart 生成 Secret）或 `existingSecret` 外部 Secret 的同名键；Compose：`docker/.env` |
-| bianque | `BQ_AUTH_OIDC_CLIENT_SECRET` | 部署 Secret/env（不落 `etc/*.yaml`） |
+| Ark | `ARK_OIDC_CLIENT_SECRET` | Ark 部署专用 Secret，独立轮换 |
 
 ## 2. TuxBuddy 侧配置
 
@@ -98,28 +90,20 @@ auth:
 - Helm：改 `manage/configs/manage-service.yaml` → `manage/scripts/sync-k8s-configs.sh` → 填 `secrets.oidcClientSecret`（或 `existingSecret`）→ `helm upgrade` → `rollout restart deploy/manage-service`。
 - 关键约束：`redirect_url` 或（留空时）请求 origin 必须在 `public_origins` 白名单内，否则 `/api/v1/auth/oidc/login` 返回 400 并记 `redirect_origin_not_allowed`；`link_by_email` 保持 `false`（zeus 不声明 email 已验证）。
 
-### 2.2 bianque
+### 2.2 Ark（独立部署时）
 
-```yaml
-auth:
-  cookie:
-    enabled: true        # 缺省 true（P2）；HttpOnly bianque_session + 可读 bianque_csrf
-    secure: auto         # auto | always | never；auto 跟随直连 scheme / X-Forwarded-Proto
-    same_site: lax
-    idle_minutes: 30     # 空闲超时（滑动续期）
-    max_hours: 12        # 绝对过期（同时不超过 JWT exp）
-  oidc:
-    issuer: https://sso.example.com
-    client_id: tuxbuddy-bianque
-    redirect_url: https://bianque.example.com/api/v1/auth/oidc/callback
-    public_origins: ["https://bianque.example.com"]
-    console_redirect: /console/
-    auto_link: false
-```
+使用 `tuxbuddy/ark` 的 `README.md`、`configs/example.env` 和 `docs/kubernetes.md`。每个环境分配独立的机密客户端，如 `tuxbuddy-ark`。在 Zeus 限制客户端准入，v0.1.0 登录用户都能维护全库。
 
-对应 env：`BQ_AUTH_OIDC_ISSUER` / `BQ_AUTH_OIDC_CLIENT_ID` / `BQ_AUTH_OIDC_CLIENT_SECRET` / `BQ_AUTH_OIDC_REDIRECT_URL` / `BQ_AUTH_OIDC_PUBLIC_ORIGINS`，以及 `BQ_AUTH_COOKIE_ENABLED` / `BQ_AUTH_COOKIE_CSRF_ENABLED` / `BQ_AUTH_COOKIE_SECURE` / `BQ_AUTH_COOKIE_SAME_SITE` / `BQ_AUTH_COOKIE_IDLE_MINUTES` / `BQ_AUTH_COOKIE_MAX_HOURS`。`auto_link` 在 zeus 环境保持关闭；`team_sync` 无 `groups` claim 不可用，保持关闭。回调 URL 只携带一次性 `sso_code`，由前端 `POST /api/v1/auth/oidc/exchange`（同源自动携带绑定 Cookie `bianque_oidc_exchange`，TTL 60s、一次核销）换取 JWT。P2 起 cookie 模式为缺省：前端生产构建（`VITE_AUTH_MODE` 未显式设 `storage` 时）不把令牌写入 localStorage、请求自动带 `credentials: include` 与 `X-CSRF-Token`；服务端会话落 `bq_console_session`（含 source/issuer/sub/sid/jti/epoch/CSRF 与过期时间），改密轮换旧会话、登出删行并吊销 jti/sid。反向代理需透传 `X-Forwarded-Proto`（见 §0.6）。
+| 登记项 | 示例或要求 |
+| --- | --- |
+| `ARK_ORIGIN` | `https://ark.example.org`，与实际浏览器访问入口一致 |
+| `redirect_uris` | `https://ark.example.org/api/v1/auth/oidc/callback` 和 `https://ark.example.org/api/v1/auth/oidc/logout/callback` |
+| `backchannel_logout_uris` | 仅在 Zeus 能投递并信任目标证书时登记 `https://ark.example.org/api/v1/auth/oidc/backchannel-logout` |
+| 应用配置 | `ARK_OIDC_ISSUER`、`ARK_OIDC_CLIENT_ID`、`ARK_OIDC_CLIENT_SECRET`，授权码与 PKCE S256 |
 
-## 3. 存量数据迁移
+Manage 的只读采集凭据 `ARK_MANAGE_API_KEY` 与 OIDC 客户端密钥分别配置。Ark 的发布与回退按本仓镜像版本执行。下文 §3–4 的数据库迁移和控制台构建只针对 Manage。
+
+## 3. Manage 存量数据迁移
 
 升级前先备份数据库；迁移均为幂等可重入。
 
@@ -130,35 +114,26 @@ auth:
     ```sql
     SELECT COUNT(*) FROM users WHERE oidc_sub IS NOT NULL AND oidc_issuer IS NULL; -- 期望 0
     ```
-- **bianque**：
-  - 新表 `bq_oidc_session`、`bq_oidc_exchange_code`、`bq_oidc_logout_jti`、`bq_revoked_token_jti`、`bq_console_session`（P2 Cookie 会话）；编号迁移 **0008** 删除旧单列唯一索引 `idx_bq_user_oidc_sub`，新建联合唯一索引 `uk_bq_user_oidc_identity(oidc_issuer, oidc_sub)`。
-  - **存量账本兼容（k3s43 实弹）**：较新上游 bianque 已把 6=`unify_created_by_to_creator`、7=`requirement_source_identity_index` 写入线上账本；本分支 OIDC 迁移已从 0006 调到 **0008**，避开 6/7。存量库的 6/7 作为已应用孤儿行保留、不校验 checksum，0008 正常执行；全新库直接落 0008，后续合入上游 6/7 迁移时仍可正常应用。回归用例 `TestRunMigrationsToleratesUpstreamLedger6And7` 覆盖。升级前仍建议查账本留档：
-    ```sql
-    SELECT version, name, checksum FROM bq_schema_migrations ORDER BY version;
-    ```
-  - 启动时 `repo.BackfillOidcIssuer` 按 `auth.oidc.issuer` 原子回填空 `oidc_issuer` 行（幂等，已有 issuer 不改写）。核对：
-    ```sql
-    SELECT COUNT(*) FROM bq_user WHERE oidc_sub IS NOT NULL AND oidc_issuer IS NULL; -- 期望 0
-    ```
-  - 存量 session 为前端 localStorage JWT：升级后旧 JWT 无 `jti/sid`，仍按原 TTL/role/epoch 校验；重新登录后签发带 `jti/iss/sid` 的新令牌。旧 `?token=` 回调入口已移除，未完成的旧登录重新发起即可。P2 Cookie 会话表为新表（AutoMigrate 创建）；旧 Bearer 客户端继续兼容（Bearer 优先于 Cookie）。
 
-## 4. 发布顺序
+## 4. Manage 发布顺序
 
 1. zeus：加客户端条目 → `make check-config check-helm check-onboard` → `rollout restart deploy/sso`。
-2. manage-service / bianque 先发布**兼容后端**（新表/迁移/新端点，OIDC 开关暂不打开；`cookie.enabled=true` 对现有 storage 客户端无破坏）。
-   - 带 `AUTH_OIDC_ISSUER_URL` / `auth.oidc.issuer` 执行迁移并核对 §3 查询。
+2. manage-service 先发布**兼容后端**（新表/迁移/新端点，OIDC 开关暂不打开；`cookie.enabled=true` 对现有 storage 客户端无破坏）。
+   - 带 `AUTH_OIDC_ISSUER_URL` 执行迁移并核对 §3 查询。
 3. manage-frontend 以 `VITE_AUTH_MODE=cookie` 构建发布（release 构建默认）；确认本地账号登录/登出、`/api/v1/auth/me` 正常。
-4. 打开 `AUTH_OIDC_ENABLED=true` / bianque 四要素配置，注入对应 `client_secret` seat，滚动重启。
+4. 注入 Manage 的客户端密钥，打开 `AUTH_OIDC_ENABLED=true` 并滚动重启。
 5. 按 §5 验收；不通过时按 §6 回滚 OIDC 开关。
 
 ## 5. 验收清单
+
+§5.1–5.4 和 §5.6 针对 Manage，Ark 按 §5.5 单独验收。
 
 ### 5.1 基础与错误路径
 
 - `GET /api/v1/auth/oidc/status` 对应 `enabled=true`（manage 另需 `AUTH_COOKIE_ENABLED=true`）。
 - manage `/#/manage/login` 出现「统一身份登录（SSO）」；点击跳转 zeus authorize，含 `code_challenge_method=S256`、`scope=openid profile email`、`state`、`nonce`。
 - 点击 SSO 先进入 `/#/manage/sso/redirect?redirect=…` 发起过渡页（250ms 后跳 zeus；取消可回登录页）；成功回调 302 到 `/#/manage/sso/callback?redirect=…`（URL 不含 token），回调页显示「正在完成统一身份登录→登录成功」并经 `/api/v1/auth/me` 恢复用户后进入深链（如 `/manage/instances/1?tab=overview`）。
-- 失败回调 302 到 `/#/manage/sso/callback?sso_error=<白名单 code>`（bianque 为 `/console/#/sso/callback?sso_error=…`；state 已验真时附带 `redirect`/`return_to`，重试保留原深链）；回调页显示中文文案 + 错误码 +「重新使用统一身份登录」/「使用本地账号登录」；服务端日志有细节（不含 secret/code/token）。白名单：`state_invalid/idp_error/exchange_failed/id_token_invalid/provider_unavailable/account_disabled/account_link_denied/internal_error`。
+- 失败时回调到 `/#/manage/sso/callback?sso_error=<白名单 code>`。只有 state 验真后才允许保留原站内目标。核对错误提示和重试路径。
 - 重复 `state`/`code` 参数、重复回调（保留原 Cookie 重放）不能建立新会话。
 - `AUTH_COOKIE_ENABLED=false` 时 manage `status.enabled=false` 且日志有配置告警；`redirect_url`/origin 不在白名单 → `/login` 400 且日志 `redirect_origin_not_allowed`。
 
@@ -169,9 +144,9 @@ auth:
 
 ### 5.3 身份与绑定
 
-- 首次登录 JIT 建普通用户（非超管）；同邮箱已有本地账号不被自动接管（`link_by_email`/`auto_link` 默认关闭）；任何 claim 不提权。
+- 首次登录 JIT 建普通用户（非超管）；同邮箱已有本地账号不被自动接管（`link_by_email` 默认关闭）；任何 claim 不提权。
 - 同一 `sub` 在不同 issuer 下互不关联（身份主键 `(iss, sub)`）。
-- 禁用账号登录返回 `account_disabled`；bianque `auto_link=true` 时管理员/禁用账号拒绝且拒绝前不写入绑定。
+- 禁用账号登录返回 `account_disabled`。
 
 ### 5.4 登出与 back-channel
 
@@ -179,41 +154,42 @@ auth:
 - manage「退出统一身份」：`GET /api/v1/auth/oidc/logout` 先清本地会话并 302 zeus endsession（`post_logout_redirect_uri` 为无 fragment 的 `/api/v1/auth/oidc/logout/callback`，带 `state`）；zeus 回跳后校验 logout state → 302 `/#/manage/login`。
 - zeus 侧登出通知 back-channel：
   - 仅对应 `sid` 的 OIDC 会话及其 JWT 失效；同用户其他设备 OIDC 会话与本地口令会话仍有效（直到各自 TTL/登出）。
-  - 缺 `sid` 的 logout token 按 `(iss, sub)` 降级仅吊销该用户 OIDC 会话；非法 token（错 `typ`/`aud`/`iss`/过期/含 `nonce`/缺 `jti`/缺 `events`）返回 401 且无副作用；同 `jti` 重放幂等。
+  - 缺 `sid` 的 logout token 按 `(iss, sub)` 降级仅吊销该用户 OIDC 会话；非法 token（错 `typ`/`aud`/`iss`/过期/含 `nonce`/缺 `jti`/缺 `events`）返回 401 且无副作用；同 `jti` 重放幂等。模拟数据库写入失败时应收到失败响应，恢复后重试同一有效通知，确认目标会话失效。
   - 注：未配置 Redis 时 JWT 黑名单内存态只在处理通知的副本生效，多副本生产建议配 Redis（管理面 DB 会话吊销已跨副本生效）。
-- bianque `POST /api/v1/auth/logout` 后原 JWT 立即 401；back-channel 后该 `sid` 会话失效、其他设备/本地口令 token 保留。
 
-### 5.5 bianque 专项
+- Manage 同时打开两个标签页。一个发起统一登出，另一个在回调到达前用本地口令登录。回调完成后，新会话应仍然有效。
+- 只配置 `AUTH_OIDC_PUBLIC_ORIGINS` 时，从每个已登记入口分别登录和登出。确认两个回调都使用发起入口的协议、主机和端口。
 
-- 回调 URL 为 `/console/#/sso/callback?sso_code=<一次性码>&return_to=<encoded>`（不再有 `token=` / 错误原文）；回调页调用 `/api/v1/auth/oidc/exchange`（`sso_code` 60s 过期、一次核销、必须同浏览器携带 `bianque_oidc_exchange` Cookie 才能兑换）；成功后「登录成功」过渡并回 return_to（仅允许 `/console` 同源路径）。
-- `sso_error` 只含白名单 code，回调页显示中文文案 + 重试/本地登录；旧 `?sso_code=`/`?sso_error=` query 归一为 `#/sso/callback`；本地登录/注册仍可用。
-- **P2 Cookie 会话**：登录/注册/OIDC exchange 响应下发 `bianque_session`（HttpOnly、Secure（HTTPS）、SameSite=Lax）与 `bianque_csrf`（非 HttpOnly、Secure），`/api/v1/auth/me` 仅凭 Cookie 200；受保护写请求缺 `X-CSRF-Token` 返回 403，回显 `bianque_csrf` 后到达 handler；Bearer token 仍可用且优先；登出删除 `bq_console_session` 行并清 Cookie，旧 Cookie 立即 401。浏览器 localStorage 无 `bianque_token`。
+### 5.5 Ark 单独验收
+
+- 未登录访问 `GET /api/v1/cis` 应返回 401。发起登录会跳转 Zeus，继续使用有权维护台账的账号完成登录，核对回调、会话和主机数量。
+- 退出 Ark 后确认本地会话失效。只有已登记并成功收到后端登出通知时，才能认定跨应用登出已生效。
+- 本轮已核对未登录响应和授权页跳转。真实账号回调和退出仍待验收，内网环境未登记后端登出通知。
 
 ### 5.6 回归与门禁
 
 - manage-service：`go test ./...`（含 auth/parity/routeinv/openapi/db）。
-- bianque：`go test ./...`、`make ts-gen` 后 TS 契约门禁通过；`bianque/web` 的 `pnpm test` / `pnpm build`。
 - manage-frontend：`npm run test`、`npm run typecheck`、`npm run build`（确认构建模式为 cookie）。
 - 组织仓：`python3 scripts/check-docs.py` 通过。
 
-## 6. 回滚
+## 6. Manage 回滚
 
-1. **关闭 OIDC 入口**：manage 设 `AUTH_OIDC_ENABLED=false`（或撤销 env/ConfigMap 覆盖并 `rollout restart`）；bianque 清空 `auth.oidc.{issuer,client_id,client_secret}` 或移除 env 后重启（四要素缺一即整关闭、status=false、登录面回本地口令）。
+1. **关闭 OIDC 入口**：manage 设 `AUTH_OIDC_ENABLED=false`（或撤销 env/ConfigMap 覆盖并 `rollout restart`）。
 2. **前端**：如需回到旧行为，用 `VITE_AUTH_MODE=storage` 重新构建部署（cookie 会话与 local token 由后端同时签发，向后兼容）。
-3. **zeus**：DB `sso_client` 设 `enabled=false`（立即吊销）或从 chart 客户端表移除后重启 sso。
-4. **数据**：迁移只增表/列/索引（bianque 0008 删旧单列索引为不可逆），回滚程序版本不回滚 schema；新表无数据依赖，可保留。
+3. 如需在 Zeus 停用 Manage，只处理对应环境的 Manage 客户端。保持 Ark 客户端配置和会话独立。
+4. 回滚 Manage 程序版本时保留已新增的表、列和索引。
 5. **备注**：回滚到不识别 DB 会话的旧版 manage-service 后，现有 Cookie 会话全部失效，用户需重新登录；这是预期行为。
 
 ## 7. 已知限制与后续
 
 - `post_logout_redirect_uri` 仍受 zeus `redirect_uris` 校验限制（过渡期把登出中转端点加入 `redirect_uris`）；zeus 提供独立字段后迁移。
-- bianque 目前只有本地服务端登出（按 sid/jti 吊销并删 Cookie 会话行），未实现 zeus RP-Initiated Logout 中转（「退出统一身份」对 bianque 为可选后续项）；P2 HttpOnly cookie 会话已落地（2026-12-18）。
 - 未配置 Redis 的多副本部署，JWT 单令牌吊销/`sid` 会话吊销依赖各副本 DB 查询（`jti`/`sid` hook 已走 DB），但 `revokeAllForUser` 类 jti 黑名单仍沿用内存+Redis 写穿语义（见设计文档 §10）。
 - **zeus back-channel 的 netguard 限制**：zeus `auth-edge/sso/init.go` 使用 `netguard.NewClient(..., netguard.Allow{})`，拨号时拒绝私网/回环地址；`backchannel_logout_uris` 必须解析到公网 IP 且从 zeus 可达。生产请使用真实公网 HTTPS 入口/DNS；若 zeus 与接入方只能内网互通，需要 zeus 侧显式放行私网（另一条安全决策），不能用 nip.io 指向 10.x。
-- **bianque 迁移账本版本**：OIDC 迁移已重排为 **0008** 避开较新上游的 0006/0007（存量账本 6/7 作为孤儿行保留，0008 正常执行）；历史版本（0006 旧账本库）升级后也会幂等重跑 0008。合并上游后需保持 0008 序号不再与上游新增迁移冲突。
 - 本地真实 zeus 栈联调已通过（§8）；k3s43 zeus HTTPS 环境验收已通过（§9，含真实 back-channel 投递、浏览器 E2E、多副本）；生产真实公网域名/证书与真实网络拓扑仍需按同一清单复验。
 
-## 8. 本地真实 zeus 栈联调记录（2026-12-18）
+## 8. 本地真实 Zeus 栈联调记录（2026-12-18，历史）
+
+> 下文留存当时的验收拓扑与结果。扁鹊（`bianque`）已删除，相关记录不用于当前发布、配置或验收。当前应用按 §1–7 执行。
 
 环境：本机 Docker 拉起 zeus 四服务（iam/user/passport/sso + MySQL/Redis/网关），HTTP 回环 issuer；manage-service 与 bianque 使用临时 SQLite 配置连接该 issuer，客户端通过 zeus `sso.clients` 声明式登记。为绕开本机测试环境的 Kitex 域名解析问题，测试栈内 RPC 使用静态容器 IP（仅测试编排差异，非产品代码）。
 
@@ -232,7 +208,7 @@ auth:
 - ~~浏览器端页面流转/视觉与多副本部署~~（2026-12-18 已完成，见 §9）；
 - 生产真实公网域名/证书、真实公网网络拓扑（k3s43 为内网 lab + 临时 DNS/externalIP 验收）。
 
-## 9. k3s43 zeus HTTPS 环境验收记录（2026-12-18）
+## 9. k3s43 Zeus HTTPS 环境验收记录（2026-12-18，历史）
 
 ### 9.1 验收拓扑
 
@@ -242,6 +218,8 @@ auth:
   - bianque：`https://bianque.10.60.226.44.nip.io`（独立验收命名空间 `bianque-oidc`：全新 SQLite PVC + `bq_console_session`，避免影响 k3s43 既有 `bianque` 命名空间中由较新上游版本迁移过的业务库；验收后既有 `bianque` 已恢复原镜像/配置/Secret）
 - 证书：manage/bianque 使用测试 CA 签发的叶子证书（SAN 覆盖两个主机名，含 AKI/SKI/keyUsage），CA 挂入 zeus `tuxbuddy-oidc-ca` 供 back-channel 客户端校验；zeus 证书由 fuxi CA 签发并校验证书链。
 - 客户端登记：zeus `sso-bootstrap` ConfigMap 增加 `tuxbuddy-manage`（callback + logout callback + backchannel）与 `tuxbuddy-bianque`（callback + backchannel）；OIDC client_secret 存集群 Secret（`AUTH_OIDC_CLIENT_SECRET` / `BQ_AUTH_OIDC_CLIENT_SECRET`），不落 git/日志。
+
+原验收记录使用 SQLite。切换至 PostgreSQL 后，43 环境使用 `manage/k8s/overlays/k3s43`。发布前在 manage 仓运行 `python3 scripts/ci/check-k3s43.py` 并核对集群中的 Secret、CA 和域名。渲染检查不会迁移数据或更新集群。
 
 ### 9.2 协议与后端验收结果
 
@@ -268,4 +246,15 @@ auth:
 ### 9.5 验收结论
 
 - k3s43 zeus HTTPS 环境下：manage/bianque OIDC 登录、回调落地、一次性 state/交换码、失败错误页、无 fragment 登出中转、真实 back-channel 按 sid 吊销、manage 共享会话多副本、bianque P2 HttpOnly Cookie + CSRF、浏览器页面流转均通过。
-- 上线前剩余外部动作：生产真实公网 HTTPS 域名/证书与 DNS；若 zeus 与接入方仅内网互通，需 zeus 侧明确是否放行私网 back-channel；bianque 存量库升级前按 §3 在备份库复验 0008 迁移启动。
+- 上线前剩余外部动作：生产真实公网 HTTPS 域名/证书与 DNS；若 zeus 与接入方仅内网互通，需 zeus 侧明确是否放行私网 back-channel。
+
+
+<details>
+<summary>历史附注 · 已删除项目的原验收口径，仅供追溯</summary>
+
+对应 env：`BQ_AUTH_OIDC_ISSUER` / `BQ_AUTH_OIDC_CLIENT_ID` / `BQ_AUTH_OIDC_CLIENT_SECRET` / `BQ_AUTH_OIDC_REDIRECT_URL` / `BQ_AUTH_OIDC_PUBLIC_ORIGINS`，以及 `BQ_AUTH_COOKIE_ENABLED` / `BQ_AUTH_COOKIE_CSRF_ENABLED` / `BQ_AUTH_COOKIE_SECURE` / `BQ_AUTH_COOKIE_SAME_SITE` / `BQ_AUTH_COOKIE_IDLE_MINUTES` / `BQ_AUTH_COOKIE_MAX_HOURS`。`auto_link` 在 zeus 环境保持关闭；`team_sync` 无 `groups` claim 不可用，保持关闭。回调 URL 只携带一次性 `sso_code`，由前端 `POST /api/v1/auth/oidc/exchange`（同源自动携带绑定 Cookie `bianque_oidc_exchange_<hash16>`，TTL 60s、一次核销）建立本地会话。Cookie 模式传入 `?session=cookie`，响应不含可用 JWT。storage 客户端仍可兑换 JWT。P2 起 cookie 模式为缺省：前端生产构建（`VITE_AUTH_MODE` 未显式设 `storage` 时）不把令牌写入 localStorage、请求自动带 `credentials: include` 与 `X-CSRF-Token`；服务端会话落 `bq_console_session`（含 source/issuer/sub/sid/jti/epoch/CSRF 与过期时间），改密轮换旧会话、本地登出删行并吊销当前 jti，统一登出按 sid 吊销。反向代理需透传 `X-Forwarded-Proto`（见 §0.6）。
+- bianque `POST /api/v1/auth/logout` 后原 JWT 立即 401。使用仍有效的同一 Zeus 会话重新登录应成功。收到 back-channel 后该 `sid` 失效，其他设备和本地口令会话保留。
+- 回调 URL 为 `/console/#/sso/callback?sso_code=<一次性码>&return_to=<encoded>`（不再有 `token=` / 错误原文）；回调页调用 `/api/v1/auth/oidc/exchange`（`sso_code` 60s 过期、一次核销、必须同浏览器携带 `bianque_oidc_exchange_<hash16>` Cookie 才能兑换）；Cookie 构建使用 `?session=cookie`，确认响应没有可用 JWT，`/auth/me` 返回同一账号后才显示成功并回 return_to（仅允许 `/console` 同源路径）。
+- bianque 目前只有本地服务端登出（吊销当前 jti 并删 Cookie 会话行，保留上游 sid），未实现 zeus RP-Initiated Logout 中转（「退出统一身份」对 bianque 为可选后续项）；P2 HttpOnly cookie 会话已落地（2026-12-18）。
+
+</details>

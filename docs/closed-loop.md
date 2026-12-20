@@ -24,6 +24,10 @@
 
 状态口径：**已具备** = 实现已合入 main 且有验收；**部分/局部具备** = 关键子能力已实现、契约或跨组件链路未通；**规划中** = 只有 issue，无实现；**外部依赖** = 依赖组织外系统。
 
+### 资产归属如何辅助定位（提案）
+
+[RFC-0002](./RFCs/RFC-0002-manage-ark.md) 建议在第 2 步按当前用户可见的主机资源引用查询 Ark，将应用、负责人和最近变更交给第 4 步分析。以 OOM 告警为例，值班人可联系应用负责人，并用同一时间窗的内核事件核对近期变更。变更时间相近本身不足以认定根因。缺少授权、无法匹配或 Ark 离线时继续现有取证流程。告警通知、确认和关闭在 Manage 完成。审批、执行、验证仍由原组件负责。
+
 ## 3. 标杆样例：CPU Throttling
 
 以"某容器 CPU 被限流导致业务延迟升高"为标杆场景，逐阶段走一遍（目标态）：
@@ -47,8 +51,8 @@
 
 ## 4. 断点与跟踪（闭环三大缺口）
 
-| 断点 | 缺什么 | 跟踪 |
-| --- | --- | --- |
+| 断点 | 交付情况与后续跟踪 |
+| --- | --- |
 | ① 告警事件如何进入 | ~~外部系统接入契约；控制面规则引擎与自动诊断联动~~ **已交付**（2026-12-15 核对）：[manage-service#10](https://github.com/TuxBuddy/manage-service/issues/10) 已关（f88749e，告警规则 + L1→L2 自动限时诊断联动）；外部接入 [TuxBuddy#19](https://github.com/TuxBuddy/TuxBuddy/issues/19) 已关（Alertmanager/Prometheus 入站 #38 + OTel 导出 #39）。**残余**：DeepFlow 未覆盖；OTel 导出缺省关闭、未做远端 collector 联通演练 |
 | ② 证据如何串成链 | ~~Evidence Contract 全链路；直方图/事件摄取~~ **已交付**（2026-12-15 核对）：[system-monitor#39](https://github.com/TuxBuddy/system-monitor/issues/39)、[manage-service#8](https://github.com/TuxBuddy/manage-service/issues/8) 已关（直方图/内核事件摄取）、[ai-service#5](https://github.com/TuxBuddy/ai-service/issues/5) 已关（177c7a7，evidence_id 贯通采集→分析→结论）。**残余**：常驻 ebpf-sensor 事件流 → 控制面未接线（TuxBuddy#9 演示 §7 缺口 2） |
 | ③ 审批凭证如何绑定执行 | ~~审批凭证 ↔ Capability ↔ 参数三方绑定；节点本地策略拒绝权~~ **已交付**（2026-12-15 核对）：[manage-agent#6](https://github.com/TuxBuddy/manage-agent/issues/6)、[manage-agent#29](https://github.com/TuxBuddy/manage-agent/issues/29)、[manage-service#9](https://github.com/TuxBuddy/manage-service/issues/9) 均已关（一次性凭证绑定 params 哈希、原子消费、本地策略 deny） |

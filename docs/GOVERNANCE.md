@@ -1,6 +1,6 @@
 # TuxBuddy 组织治理（GOVERNANCE）
 
-> 状态：生效中（随组织演进滚动修订）· 最后核对：2026-12-20（§2.1 补 CMDB/ark 边界行；§1.1 拆仓判据 2026-12-15，TuxBuddy#7）
+> 状态：生效中（随组织演进滚动修订）· 最后核对：2026-12-20（核对仓库地图与 Ark 定位，§1.1 拆仓判据 2026-12-15，TuxBuddy#7）
 
 本文定义 TuxBuddy 组织（github.com/TuxBuddy）的决策机制、评审流程、贡献与发布规则。组织级架构见 [ARCHITECTURE.md](./ARCHITECTURE.md)，版本演进见 [ROADMAP.md](./ROADMAP.md)，跨仓兼容规则见 [COMPATIBILITY.md](./COMPATIBILITY.md)，安全问题见 [SECURITY.md](./SECURITY.md)。
 
@@ -18,8 +18,7 @@
 | [ai-agent](https://github.com/TuxBuddy/ai-agent) | AI 原生 Linux 终端助手（TUI，Go） | AI 套件维护者 |
 | [ai](https://github.com/TuxBuddy/ai) | AI 套件部署仓与产品站 | AI 套件维护者 |
 | [system-monitor](https://github.com/TuxBuddy/system-monitor) | 专业系统性能诊断工具（Rust + MCP） | system-monitor 维护者 |
-| [bianque](https://github.com/TuxBuddy/bianque) | 存量组件（迁移/退役评估中） | 组织维护者 |
-| [ark](https://github.com/TuxBuddy/ark) | 轻量 CMDB 资产服务（独立姊妹仓，五平面与产品线外） | 组织维护者 |
+| [tuxbuddy/ark](https://github.com/tuxbuddy/ark) | 组织内独立维护和发布的轻量 CMDB，管理业务归属、关系和变更。详见 [Ark 实施基线](./specs/2026-12-19-cmdb-ark-design.md) | 组织维护者 |
 
 规则：
 
@@ -79,11 +78,11 @@
 | 操作系统资产管理、系统配置与巡检、补丁管理、Kubernetes Node / Pod 观测 | 重要 |
 | RPM / DEB 软件仓库 | 可选模块 |
 | Kubernetes 集群生命周期管理 / 应用发布 / Helm / Ingress / RBAC 管理、通用 DevOps / CI/CD、公有云资源生命周期、通用 CMDB、通用 AI Agent 平台 | **不做** |
-| 轻量 CMDB（[ark](https://github.com/tuxbuddy/ark)，组织姊妹仓） | 姊妹仓（TuxBuddy 产品线外；不改变「通用 CMDB 不做」） |
+| 轻量 CMDB（[Ark](./specs/2026-12-19-cmdb-ark-design.md)） | TuxBuddy 组织内的独立协作服务，按需接入 Manage，位于三条产品线之外 |
 | 全链路 APM、通用告警平台 | 对接外部平台 / 轻量规则集成 |
 
 - **Kubernetes 边界**：只做系统观测（Pod → Cgroup → Process → Linux Kernel 资源关联），接入一律只读；「部署在 K8s 中」（交付方式）≠「观测 K8s」（观测场景）。详见 [ARCHITECTURE.md](./ARCHITECTURE.md) §4。
-- **CMDB 边界**：产品线不做通用 CMDB；独立姊妹仓 ark 在五平面与三条产品线之外，与产品代码零耦合，仅只读拉取 manage-service 主机清单。详见 [ARCHITECTURE.md](./ARCHITECTURE.md) §4。
+- **CMDB 边界**　Ark 独立存储和发布，当前只读拉取 Manage 主机。[RFC-0002](./RFCs/RFC-0002-manage-ark.md) 提议在 Manage 查询归属摘要，跨仓接口按 L2 评审。告警规则、通知与处置归 Manage。
 - 本表与 ARCHITECTURE.md §4 边界表互为镜像，一致性纳入 §6 文档核对；偏离本表的需求须经 L3 组织评审并落 ADR。
 - 三条产品线与各仓终局定位见 §1 仓库地图。
 

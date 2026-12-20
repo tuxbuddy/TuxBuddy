@@ -1,123 +1,73 @@
-# ark(CMDB)v1 设计 — yi-nology org 独立仓库
+# Ark 轻量 CMDB 设计与实施基线
 
-- 日期:2026-12-19(2026-12-20 修订:org 归属定 yi-nology)
-- 状态:Draft(方向已定:yi-nology org 独立仓库、拉模式同步、YAGNI 范围;仓库名 ark 为推荐待确认,备选 yi-nology/cmdb;ci_change_log 可在审阅时去掉;其余各节为设计基线)
-- 节奏:实现未开始;审阅通过后走 writing-plans 出实现计划,再动工
-- 范围:新建独立 CMDB 服务仓库,覆盖数据模型、manage-service 主机数据拉模式同步、API、内嵌前端页、认证、部署与验收
-- 相关定位决策:TuxBuddy 产品线定位为 AI 原生 Linux 可观测与诊断生态,明确 NOT a CMDB;本设计将 CMDB 独立成 yi-nology org 内的姊妹项目,不进 TuxBuddy 产品线
-- 实现追踪:待建仓后开 issue 追踪
+- 初稿日期为 2026-12-19，2026-12-20 按 Ark v0.1.0（`9f3320d`）核对。
+- 本文记录已实现的独立服务。[RFC-0002](../RFCs/RFC-0002-manage-ark.md) 单独讨论部门和环境复用、Manage 内查询、告警与诊断联动。
+- 相关文档包括[组织架构](../ARCHITECTURE.md)、[资源契约](./resource-contract.md)和 [Zeus 接入设计](./2026-12-18-zeus-oidc-integration-design.md)。
 
-## 0. 背景与目标
+## 1. 产品与仓库
 
-- 运营真实环境:prod-home(10.10.10.20,20 集群),已部署 zeus(SSO/IAM)、bianque(告警)、manage 控制面 + manage-agent(主机 agent)
-- 需要资产台账:主机/集群/应用/负责人及其关系,变更可回溯
-- 已定方向:独立仓库(方案 A),YAGNI 范围;曾考虑 manage 加资产模块(与定位决策冲突,否决)与 CMDB-as-code(YAML+git,作为轻量替代路径记录在案)
-- 验收标准:部署到 10.10.10.20 后,`GET /api/v1/cis?type=host` 返回 20 集群的主机台账;手工维护 cluster/app/owner 及 belongs_to 关系;属性变更可在 change log 回溯
+Ark 维护主机、集群、应用、负责人之间的归属和变更历史。Manage 负责主机管理、观测与运维。两者独立发布，通过 HTTP 协作。Ark 在 TuxBuddy 五平面和三条产品线之外，沿用[产品边界](../GOVERNANCE.md)。
 
-## 1. 定位与命名
+| 项目 | 截至 2026-12-20 的记录 |
+| --- | --- |
+| 正式仓库 | [tuxbuddy/ark](https://github.com/tuxbuddy/ark) 是 TuxBuddy 组织内的独立私有仓库，默认分支 `main`。源码、版本、构建和部署文档均由该仓维护 |
+| 接入方式 | Ark 从 Manage 只读拉取主机清单，使用独立的 Zeus 客户端。Manage 的告警中心负责通知、确认与关闭 |
+| 交付方式 | 自有镜像、存储和发布周期。Manage 的基础安装无需部署 Ark |
 
-- org `yi-nology`(2026-12-20 定案),repo `ark`(名待确认);README 定位:轻量 CMDB 服务,yi-nology 生态——与 kubuddy(K8s 多集群管控)、bianque(诊断告警)并列的运维工具
-- TuxBuddy 产品线定位不变(NOT a CMDB 决策不受影响);ark 跨 org 集成:吃 manage-service 主机数据、接 zeus OIDC,均走 API 契约,repo 归属不影响;镜像发布走 ghcr.io/yi-nology(prod-home 现有拉取链路);代码仍共享 oekit/pkg 库
-- 若最终不用 ark 这个名字,改名成本 = 改本文档(实现未开始)
+## 2. 现有能力
 
-## 2. 技术栈与骨架
+Go 1.27、Hertz、oekit、GORM 组成单进程服务，包含 API、定时同步和内嵌中文控制台。默认 SQLite，可选 MySQL。参考 [BK-Lite 资产关联](https://bklite.ai/docs/cmdb/feature/) 和[蓝鲸主机资源池](https://bk.tencent.com/docs/markdown/ZH/CMDB/3.10/UserGuide/Feature/ResourcePool.md)的使用方式，保留固定模型、未归属筛选、关系拓扑和字段历史。
 
-- Go 1.27 + Hertz + oekit(bootstrap / gormx / logx / hertz / authx)+ GORM;SQLite 默认 / MySQL 生产(照 manage-service docs/DATABASE.md 惯例)
-- IDL-first openapi 契约(idl/ → gen → routes.json,openapi.json embed,照 manage-service docs/OPENAPI.md 惯例)
-- cmd/ + internal/ 布局;Dockerfile、VERSION、CHANGELOG.md、configs/、deploy/(compose 片段)
-- HTTP 客户端与重试一律用 pkg/oekit 现成库(httpjson.DoRaw、retry.Poll/Do),不手写(照 2026-12 de-手写 retro 方向)
-- 前端:服务内嵌静态页(embed.FS,无构建链)
+| 类型 | 建档方式 | 示例用途 |
+| --- | --- | --- |
+| `host` 主机 | Manage 清单同步 | 查看主机属性、备注、归属和最近采集时间 |
+| `cluster` 集群 | 手工 | 组织主机和应用，记录集群负责人 |
+| `app` 应用 | 手工 | 关联部署环境和应用负责人 |
+| `owner` 负责人 | 手工 | 记录联系对象，与登录账号分开维护 |
 
-## 3. 数据模型
+`ci_type` 在迁移时初始化这四种模型。`ci` 对同类型名称设唯一约束，另用可空唯一的 `external_key` 识别来源。`ci_relation` 的 `belongs_to` 从子项指向父项，允许多父项，拒绝重复、自环和间接环。关系增删会在两端记录。`ci_change_log` 与业务写入同一事务，保留操作者、时间、字段及新旧值。
 
-### 3.1 表结构
+在用且没有任何出向归属的主机可通过「未归属主机」筛选。主机和应用都可以指向同一个集群，不能据此推断应用运行在哪台主机上。已有一个父项也无法证明业务负责人已确认。
 
-- `ci_type`(id, code unique, name, auto_sync bool——host=true 其余 false)
-- `ci`(id, type_id FK, name, attributes JSON, status active/retired, discovered bool, first_seen, last_seen, created_at, updated_at;unique(type_id, name))
-- `ci_relation`(id, src_ci_id, dst_ci_id, kind=belongs_to, created_at;unique(src,dst,kind);DAG 容环)
-- `ci_change_log`(id, ci_id, ci_name, field, old_value, new_value, source manual/sync, actor, created_at;index(ci_id, created_at))
+## 3. Manage 数据接入
 
-### 3.2 v1 四类 CI
+Ark 用 `read` 范围的服务账号，通过 `X-API-Key` 请求 `GET /api/v1/agents?page=1&page_size=100`。启动时执行一次，此后默认每 5 分钟同步，单轮上限 2 分钟、10 万条。未配置来源时可独立维护手工台账。
 
-- **host**(auto_sync=true,同步建档):attributes: hostname, ip, os, kernel, cpu, memory, agent_version, manage_host_id, last_heartbeat_at
-- **cluster**(手工):name, description;belongs_to owner
-- **app**(手工):name, description;belongs_to cluster
-- **owner**(手工):name, contact(email/phone), team
+| 来源 | 当前处理 |
+| --- | --- |
+| `id` | 保存为字符串 `manage_host_id`，来源键为 `manage:<id>`。缺失时回退到主机名和 IP 组合 |
+| `project_id`、`cluster_id` | 非零时保存为 `manage_project_id`、`manage_cluster_id`。当前不创建部门、环境或归属关系 |
+| `hostname`、`ip`、`os_name`、`os_kernel`、`arch`、`cpu_count`、`memory_kb` | 白名单字段写入主机属性，内存按 KiB |
+| `agent_version`、`last_seen_at` | Agent 版本和最近心跳，心跳按 Unix 秒保存 |
+| `agent_uuid`、维护人、业务层级、运营产品 | v0.1.0 未导入。跨服务查询所需的稳定主机引用和人工确认流程见 [RFC-0002](../RFCs/RFC-0002-manage-ark.md) |
 
-### 3.3 规则
+- 整轮分页校验通过后才应用清单。失败或漏报时保留原台账，禁止据此自动删除或退役。同步摘要保存在内存中，重启后重置。
+- 采集主机可手工改状态、备注和关系。同步保留这些内容，单纯心跳和采集时间变化不写字段变更。与手工主机重名时跳过并记录告警。
+- 当前只支持单一数据源。独立 Manage 实例之间可能复用数字编号，更换来源前须隔离数据库。禁止将数字编号当成 Ark 主键。
 
-- host CI 唯一键:attributes.manage_host_id(兜底 hostname+ip)
-- sync 只写 discovered CI,永不覆盖手工 CI
-- 手工 host 与同步 host 同名冲突:同步侧跳过该主机 + warn 日志,提示人工合并
-- belongs_to 环检测:插入前,沿 dst 方向 DFS,若 dst 可(传递)到达 src → 409 relation_cycle
-- ci_type.code 四类在建仓迁移时 seed;ci_type.auto_sync 决定 sync 路径
+## 4. 控制台、接口与权限
 
-## 4. 数据接入:拉模式,零改动 manage/agent
+契约源为 Ark 仓库的 `idl/openapi.yaml`，生成 `docs/openapi.json` 和 `docs/routes.json`。正式环境用 Zeus OIDC 授权码与 PKCE 登录。服务端回调为 `/api/v1/auth/oidc/callback`，浏览器通过 HttpOnly Cookie 持有会话。业务写请求额外携带 `X-Ark-Request: 1`。
 
-- ark 内置同步循环:默认每 5 分钟(可配)调 manage-service 主机清单 API(端点与字段在实现计划阶段确认,见 §9)
-- 首次 sync 全量 upsert;`POST /api/v1/sync` 手动触发(首次建档与调试用)
-- manage-service 不可达:retry 库退避重试,已有数据不受影响,仅 warn 日志,不影响 ark 自身 API 可用性
-- 拉模式理由:推模式要改 manage-service(该仓另有未推送分支在跑,并行会话纪律);拉模式让 ark 自治;台账不需要秒级实时
-- sync 只写 discovered CI;手工 CI 同步永远不碰(§8 测试覆盖)
+| 用户操作 | 已有接口 |
+| --- | --- |
+| 查看模型、台账和未归属主机 | `GET /api/v1/ci-types`、`GET /api/v1/cis?type=host&unassigned=true` |
+| 查看属性、双向关系与最近 100 条变更 | `GET /api/v1/cis/{id}`，拓扑使用 Ark 自己的 CI 编号 |
+| 新建手工项、修改资产 | `POST /api/v1/cis`、`PUT /api/v1/cis/{id}`。主机只能由同步创建 |
+| 添加、解除归属 | `POST /api/v1/cis/{id}/relations`、`DELETE /api/v1/cis/{id}/relations/{rel_id}` |
+| 追溯全库变更 | `GET /api/v1/changes` |
+| 查同步摘要、手动同步 | `GET /api/v1/sync`、`POST /api/v1/sync` |
 
-## 4.1 同步配置(计划阶段定 config key 形态)
+**权限限制**　Ark v0.1.0 所有登录用户都能读写全库。Zeus 控制谁能进入应用，Manage 的项目角色只在 Manage 生效。采集凭据只用于从 Manage 读取，不能授予用户访问 Ark 的权利。现阶段把 Ark 客户端限制给有权维护全库的人员。尚无按项目隔离的机器查询接口。
 
-```yaml
-sync:
-  enabled: true
-  interval: 5m
-  endpoint: <manage-service base URL>
-  auth: <服务间认证方式,计划阶段确认>
-```
+## 5. 部署与验收
 
-## 5. API + 认证
+支持 Compose 与 Kubernetes 单实例部署。部署步骤、环境变量和 Secret 要求见 Ark 仓库 `README.md`、`docs/kubernetes.md`。运行环境的地址和凭据由部署侧维护。
 
-- `GET /api/v1/ci-types`
-- `GET /api/v1/cis?type=&status=&q=&page=&page_size=`(q: name/ip 前缀或精确匹配)
-- `GET /api/v1/cis/{id}`(属性 + 双向 relations + 最近 100 条 change log)
-- `POST /api/v1/cis`(仅手工类型;host 类型 → 409 host_not_manual)
-- `PUT /api/v1/cis/{id}`:手工 CI 全字段;discovered host 仅允许 status 与 attributes.note,其余 → 409 discovered_readonly
-- `POST /api/v1/cis/{id}/relations`、`DELETE /api/v1/cis/{id}/relations/{rel_id}`
-- `POST /api/v1/sync` 手动触发同步
-- 错误结构照 manage-service 契约惯例(code/message),错误码:relation_cycle / host_not_manual / discovered_readonly / sync_source_unreachable
-- 认证:zeus OIDC + HttpOnly cookie session(照 bianque P2 模式)
-- v1 权限:单角色,登录即可读写;RBAC 不做
+- **已核对**　K3s 上的同步统计与 Manage 可见的 7 台主机一致，未登录的业务请求返回 401，授权请求到达 Zeus 登录页。
+- **待人工会话验收**　真实账号成功回调后检查会话、主机列表和本地退出。当前内网环境未登记后端登出通知，其他应用退出后 Ark 会话不会即时吊销。具备可信回调地址并登记后再单独验收。
+- **回归场景**　在隔离库测试重复同步、改名、保留手工备注、环检测、关系增删日志、分页失败和只更新心跳。避免在真实台账创建演示数据。
 
-## 6. 前端(内嵌极简静态页)
+## 6. 范围与取舍
 
-- Hertz 静态文件(embed.FS)单页:资产列表(过滤 type/status/q/分页)+ CI 详情(属性 + 双向 relations + change log 时间线)+ 手工 CI/关系表单
-- OIDC 发起/回调:照 zeus 对接标准的 redirect/callback 页模式(hash 路由 #/sso/redirect、#/sso/callback)
-- 无构建链、无新前端仓;长大再抽前端仓
-- manage-frontend 加页方案已否决(跨服务 session + 要动有未推送分支的仓)
-
-## 7. 部署
-
-- Dockerfile + deploy/ compose 片段;与 manage 同机部署(10.10.10.20),复用 zeus OIDC client 登记与 env 注入
-- SQLite 文件挂卷;生产可切 MySQL
-- 照 deploy-panel.md 单机模式;logx 结构化日志照惯例;metrics/tracing 列为 v1.5
-
-## 8. 测试与验收
-
-- 单测:sync upsert 幂等(重复同步不重复建档、内容未变不写 change log)、手工 CI 不被 sync 覆盖、同名冲突跳过+warn、belongs_to 环 409、API 基本契约测试
-- 验收清单(10.10.10.20):
-  1. `GET /api/v1/cis?type=host` 返回 sync 建档的主机台账
-  2. 手工建 cluster/app/owner + belongs_to 关系可建;构造环 → 409
-  3. 改属性后 change log 有记录;内容未变的同步不写 log
-  4. zeus OIDC 登录/登出(back-channel)走通
-
-## 9. 开放确认项(实现计划阶段)
-
-1. manage-service 主机清单 API 端点/字段/服务间认证(优先复用现成机制;若仅支持用户会话认证,评估服务账号或 API key)
-2. ark 的 zeus OIDC client 登记信息(部署时在 zeus 侧登记 redirect_uri / backchannel_logout_uris)
-3. 仓库名定案(ark vs cmdb;spec 通篇用 ark,改名 = 改本文档)
-
-## 10. v1 不做清单(YAGNI)
-
-机房/机柜/网络设备/中间件 CI 类型、变更流程/工单、全文检索、SSH/SNMP 自动发现、属性 schema 强校验、在线状态时序与告警(那是 TuxBuddy/bianque 的活)、RBAC、多租户、i18n、构建链前端、开源发布流程(README 先按姊妹项目写,发布流程 v1 稳定再议)
-
-## 11. 已否决方案(记录在案)
-
-- manage 加 asset 模块:与"TuxBuddy NOT a CMDB"定位决策直接冲突;manage-service 另有未推送分支,不加范围
-- CMDB-as-code(YAML+git):作为轻量替代路径记录在案,需求长大可平移数据模型
-- ark 放 tuxbuddy org:需"姊妹项目"解释,品牌叙事不如 yi-nology 顺(kubuddy/bianque 同 org、ghcr 链路现成);2026-12-20 改定 yi-nology
-- push 模式 sync:要动 manage-service,违反零改动约束,否决
+沿用拉取模式，避免在 Agent 增加发现通道。首版未引入模型设计器、机房机柜模型、SSH/SNMP 探测、变更工单、通用告警、时序存储、多租户和 RBAC。初稿比较过 Manage 内完整资产模块和 YAML/Git 台账，当前选用独立 Ark 管理配置项。后续提案只在 Manage 复用已授权信息，原有资产表单、任务和审计继续由控制面维护。

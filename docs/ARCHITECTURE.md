@@ -1,6 +1,6 @@
 # TuxBuddy 组织架构（ARCHITECTURE）
 
-> 状态：生效中 · 最后核对：2026-12-20（补入独立姊妹仓 ark；其余沿用 2026-12-13 与各仓 main 分支实现对照）
+> 状态：生效中 · 2026-12-21 核对 Ark 定位、告警职责与 Agent 通道。RFC-0002 为提案，其余组件沿用 2026-12-13 的核对结果。
 
 TuxBuddy 是 **AI-Native Linux 系统可观测与故障诊断生态**（AI-Native Linux System Observability & Diagnostics Ecosystem）。Linux 是核心 · eBPF 是技术壁垒 · Kubernetes 是观测场景 · AI 是诊断与分析能力的放大器。本文给出组织级架构：五平面职责边界、组件地图、产品边界、关键不变量与"不重复建设"清单。端到端业务视角见 [closed-loop.md](./closed-loop.md)，契约规范见 [specs/](./specs/)。
 
@@ -29,7 +29,7 @@ TuxBuddy 是 **AI-Native Linux 系统可观测与故障诊断生态**（AI-Nativ
 │    部署仓：manage（Compose/systemd/Helm + 文档站）        │
 │           ai（AI 套件部署 + 产品站）                      │
 └───────┬─────────────────────────────────────────────────┘
-        │ 注册/心跳/任务下发（HTTP /api/v1，旧 TCP/tRPC 走兼容层）
+        │ 注册/心跳/任务下发（HTTP /api/v1）
         │ 指标 / 证据 / 制品 上报
         ▼
 ┌─────────────────────────────────────────────────────────┐
@@ -37,7 +37,6 @@ TuxBuddy 是 **AI-Native Linux 系统可观测与故障诊断生态**（AI-Nativ
 │    manage-agent（Go：插件体系 + 任务执行，                │
 │       规划中：eBPF Sensor，见 manage-agent#1 RFC）        │
 │    system-monitor（Rust：主机观测/调度/诊断 + MCP 33 工具）│
-│    bianque（存量组件，迁移评估中）                         │
 └───────────────┬─────────────────────────────────────────┘
                 ▼
 ┌─────────────────────────────────────────────────────────┐
@@ -53,16 +52,17 @@ TuxBuddy 是 **AI-Native Linux 系统可观测与故障诊断生态**（AI-Nativ
 | --- | --- | --- | --- | --- |
 | manage-service | Go · Hertz + oekit | ③ 控制平面 | 控制面单二进制：节点注册/心跳/准入、用户/项目/角色、RPM+DEB 私有仓库（同步/发布/GPG 签名）、命令与运维任务、指标接入（关系库/ClickHouse）、审计 | 活跃开发 |
 | manage-agent | Go | ④ 节点平面 | 受管节点唯一进程：采集插件（os-monitor/sysinfo-collector）+ eBPF Sensor（内核能力探测 + 多内核探针 + 遥测管道）+ 运维任务执行 + 仓库配置应用 | 活跃开发 |
-| manage-frontend | Vue 3 + Vite + TDesign | ① 交互平面 | `/manage/*` 新控制台（资产/仓库/命令/指标） | 活跃开发 |
+| manage-frontend | Vue 3 + Vite | ① 交互平面 | `/manage/*` 新控制台（资产/仓库/命令/指标） | 活跃开发 |
 | manage | Markdown / Compose / systemd / Helm | ③ 控制平面（部署） | manage 套件部署物与文档站（tuxbuddy.github.io/manage） | 活跃 |
 | ai-service | Go · Hertz + oekit | ② AI 平面 | AI 对话（OpenAI 兼容 SSE）、ReAct 工具编排、diaglite 诊断网关 + diagagent、MCP、记忆/技能/知识库 | 活跃开发 |
 | ai-agent | Go（TUI） | ① 交互 + ② AI | 终端原生 Agent（沙箱执行/MCP/技能/多子代理）；规划收敛到 goagent-kernel/goagent-runtime（#1） | 活跃开发 |
 | ai | Go + 静态站 | ② AI 平面（部署） | ai-service / ai-agent 部署仓 + 产品站 | 维护 |
 | system-monitor | Rust + egui/TUI | ④ 节点平面 | Linux 主机观测/调度/探针/诊断会话；MCP 暴露 33 个工具；Evidence Contract 首个实现（#39） | 活跃开发 |
-| bianque | Go | ④ 节点平面（遗留） | 存量组件；逐步迁移至 manage 套件或退役 | 维护/评估 |
-| ark | Go · Hertz + oekit · GORM（内嵌静态前端） | 五平面外（姊妹仓） | 轻量 CMDB：从 manage-service 只读拉取主机清单、手工维护集群/应用/负责人与 `belongs_to` 关系拓扑、字段级变更历史；Zeus OIDC 登录；独立部署（SQLite/MySQL） | 活跃开发（v0.1.0） |
+| [tuxbuddy/ark](https://github.com/tuxbuddy/ark) | Go · Hertz + oekit · GORM | 五平面外，独立部署 | 只读导入 Manage 主机，维护集群、应用、负责人、关系拓扑与变更历史，使用 Zeus 登录 | v0.1.0 |
 | TuxBuddy（本仓） | — | 治理 | 品牌、治理文档、契约规范、ADR/RFC | 活跃 |
 | tuxbuddy.github.io | HTML/CSS | 门户 | 官网（定位/生态地图/使用路径） | 活跃 |
+
+**跨项目协作**　Manage 管主机、项目权限、告警通知和运维操作，Ark 管业务归属，Zeus 提供统一登录。[RFC-0002](./RFCs/RFC-0002-manage-ark.md) 给出了项目关系图、数据归属、权限约束和上线顺序。当前 Ark 已读取主机清单，Manage 内的归属卡片仍在提案阶段。
 
 ## 3. 平面职责边界
 
@@ -84,11 +84,11 @@ TuxBuddy 是 **AI-Native Linux 系统可观测与故障诊断生态**（AI-Nativ
 | 操作系统资产管理、系统配置与巡检、补丁管理、Kubernetes Node / Pod 观测 | 重要 |
 | RPM / DEB 软件仓库 | 可选模块 |
 | Kubernetes 集群生命周期管理 / 应用发布 / Helm / Ingress / RBAC 管理、通用 DevOps / CI/CD、公有云资源生命周期、通用 CMDB、通用 AI Agent 平台 | **不做** |
-| 轻量 CMDB（[ark](https://github.com/tuxbuddy/ark)，组织姊妹仓） | 姊妹仓（TuxBuddy 产品线外；不改变「通用 CMDB 不做」） |
+| 轻量 CMDB（[Ark](./specs/2026-12-19-cmdb-ark-design.md)） | TuxBuddy 组织内的独立协作服务，按需接入 Manage，位于三条产品线之外 |
 | 全链路 APM、通用告警平台 | 对接外部平台 / 轻量规则集成 |
 
 - **Kubernetes 观测边界**：K8s 只做系统观测（Pod → Container/Cgroup → Process/Thread → Linux Kernel 资源关联），接入一律只读（Metadata Collector + 只读 RBAC），不做写操作面；下钻判据链见 [pod-to-kernel-drilldown.md](./pod-to-kernel-drilldown.md)，详见 [TuxBuddy#9](https://github.com/TuxBuddy/TuxBuddy/issues/9)。"部署在 K8s 中"（交付方式）与"观测 K8s"（观测场景）是两个独立能力。
-- **CMDB 边界（ark）**：TuxBuddy 产品线仍**不做通用 CMDB**；组织另设独立姊妹仓 [ark](https://github.com/tuxbuddy/ark)（轻量资产台账，v0.1.0，设计与范围见 [specs/2026-12-19-cmdb-ark-design.md](./specs/2026-12-19-cmdb-ark-design.md)），**不属三条产品线、不在五平面内**，与 TuxBuddy 产品代码零耦合（仅共享 oekit 库）。它与产品线的唯一事实集成是只读拉取 manage-service 主机清单（`GET /api/v1/agents`，服务账号 `X-API-Key` 的 read 范围，默认 5 分钟），不改 manage-service / manage-agent / manage-frontend；集群、应用、负责人及其归属关系在 ark 手工维护，变更留字段级历史。在线状态时序与告警仍归 TuxBuddy / bianque，ark 不承担。
+- **CMDB 边界**　Ark v0.1.0 用只读服务账号拉取 `GET /api/v1/agents`，默认每 5 分钟同步一次。项目与环境编号仅为来源属性。业务关系在 Ark 维护，在线状态、任务和告警由 Manage 管理。两者独立发布，详见 [Ark 实施基线](./specs/2026-12-19-cmdb-ark-design.md)。
 - **三条产品线**：Manage（集中式系统观测与运维）· System Monitor（独立深度诊断工具）· TuxBuddy AI（智能诊断助手），可独立或组合使用。
 - **资源分配**：前期约 75% 研发资源投入 manage-agent / manage-service / system-monitor——系统观测先做专业，AI 才有技术壁垒。
 
@@ -111,10 +111,10 @@ TuxBuddy 是 **AI-Native Linux 系统可观测与故障诊断生态**（AI-Nativ
 
 | 能力 | 复用对象 | 说明 |
 | --- | --- | --- |
-| IAM（用户/项目/角色） | manage-service（用户、项目成员、JWT、超管/项目管理员模型） | 不再引入独立 IAM 组件 |
+| 登录和项目授权 | Zeus 提供可选 OIDC 登录，manage-service 管理用户、项目成员和角色 | 各应用独立维护会话和授权，Ark 权限不会随登录自动继承 |
 | Agent Harness（会话/流式/工具编排/取消） | goagent-kernel / goagent-runtime | ai-agent#1 与 ai-service#3 收敛方向；业务仓不自研 Agent Loop |
 | 工作流引擎 | Task Domain（manage-service#3）+ ai-service 编排 | 先以统一任务状态机与诊断编排满足需求 |
-| 告警平台 | manage-service 内建轻量规则引擎（manage-service#10） | 有界、可审计；不新建独立告警仓 |
+| 告警与处置 | manage-service 评估规则、记录告警、发送通知，manage-frontend 提供告警中心 | 值班人在 Manage 确认、关闭告警和查看诊断证据。Ark 仅提供资产信息 |
 | 节点深度观测 | system-monitor + manage-agent 插件体系（manage-agent#6） | system-monitor 以插件/同一能力模型并入，不重复实现主机注册/证书/任务调度 |
 
 新建仓库的门槛：现有组件无法承载、且经过组织级评审（L3）+ RFC 通过。

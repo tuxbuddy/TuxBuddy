@@ -3,6 +3,8 @@
 > 审计日期：2026-12-13 · 方法：GitHub API（`repos/tuxbuddy/<repo>` 的 `license` 字段 + 根目录 contents 列表）逐仓核对，并与各仓 README 声明、LICENSE/NOTICE 文件全文对照
 > 决策记录：[ADRs/ADR-0001-uniform-license.md](./ADRs/ADR-0001-uniform-license.md) · 来源 issue：tuxbuddy/TuxBuddy#2
 
+> 本文保留 2026-12-13 的审计范围。扁鹊（`bianque`）项目已删除，历史条目仅用于追溯。当前仓库以[组织仓库地图](./GOVERNANCE.md)为准。
+
 ## 1. 审计结论速览
 
 - 11 个仓库中 **5 个公开仓无 LICENSE 文件**：`ai`、`manage`、`manage-service`、`manage-agent`、`ai-service`。（issue #2 标题计 4 个，实际核对发现 `ai` 仓同样缺失，issue 表格未列出。）

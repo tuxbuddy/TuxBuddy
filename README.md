@@ -30,6 +30,12 @@ TuxBuddy 是 AI 原生的 **Linux 系统可观测与故障诊断生态**：eBPF 
 | **Container & K8s Observation** | Pod → Cgroup → Process → Kernel resource correlation (read-only) | 容器与 K8s 系统观测（只读） |
 | **AI Diagnosis** | Evidence-driven root cause analysis with professional agents | AI 证据驱动诊断 |
 
+### Manage and Ark
+
+Manage owns host operations, alert rules, notifications and incident handling. [Ark](docs/specs/2026-12-19-cmdb-ark-design.md) is the independently deployed CMDB in `tuxbuddy/ark`. It reads Manage’s inventory and records ownership and configuration history.
+
+Manage 负责主机管理、告警通知与处置。[Ark](docs/specs/2026-12-19-cmdb-ark-design.md) 是 TuxBuddy 组织内独立部署的轻量 CMDB，读取 Manage 主机清单，维护业务归属与变更历史。两者分别接入 Zeus 登录。
+
 ## Roadmap
 
 | Phase | Scope | Status |
@@ -40,7 +46,7 @@ TuxBuddy 是 AI 原生的 **Linux 系统可观测与故障诊断生态**：eBPF 
 | **v0.8** | AI-driven system diagnosis — professional agents, evidence chain | ⚪ Planned |
 | **v1.0** | Production grade — accuracy, overhead, long-run, scale | ⚪ Planned |
 
-Full roadmap: [`docs/ROADMAP.md`](docs/ROADMAP.md) · Architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
+[Roadmap](docs/ROADMAP.md) · [Architecture](docs/ARCHITECTURE.md) · [Proposal for asset ownership in Manage](docs/RFCs/RFC-0002-manage-ark.md)
 
 ## Brand & Mascot
 

@@ -5,6 +5,8 @@
 - 决策层级：L3（组织级）
 - 关联：[LICENSE-AUDIT.md](../LICENSE-AUDIT.md)、tuxbuddy/TuxBuddy#2
 
+> 本文保留 2026-12-13 的审计范围。扁鹊（`bianque`）项目已删除，历史条目仅用于追溯。当前仓库以[组织仓库地图](../GOVERNANCE.md)为准。
+
 ## 背景
 
 组织 11 个仓库的许可证现状经审计（2026-12-13，GitHub API + 文件核对）为四种状态：

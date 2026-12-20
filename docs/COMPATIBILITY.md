@@ -1,6 +1,6 @@
 # TuxBuddy 跨仓兼容策略（COMPATIBILITY）
 
-> 状态：生效中（矩阵随各仓发版回填）· 最后核对：2026-12-14
+> 状态：生效中 · 2026-12-21 核对 Manage 组合发行、Agent 通道及 Ark 接入范围。其余行保留原核对记录。
 
 本文定义 TuxBuddy 组件间的版本兼容规则与配对矩阵。原则：**协议类契约带版本号；新增字段向后兼容；破坏性变更走 RFC + Legacy Adapter + 兼容窗口。**
 
@@ -20,9 +20,11 @@
 | 组件对 | 接口 | 状态 | 说明 |
 | --- | --- | --- | --- |
 | manage-service ↔ manage-agent | HTTP `/api/v1/agents/*`（注册/心跳/仓库配置/命令任务） | ✔ | 当前唯一受支持的新通道；per-agent 令牌 + 可选 mTLS |
-| manage-service ↔ manage-agent（存量） | 旧 TCP 帧协议（`AGENT_TCP_LISTEN_ADDR`） | ~ | 存量节点兼容层；新能力不再增强旧协议，逐步迁移（manage-service#5） |
-| 外部系统 ↔ manage-service | 旧 tRPC 二进制协议（`LEGACY_TRPC_LISTEN_ADDR`） | ~ | 仅存量对接保留，随 Legacy Adapter 收敛（manage-service#5） |
+| manage-service ↔ manage-agent（存量） | 旧 TCP 帧协议 | ✘ | manage-service v0.3.0 与 manage-agent v0.5.0 已移除旧协议，使用 HTTP 控制面 |
+| 外部系统 ↔ manage-service | 旧 tRPC 适配与二进制协议 | ✘ | manage-service v0.3.0 已移除该入口，使用 REST API |
 | manage-frontend ↔ manage-service | REST `/api/v1` + 响应信封 `{code, message, data}` | ✔ | 客户端规划改由 IDL 生成（manage-frontend#1） |
+| Ark v0.1.0 → manage-service v0.2.0 | `GET /api/v1/agents`，服务账号 `read` | ✔ | 2026-12-20 核对了 7 台主机的清单导入 |
+| Ark v0.1.0 → manage-service v0.3.0 | 同一主机清单接口 | ? | 新版部署组合待复验。环境同步和反向查询仍为[提案](./RFCs/RFC-0002-manage-ark.md) |
 | manage ↔ manage-service/agent/frontend | 部署编排（Compose/systemd/Helm） | ? | 随 manage#1 发行清单回填版本配对 |
 | ai-service ↔ manage-service | `MANAGER_BASE_URL` 业务工具（REST） | ✔ | ip→agent_id 解析等语义随 Resource Contract（manage-service#6）演进 |
 | ai-service ↔ ai-agent | OpenAI 兼容 `/chat/completions`、MCP stdio | ✔ | 双方共享 goagent-kernel/runtime 版本要求见各仓 README（收敛中：ai-service#3、ai-agent#1） |
@@ -38,7 +40,7 @@
 
 ## 4. 升级与存量迁移
 
-- 升级顺序：控制面先行且对上一代 agent 保持兼容窗口，随后存量节点滚动升级（参照 manage 仓 `docs/agent-fleet-upgrade.md`）；旧安装用 `scripts/migrate-to-manage-agent.sh` 原地迁移，agent 身份与证书不变。
+- 升级到 manage-service v0.3.0 前，先确认所有存量节点已切换到 HTTP 控制面并完成注册、心跳与任务回执验证。确认协议兼容后再安排控制面与节点滚动升级，参考 manage 仓 `docs/agent-fleet-upgrade.md`。
 - 仓库数据迁移：旧 revision/分发以 `legacy` 状态保留元数据，不被 agent 拉取（manage-service 迁移语义）。
 - 插件兼容：宿主升级后旧插件经版本协商，不兼容时明确拒绝加载，禁止"尽力而为"（manage-agent#6）。
 
