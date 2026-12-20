@@ -1,10 +1,10 @@
-# ark(CMDB)v1 设计 — tuxbuddy org 独立仓库
+# ark(CMDB)v1 设计 — yi-nology org 独立仓库
 
-- 日期:2026-12-19
-- 状态:Draft(方向已定:独立仓库、拉模式同步、YAGNI 范围;仓库名 ark 为推荐待确认,备选 tuxbuddy/cmdb;ci_change_log 可在审阅时去掉;其余各节为设计基线)
+- 日期:2026-12-19(2026-12-20 修订:org 归属定 yi-nology)
+- 状态:Draft(方向已定:yi-nology org 独立仓库、拉模式同步、YAGNI 范围;仓库名 ark 为推荐待确认,备选 yi-nology/cmdb;ci_change_log 可在审阅时去掉;其余各节为设计基线)
 - 节奏:实现未开始;审阅通过后走 writing-plans 出实现计划,再动工
 - 范围:新建独立 CMDB 服务仓库,覆盖数据模型、manage-service 主机数据拉模式同步、API、内嵌前端页、认证、部署与验收
-- 相关定位决策:TuxBuddy 产品线定位为 AI 原生 Linux 可观测与诊断生态,明确 NOT a CMDB;本设计将 CMDB 独立成 org 内姊妹项目,不进 TuxBuddy 产品线
+- 相关定位决策:TuxBuddy 产品线定位为 AI 原生 Linux 可观测与诊断生态,明确 NOT a CMDB;本设计将 CMDB 独立成 yi-nology org 内的姊妹项目,不进 TuxBuddy 产品线
 - 实现追踪:待建仓后开 issue 追踪
 
 ## 0. 背景与目标
@@ -16,8 +16,8 @@
 
 ## 1. 定位与命名
 
-- org `tuxbuddy`,repo `ark`(待确认);README 定位:轻量 CMDB 服务,tuxbuddy org 姊妹项目
-- TuxBuddy 产品线定位不变;ark 与 TuxBuddy 产品代码零耦合,仅共享 oekit/pkg 库,并通过 manage-service 主机数据形成事实集成
+- org `yi-nology`(2026-12-20 定案),repo `ark`(名待确认);README 定位:轻量 CMDB 服务,yi-nology 生态——与 kubuddy(K8s 多集群管控)、bianque(诊断告警)并列的运维工具
+- TuxBuddy 产品线定位不变(NOT a CMDB 决策不受影响);ark 跨 org 集成:吃 manage-service 主机数据、接 zeus OIDC,均走 API 契约,repo 归属不影响;镜像发布走 ghcr.io/yi-nology(prod-home 现有拉取链路);代码仍共享 oekit/pkg 库
 - 若最终不用 ark 这个名字,改名成本 = 改本文档(实现未开始)
 
 ## 2. 技术栈与骨架
@@ -119,4 +119,5 @@ sync:
 
 - manage 加 asset 模块:与"TuxBuddy NOT a CMDB"定位决策直接冲突;manage-service 另有未推送分支,不加范围
 - CMDB-as-code(YAML+git):作为轻量替代路径记录在案,需求长大可平移数据模型
+- ark 放 tuxbuddy org:需"姊妹项目"解释,品牌叙事不如 yi-nology 顺(kubuddy/bianque 同 org、ghcr 链路现成);2026-12-20 改定 yi-nology
 - push 模式 sync:要动 manage-service,违反零改动约束,否决
