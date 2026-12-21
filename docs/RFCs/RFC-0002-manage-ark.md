@@ -154,7 +154,7 @@ manage-service 未配置 `ARK_CONTEXT_URL` 时返回 `disabled`，无需访问 A
 | --- | --- | --- |
 | P0 现状核对 | manage-service、ark | 已核过主机数、字段覆盖和登录跳转。补验普通账号回调、退出及授权范围后再扩大开放 |
 | P1 复用部门和环境 | ark | 预览和确认来源绑定，保存同步成功时间，区分人工和派生关系，支持按批次撤回 |
-| P2 在 Manage 查询 | ark、manage-service、manage-frontend、manage | 完成项目范围与服务鉴权，先向单项目开放详情，再开列表。提供开关、超时、审计和回退说明 |
+| P2 在 Manage 查询 | ark、manage-service、manage-frontend、deploy | 完成项目范围与服务鉴权，先向单项目开放详情，再开列表。提供开关、超时、审计和回退说明 |
 | P3 告警与 AI | manage-service、manage-frontend、ai-service | 单条告警可追溯到资源、已授权变更和诊断证据。核对通知、确认和关闭均保留在 Manage |
 
 跨仓接口进入评审后再关联实施 issue。Ark 在 `tuxbuddy/ark` 独立发布，Manage 的版本节奏保持独立。
