@@ -1,9 +1,9 @@
 # RFC-0002 · 在 Manage 查看资产归属与变更
 
-- 状态：Draft（跨仓评审待完成，已在单部门试运行）
+- 状态：Review（L2 组织级评审进行中；已在单部门试运行并完成第二轮部署验收）
 - 日期：2026-12-20
-- 影响仓库：ark、manage-service、manage-frontend、manage，后续按需接入 ai-service
-- 关联：[组织架构](../ARCHITECTURE.md) · [Ark 实施基线](../specs/2026-12-19-cmdb-ark-design.md) · [资源契约](../specs/resource-contract.md) · [身份设计](../specs/2026-12-18-zeus-oidc-integration-design.md)
+- 影响仓库：ark、manage-service、manage-frontend、manage、ai-service
+- 关联：[TuxBuddy#38](https://github.com/tuxbuddy/TuxBuddy/issues/38) · [组织架构](../ARCHITECTURE.md) · [Ark 实施基线](../specs/2026-12-19-cmdb-ark-design.md) · [资源契约](../specs/resource-contract.md) · [身份设计](../specs/2026-12-18-zeus-oidc-integration-design.md)
 
 **建议把日常查询放在 Manage 的主机详情里。** 用户选中主机，就能看到它属于哪个部门、哪个环境、关联哪些应用、谁负责、最近改过什么。部门和环境沿用 Manage，应用、负责人和归属关系在 TuxBuddy 组织的独立服务 Ark（`tuxbuddy/ark`）维护。未安装 Ark 时，Manage 仍能独立完成监控、诊断和运维。
 
