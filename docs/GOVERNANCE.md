@@ -1,10 +1,12 @@
 # TuxBuddy 组织治理（GOVERNANCE）
 
-> 状态：生效中（随组织演进滚动修订）· 最后核对：2026-12-21（核对仓库地图与 Ark 定位，§1.1 拆仓判据 2026-12-15，TuxBuddy#7）
+> 状态：生效中（随组织演进滚动修订）· 最后核对：2026-12-21（核对交付仓、控制台、Ark 和 AI 归档，§1.1 拆仓判据 2026-12-15，TuxBuddy#7）
 
 本文定义 TuxBuddy 组织（github.com/TuxBuddy）的决策机制、评审流程、贡献与发布规则。组织级架构见 [ARCHITECTURE.md](./ARCHITECTURE.md)，版本演进见 [ROADMAP.md](./ROADMAP.md)，跨仓兼容规则见 [COMPATIBILITY.md](./COMPATIBILITY.md)，安全问题见 [SECURITY.md](./SECURITY.md)。
 
 ## 1. 仓库地图与所有权
+
+下表列出 10 个活跃仓。原 `manage` 仓已改名为 `deploy`，保留原提交、标签和议题。旧 `ai` 私有仓已只读归档，仍可按原权限检出。新部署、备份和安装测试在 `deploy/ai` 维护。产品与页面分工见 [RFC-0003](./RFCs/RFC-0003-product-repositories-console.md)。
 
 | 仓库 | 定位 | 维护归属 |
 | --- | --- | --- |
@@ -12,13 +14,12 @@
 | [tuxbuddy.github.io](https://github.com/TuxBuddy/tuxbuddy.github.io) | 官网（纯静态，无构建） | 组织维护者 |
 | [manage-service](https://github.com/TuxBuddy/manage-service) | 分布式系统观测与健康管理服务（控制面，Go） | manage 套件维护者 |
 | [manage-agent](https://github.com/TuxBuddy/manage-agent) | 通用 Linux 系统观测 Agent（Go） | manage 套件维护者 |
-| [manage-frontend](https://github.com/TuxBuddy/manage-frontend) | 系统观测与诊断工作台（Vue 3） | manage 套件维护者 |
-| [manage](https://github.com/TuxBuddy/manage) | 企业级系统观测产品及统一发行（部署物与文档站） | manage 套件维护者 |
+| [manage-frontend](https://github.com/TuxBuddy/manage-frontend) | TuxBuddy 控制台，负责部门工作台、资产归属、观测、安全和运维 | manage 套件维护者 |
+| [deploy](https://github.com/tuxbuddy/deploy) | Manage 组合发行、Ark 接入、[独立 AI](https://github.com/tuxbuddy/deploy/tree/main/ai)、[安装文档](https://tuxbuddy.github.io/deploy/) | Manage 与 AI 套件维护者 |
 | [ai-service](https://github.com/TuxBuddy/ai-service) | Linux 智能诊断服务（Go：会话/工具编排/诊断/MCP） | AI 套件维护者 |
 | [ai-agent](https://github.com/TuxBuddy/ai-agent) | AI 原生 Linux 终端助手（TUI，Go） | AI 套件维护者 |
-| [ai](https://github.com/TuxBuddy/ai) | AI 套件部署仓与产品站 | AI 套件维护者 |
 | [system-monitor](https://github.com/TuxBuddy/system-monitor) | 专业系统性能诊断工具（Rust + MCP） | system-monitor 维护者 |
-| [tuxbuddy/ark](https://github.com/tuxbuddy/ark) | 组织内独立维护和发布的轻量 CMDB，管理业务归属、关系和变更。详见 [Ark 实施基线](./specs/2026-12-19-cmdb-ark-design.md) | 组织维护者 |
+| [tuxbuddy/ark](https://github.com/tuxbuddy/ark) | 独立维护和发布的轻量 CMDB，仓库公开，管理业务归属、关系和变更。详见 [Ark 实施基线](./specs/2026-12-19-cmdb-ark-design.md) | 组织维护者 |
 
 规则：
 
@@ -43,7 +44,7 @@
 - 出现本仓以外的第一方维护者承担契约评审；
 - 契约文件的变更频率使组织文档评审成为发版瓶颈。
 
-**C. cli 的边界**：只有面向**用户**的自动化入口（用户在终端显式安装、脱离服务端独立使用）才允许独立成仓；部署 / 运维 / CI 脚本一律留在 `manage/scripts`，与部署物同仓版本化，不得另立仓库。判定问句：*删掉这个 CLI 后，manage 套件的部署与运维是否仍完整？* 是 → 不独立。
+**C. cli 的边界**：只有面向**用户**的自动化入口（用户在终端显式安装、脱离服务端独立使用）才允许独立成仓；部署 / 运维 / CI 脚本分别留在 `deploy/scripts` 与 `deploy/ai/scripts`，与部署物同仓版本化，不得另立仓库。判定问句：*删掉这个 CLI 后，manage 套件的部署与运维是否仍完整？* 是 → 不独立。
 
 **D. 暂不创建清单**（2026-12-13 评审 §七结论落档；重复提议直接引用本表，不再重辩）：
 
@@ -102,8 +103,8 @@
 
 ## 5. 发布流程
 
-- 各仓独立版本与 Release；manage 套件与 AI 套件的**跨仓组合分发**以统一发行清单为准（见 [COMPATIBILITY.md](./COMPATIBILITY.md)，由 tuxbuddy/manage#1 落地 `release.yaml`）。
-- 发布物完整性要求：sha256 校验和必备；仓库元数据 GPG 签名（manage-service 已实现）；SBOM 与制品签名按 tuxbuddy/manage#3 推进。
+- 各仓独立版本与 Release；manage 套件与 AI 套件的**跨仓组合分发**以统一发行清单为准（见 [COMPATIBILITY.md](./COMPATIBILITY.md) 和 [deploy/release.yaml](https://github.com/tuxbuddy/deploy/blob/main/release.yaml)）。
+- 发布物完整性要求：sha256 校验和必备；仓库元数据 GPG 签名（manage-service 已实现）；SBOM 与制品签名按 tuxbuddy/deploy#3 推进。
 - 破坏性变更不得随常规版本发布，须走 RFC + 兼容窗口（见 COMPATIBILITY.md §5）。
 
 ## 6. 文档维护机制

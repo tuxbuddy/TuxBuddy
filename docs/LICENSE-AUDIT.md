@@ -5,6 +5,8 @@
 
 > 本文保留 2026-12-13 的审计范围。扁鹊（`bianque`）项目已删除，历史条目仅用于追溯。当前仓库以[组织仓库地图](./GOVERNANCE.md)为准。
 
+> 2026-12-21 增补　原 `manage` 仓已改名为 `deploy`。`ai` 已私有只读归档，独立交付移入 `deploy/ai`。[Ark](https://github.com/tuxbuddy/ark) 已公开，默认分支 `b868863` 未包含 LICENSE 文件。本次可见性调整未选定许可证。
+
 ## 1. 审计结论速览
 
 - 11 个仓库中 **5 个公开仓无 LICENSE 文件**：`ai`、`manage`、`manage-service`、`manage-agent`、`ai-service`。（issue #2 标题计 4 个，实际核对发现 `ai` 仓同样缺失，issue 表格未列出。）

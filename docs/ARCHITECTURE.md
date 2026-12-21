@@ -1,6 +1,6 @@
 # TuxBuddy 组织架构（ARCHITECTURE）
 
-> 状态：生效中 · 2026-12-21 核对 Ark 定位、告警职责与 Agent 通道。RFC-0002 已有单部门试运行，其余组件沿用 2026-12-13 的核对结果。
+> 状态：生效中 · 2026-12-21 核对 Deploy 交付、控制台导航、Ark 定位、告警职责与 Agent 通道。RFC-0002 已有单部门试运行，其余组件沿用 2026-12-13 的核对结果。
 
 TuxBuddy 是 **AI-Native Linux 系统可观测与故障诊断生态**（AI-Native Linux System Observability & Diagnostics Ecosystem）。Linux 是核心 · eBPF 是技术壁垒 · Kubernetes 是观测场景 · AI 是诊断与分析能力的放大器。本文给出组织级架构：五平面职责边界、组件地图、产品边界、关键不变量与"不重复建设"清单。端到端业务视角见 [closed-loop.md](./closed-loop.md)，契约规范见 [specs/](./specs/)。
 
@@ -26,8 +26,8 @@ TuxBuddy 是 **AI-Native Linux 系统可观测与故障诊断生态**（AI-Nativ
 ┌─────────────────────────────────────────────────────────┐
 │ ③ 管理控制平面（manage-service）                          │
 │    REST /api/v1 · 节点资产/用户项目/私有仓库/任务/审计     │
-│    部署仓：manage（Compose/systemd/Helm + 文档站）        │
-│           ai（AI 套件部署 + 产品站）                      │
+│    deploy（Manage 组合安装、版本配对和文档站）           │
+│    deploy/ai（独立 AI 安装、升级与备份）                 │
 └───────┬─────────────────────────────────────────────────┘
         │ 注册/心跳/任务下发（HTTP /api/v1）
         │ 指标 / 证据 / 制品 上报
@@ -52,17 +52,18 @@ TuxBuddy 是 **AI-Native Linux 系统可观测与故障诊断生态**（AI-Nativ
 | --- | --- | --- | --- | --- |
 | manage-service | Go · Hertz + oekit | ③ 控制平面 | 控制面单二进制：节点注册/心跳/准入、用户/项目/角色、RPM+DEB 私有仓库（同步/发布/GPG 签名）、命令与运维任务、指标接入（关系库/ClickHouse）、审计 | 活跃开发 |
 | manage-agent | Go | ④ 节点平面 | 受管节点唯一进程：采集插件（os-monitor/sysinfo-collector）+ eBPF Sensor（内核能力探测 + 多内核探针 + 遥测管道）+ 运维任务执行 + 仓库配置应用 | 活跃开发 |
-| manage-frontend | Vue 3 + Vite | ① 交互平面 | `/manage/*` 新控制台（资产/仓库/命令/指标） | 活跃开发 |
-| manage | Markdown / Compose / systemd / Helm | ③ 控制平面（部署） | manage 套件部署物与文档站（tuxbuddy.github.io/manage） | 活跃 |
+| manage-frontend | Vue 3 + Vite | ① 交互平面 | TuxBuddy 控制台，围绕工作台、主机与资产、观测与诊断、安全、运维和系统管理组织 `/manage/*` 页面 | 活跃开发 |
+| [deploy](https://github.com/tuxbuddy/deploy) | Compose / systemd / Helm / Kustomize | 跨平面交付 | Manage 组合安装、Ark 可选接入、独立 AI 安装与备份、[文档站](https://tuxbuddy.github.io/deploy/) | 活跃 |
 | ai-service | Go · Hertz + oekit | ② AI 平面 | AI 对话（OpenAI 兼容 SSE）、ReAct 工具编排、diaglite 诊断网关 + diagagent、MCP、记忆/技能/知识库 | 活跃开发 |
 | ai-agent | Go（TUI） | ① 交互 + ② AI | 终端原生 Agent（沙箱执行/MCP/技能/多子代理）；规划收敛到 goagent-kernel/goagent-runtime（#1） | 活跃开发 |
-| ai | Go + 静态站 | ② AI 平面（部署） | ai-service / ai-agent 部署仓 + 产品站 | 维护 |
 | system-monitor | Rust + egui/TUI | ④ 节点平面 | Linux 主机观测/调度/探针/诊断会话；MCP 暴露 33 个工具；Evidence Contract 首个实现（#39） | 活跃开发 |
-| [tuxbuddy/ark](https://github.com/tuxbuddy/ark) | Go · Hertz + oekit · GORM | 五平面外，独立部署 | 同步 Manage 主机与环境，维护业务归属与变更历史，使用 Zeus 登录 | v0.2.0 |
+| [tuxbuddy/ark](https://github.com/tuxbuddy/ark) | Go · Hertz + oekit · GORM | 五平面外，独立部署 | 同步 Manage 主机与环境，维护业务归属与变更历史，使用 Zeus 登录 | v0.3.0 |
 | TuxBuddy（本仓） | — | 治理 | 品牌、治理文档、契约规范、ADR/RFC | 活跃 |
 | tuxbuddy.github.io | HTML/CSS | 门户 | 官网（定位/生态地图/使用路径） | 活跃 |
 
 **跨项目协作**　Manage 管主机、项目权限、告警通知和运维操作，Ark 管业务归属，Zeus 提供统一登录。[RFC-0002](./RFCs/RFC-0002-manage-ark.md) 给出了项目关系图、数据归属、权限约束和上线顺序。Manage 的主机列表、详情和告警按当前用户权限查询 Ark 归属。用户可在提问时带入可见的诊断信息。
+
+[安装与仓库分工](./RFCs/RFC-0003-product-repositories-console.md)保留了 Manage 和 AI 的独立运行方式。只使用 AI 时，从 [deploy/ai](https://github.com/tuxbuddy/deploy/tree/main/ai) 安装，不需要 Manage 凭据。Manage 的主机和告警页按部门读取 Ark 摘要，Ark 单独控制全库维护权限。
 
 ## 3. 平面职责边界
 
@@ -88,7 +89,7 @@ TuxBuddy 是 **AI-Native Linux 系统可观测与故障诊断生态**（AI-Nativ
 | 全链路 APM、通用告警平台 | 对接外部平台 / 轻量规则集成 |
 
 - **Kubernetes 观测边界**：K8s 只做系统观测（Pod → Container/Cgroup → Process/Thread → Linux Kernel 资源关联），接入一律只读（Metadata Collector + 只读 RBAC），不做写操作面；下钻判据链见 [pod-to-kernel-drilldown.md](./pod-to-kernel-drilldown.md)，详见 [TuxBuddy#9](https://github.com/TuxBuddy/TuxBuddy/issues/9)。"部署在 K8s 中"（交付方式）与"观测 K8s"（观测场景）是两个独立能力。
-- **CMDB 边界**　Ark v0.2.0 用只读服务账号拉取主机清单，默认每 5 分钟同步一次。指定来源后同步部门和环境。反向查询使用单独服务凭据和部门白名单。业务关系在 Ark 维护，在线状态、任务和告警由 Manage 管理。两者独立发布，详见 [Ark 实施基线](./specs/2026-12-19-cmdb-ark-design.md)。
+- **CMDB 边界**　Ark v0.3.0 用只读服务账号拉取主机清单，默认每 5 分钟同步一次。指定来源后同步部门和环境。反向查询使用单独服务凭据和部门白名单。业务关系在 Ark 维护，在线状态、任务和告警由 Manage 管理。两者独立发布，详见 [Ark 实施基线](./specs/2026-12-19-cmdb-ark-design.md)。
 - **三条产品线**：Manage（集中式系统观测与运维）· System Monitor（独立深度诊断工具）· TuxBuddy AI（智能诊断助手），可独立或组合使用。
 - **资源分配**：前期约 75% 研发资源投入 manage-agent / manage-service / system-monitor——系统观测先做专业，AI 才有技术壁垒。
 

@@ -18,7 +18,7 @@
 
 三条产品线：**Manage**（集中式系统观测与运维，manage / manage-service / manage-agent / manage-frontend）· **System Monitor**（独立深度系统诊断工具）· **TuxBuddy AI**（智能系统诊断助手）。三者可独立使用，也可组合使用。
 
-**可选协作服务**　组织内的 `tuxbuddy/ark` 独立发布。已在单部门试运行环境同步、主机和告警归属查询及 AI 附件。告警通知和处置由 Manage 负责。后续按 [RFC-0002](./RFCs/RFC-0002-manage-ark.md) 验证普通成员权限、跨部门移动和完整会话。
+**可选协作服务**　[Ark](https://github.com/tuxbuddy/ark) 独立发布。已验证环境同步、主机归属查询、批次撤回、普通成员权限和跨部门移动。告警通知和处置由 Manage 负责。真实模型调用和跨应用会话吊销仍待验证，见 [RFC-0002](./RFCs/RFC-0002-manage-ark.md)。
 
 ## v0.2 内核观测基础
 
@@ -28,7 +28,7 @@
 | --- | --- | --- |
 | 定位收敛 | 产品定位 / 能力范围（核心·重要·可选·不做）/ K8s 观测边界全组织对齐 | [TuxBuddy#8](https://github.com/TuxBuddy/TuxBuddy/issues/8)、[TuxBuddy#9](https://github.com/TuxBuddy/TuxBuddy/issues/9) |
 | 遥测正确性 | 内核遥测正确性测试套件：blockio 配对、Major Fault 语义、IRQ/SoftIRQ 配对、租约原子性、README 自动对账 | [TuxBuddy#10](https://github.com/TuxBuddy/TuxBuddy/issues/10)、[manage-agent#46](https://github.com/TuxBuddy/manage-agent/issues/46)、[manage-agent#47](https://github.com/TuxBuddy/manage-agent/issues/47)、[manage-agent#48](https://github.com/TuxBuddy/manage-agent/issues/48)、[manage-agent#49](https://github.com/TuxBuddy/manage-agent/issues/49)、[manage-agent#50](https://github.com/TuxBuddy/manage-agent/issues/50) |
-| 兼容矩阵 | 真实内核 × 多架构（AMD64/ARM64/国产 Linux）兼容矩阵与降级判据；容器 CI 不替代真实内核测试 | [TuxBuddy#11](https://github.com/TuxBuddy/TuxBuddy/issues/11)、[manage-agent#30](https://github.com/TuxBuddy/manage-agent/issues/30)、[manage#4](https://github.com/TuxBuddy/manage/issues/4)、[manage-agent#25](https://github.com/TuxBuddy/manage-agent/issues/25) |
+| 兼容矩阵 | 真实内核 × 多架构（AMD64/ARM64/国产 Linux）兼容矩阵与降级判据；容器 CI 不替代真实内核测试 | [TuxBuddy#11](https://github.com/TuxBuddy/TuxBuddy/issues/11)、[manage-agent#30](https://github.com/TuxBuddy/manage-agent/issues/30)、[deploy#4](https://github.com/tuxbuddy/deploy/issues/4)、[manage-agent#25](https://github.com/TuxBuddy/manage-agent/issues/25) |
 | 遥测存储设计 | 统一遥测存储分层（PG/ClickHouse/S3）、直方图合并口径（集群 P99 禁止节点平均）、容量预算 | [TuxBuddy#12](https://github.com/TuxBuddy/TuxBuddy/issues/12)、[manage-service#42](https://github.com/Tuxbuddy/manage-service/issues/42)（设计文档 [TELEMETRY_STORAGE.md](https://github.com/tuxbuddy/manage-service/blob/main/docs/TELEMETRY_STORAGE.md) + [ADR-0002](https://github.com/TuxBuddy/TuxBuddy/blob/main/docs/ADRs/ADR-0002-unified-system-telemetry-storage.md)）、[manage-service#8](https://github.com/TuxBuddy/manage-service/issues/8)、[manage-agent#42](https://github.com/TuxBuddy/manage-agent/issues/42) |
 | 硬件资产与坏盘预警 | 块设备 I/O 错误、SMART/NVMe/EDAC/hwmon 多源硬件健康采集 | [TuxBuddy#13](https://github.com/TuxBuddy/TuxBuddy/issues/13)、[manage-agent#44](https://github.com/TuxBuddy/manage-agent/issues/44) |
 | 统一资源身份 | Resource Contract 落地：稳定 resource_id 贯通任务与证据 | [manage-service#6](https://github.com/TuxBuddy/manage-service/issues/6) |
@@ -78,7 +78,7 @@
 | L1→L2 闭环 | 告警规则自动触发限时诊断（冷却、并发上限、本地策略优先），延续 v0.2 提前项 | [manage-service#10](https://github.com/TuxBuddy/manage-service/issues/10) |
 | 系统健康工作台 | 前端导航重构为系统观测工作台（健康总览 / 瓶颈分布 / 内核异常时间线 / AI 诊断报告） | [TuxBuddy#17](https://github.com/TuxBuddy/TuxBuddy/issues/17)、[manage-frontend#5](https://github.com/TuxBuddy/manage-frontend/issues/5)、[manage-frontend#6](https://github.com/TuxBuddy/manage-frontend/issues/6) |
 | 效果验证 | 修复后复采指标验证，形成闭环「验证」阶段 | [TuxBuddy#16](https://github.com/TuxBuddy/TuxBuddy/issues/16) |
-| 边缘离线（并行） | 离线采集与本地诊断为主，不建完整边缘自治管控 | [TuxBuddy#18](https://github.com/TuxBuddy/TuxBuddy/issues/18)、[manage#8](https://github.com/TuxBuddy/manage/issues/8)、[manage-agent#43](https://github.com/TuxBuddy/manage-agent/issues/43) |
+| 边缘离线（并行） | 离线采集与本地诊断为主，不建完整边缘自治管控 | [TuxBuddy#18](https://github.com/TuxBuddy/TuxBuddy/issues/18)、[deploy#8](https://github.com/tuxbuddy/deploy/issues/8)、[manage-agent#43](https://github.com/TuxBuddy/manage-agent/issues/43) |
 | 外部观测集成（并行） | Prometheus / OTel / Alertmanager / DeepFlow 接入闭环「发现」；通用告警平台不做 | [TuxBuddy#19](https://github.com/TuxBuddy/TuxBuddy/issues/19) |
 
 **验收目标**：注入 OOM / run queue P99 异常后，规则自动创建带 TTL 的诊断任务，产出可追溯 evidence_id 的归因与修复建议，外部变更后复采可验证效果；标准故障集有根因命中率基线。
@@ -91,7 +91,7 @@
 | --- | --- | --- | --- |
 | 1 | 1000 节点规模压测 | 1000 节点、60s 心跳 + 常驻指标上报下，控制面 API P99 < 500ms、无消息积压告警；出具压测报告 | [manage-service#15](https://github.com/tuxbuddy/manage-service/issues/15)、[TuxBuddy#12](https://github.com/TuxBuddy/TuxBuddy/issues/12) |
 | 2 | K8s 观测接入验证 | ≥10 个真实/仿真集群经只读 Metadata Collector 接入，Pod→内核资源关联全链路可用；无任何 K8s 写操作面 | [TuxBuddy#9](https://github.com/TuxBuddy/TuxBuddy/issues/9)、[manage-service#7](https://github.com/TuxBuddy/manage-service/issues/7) |
-| 3 | 控制面 3 副本 HA | 故障注入副本切换，进行中任务零丢失、零重复副作用（fencing 审计） | manage#2、manage-service#1 |
+| 3 | 控制面 3 副本 HA | 故障注入副本切换，进行中任务零丢失、零重复副作用（fencing 审计） | deploy#2、manage-service#1 |
 | 4 | Agent 资源占用 | 常驻态 RSS ≤ 50 MiB、稳态 CPU ≤ 1%（单核，5 分钟均值），压测报告附曲线 | [manage-agent#52](https://github.com/tuxbuddy/manage-agent/issues/52) |
 | 5 | 遥测正确性 | 正确性套件 10 项判据全绿（真实内核档）；blockio / Major Fault / IRQ 配对用例通过 | [TuxBuddy#10](https://github.com/TuxBuddy/TuxBuddy/issues/10) |
 | 6 | 兼容矩阵 | AMD64 + ARM64 × 主流/国产 Linux 内核矩阵绿，降级语义一致 | [TuxBuddy#11](https://github.com/TuxBuddy/TuxBuddy/issues/11)、[manage-agent#30](https://github.com/TuxBuddy/manage-agent/issues/30) |
@@ -99,7 +99,7 @@
 | 8 | 高危动作全量审计 | 高危能力（capability 审批级）100% 有审批凭证 + 审计记录；抽样回放可还原"谁、何时、对哪台节点、做了什么、结果如何" | manage-agent#6、manage-service#9 |
 | 9 | ≥30 类故障用例 | 建立故障用例库（CPU/内存/IO/网络/容器/K8s…），端到端跑通"发现→定位→采集→分析→规划→审批→执行→验证"的比例与清单留档（未打通阶段如实标注） | [closed-loop.md](./closed-loop.md) |
 | 10 | 安全专项 | release 硬校验全绿；权限矩阵复核；高危动作越权/重放/参数篡改用例全部被拒并有审计 | [SECURITY.md](./SECURITY.md) §4 全部 P0 关闭 |
-| 11 | 容灾 | 备份/恢复 E2E（manage#6）：数据丢失窗口 ≤ 1 个备份周期，RTO 有实测数字 | manage#6 |
+| 11 | 容灾 | 备份/恢复 E2E（deploy#6）：数据丢失窗口 ≤ 1 个备份周期，RTO 有实测数字 | deploy#6 |
 | 12 | AI Eval 三项指标 | ① 诊断准确率（标准故障集根因命中率，目标值随基线评审定）；② 结论证据可追溯率（引用 evidence_id 比例 = 100%）；③ 高危动作审批覆盖率（= 100%） | [ai-service#5](https://github.com/TuxBuddy/ai-service/issues/5)、[ai-service#4](https://github.com/TuxBuddy/ai-service/issues/4) |
 
 ## 维护

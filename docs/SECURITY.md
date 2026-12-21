@@ -50,6 +50,6 @@
 
 - 发布产物附 sha256 校验和（system-monitor 已实现）。
 - 私有仓库元数据 GPG 签名（manage-service：repomd.xml.asc / InRelease，Go 原生 OpenPGP）。
-- 离线安装包 SBOM、制品签名、Helm OCI Chart 标准化：[manage#3](https://github.com/TuxBuddy/manage/issues/3)。
+- 离线安装包 SBOM、制品签名、Helm OCI Chart 标准化：[deploy#3](https://github.com/tuxbuddy/deploy/issues/3)。
 - Rust 侧 CI 门禁：`cargo-audit`（RUSTSEC）与 `cargo-deny`（许可证/重复依赖）。
 - 各仓按需开启 GitHub Dependabot / code scanning；组织级逐步对齐。

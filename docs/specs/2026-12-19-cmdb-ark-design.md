@@ -1,6 +1,6 @@
 # Ark 轻量 CMDB 设计与实施基线
 
-- 初稿日期为 2026-12-19，2026-12-21 按 Ark v0.2.0（`c815e9e`）和首批 Manage 读接口核对。
+- 初稿日期为 2026-12-19，2026-12-21 按 Ark v0.3.0 和第二轮接入验收更新。
 - 本文记录已实现的独立服务。[RFC-0002](../RFCs/RFC-0002-manage-ark.md) 记录单部门试运行、接口约定及后续计划。
 - 相关文档包括[组织架构](../ARCHITECTURE.md)、[资源契约](./resource-contract.md)和 [Zeus 接入设计](./2026-12-18-zeus-oidc-integration-design.md)。
 
@@ -8,9 +8,9 @@
 
 Ark 维护主机、集群、应用、负责人之间的归属和变更历史。Manage 负责主机管理、观测与运维。两者独立发布，通过 HTTP 协作。Ark 在 TuxBuddy 五平面和三条产品线之外，沿用[产品边界](../GOVERNANCE.md)。
 
-| 项目 | 截至 2026-12-20 的记录 |
+| 项目 | 截至 2026-12-21 的记录 |
 | --- | --- |
-| 正式仓库 | [tuxbuddy/ark](https://github.com/tuxbuddy/ark) 是 TuxBuddy 组织内的独立私有仓库，默认分支 `main`。源码、版本、构建和部署文档均由该仓维护 |
+| 正式仓库 | [tuxbuddy/ark](https://github.com/tuxbuddy/ark) 已公开，默认分支 `main`。源码、版本、构建和部署文档均由该仓维护。台账和业务数据仍由各部署环境独立授权 |
 | 接入方式 | Ark 从 Manage 只读拉取主机、部门和环境，向 manage-service 提供归属摘要，使用独立的 Zeus 客户端。Manage 的告警中心负责通知、确认与关闭 |
 | 交付方式 | 自有镜像、存储和发布周期。Manage 的基础安装无需部署 Ark |
 
@@ -58,15 +58,16 @@ Ark 用 `read` 范围的服务账号，通过 `X-API-Key` 请求 `GET /api/v1/ag
 | 添加、解除归属 | `POST /api/v1/cis/{id}/relations`、`DELETE /api/v1/cis/{id}/relations/{rel_id}` |
 | 追溯全库变更 | `GET /api/v1/changes` |
 | 查同步摘要、手动同步 | `GET /api/v1/sync`、`POST /api/v1/sync` |
+| 查看和撤回同步批次 | `GET /api/v1/sync/batches`、`POST /api/v1/sync/batches/{id}/revert`。按时间倒序撤回最近一次未撤回的托管关系变动，保留人工关系和历史 |
 
-**权限限制**　Ark v0.2.0 独立控制台所有登录用户都能读写全库。Zeus 控制谁能进入应用，Manage 的项目角色只在 Manage 生效。采集凭据只用于从 Manage 读取，不能授予用户访问 Ark 的权利。现阶段把 Ark 客户端限制给有权维护全库的人员。内部接口 `POST /internal/v1/asset-context/batch` 使用独立令牌、来源和部门白名单。manage-service 先校验当前用户和主机权限，Ark 再匹配编号、UUID 和环境，限同部门已确认关系。近期变更仅返回当前部门内最多三条允许展示的类型和时间。
+**权限限制**　Ark v0.3.0 独立控制台所有登录用户都能读写全库。Zeus 控制谁能进入应用，Manage 的项目角色只在 Manage 生效。采集凭据只用于从 Manage 读取，不能授予用户访问 Ark 的权利。现阶段把 Ark 客户端限制给有权维护全库的人员。内部接口 `POST /internal/v1/asset-context/batch` 使用独立令牌、来源和部门白名单。manage-service 先校验当前用户和主机权限，Ark 再匹配编号、UUID 和环境，限同部门已确认关系。近期变更仅返回当前部门内最多三条允许展示的类型和时间。
 
 ## 5. 部署与验收
 
 支持 Compose 与 Kubernetes 单实例部署。部署步骤、环境变量和 Secret 要求见 Ark 仓库 `README.md`、`docs/kubernetes.md`。运行环境的地址和凭据由部署侧维护。
 
 - **已核对**　K3s 上的 7 台主机均沿用原 CI，新增 1 个环境和 7 条环境关系。Manage 列表、详情和手动选择 AI 附件已核对，未登录的业务请求返回 401，授权请求到达 Zeus 登录页。
-- **待人工会话验收**　真实账号成功回调后检查会话、主机列表和本地退出。当前内网环境未登记后端登出通知，其他应用退出后 Ark 会话不会即时吊销。具备可信回调地址并登记后再单独验收。
+- **第二轮验收**　已核对 Zeus 普通账号回调、本地退出、跨部门隔离、同步撤回和停用降级。见 [RFC-0002 验收记录](../RFCs/RFC-0002-manage-ark.md)。内网环境未登记后端登出通知，跨应用会话吊销仍待验证。
 - **回归场景**　在隔离库测试重复同步、改名、保留手工备注、环检测、关系增删日志、分页失败和只更新心跳。避免在真实台账创建演示数据。
 
 ## 6. 范围与取舍

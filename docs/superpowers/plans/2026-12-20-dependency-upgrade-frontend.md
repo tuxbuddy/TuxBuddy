@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** 完成 manage-frontend 的构建链、UI 框架、CodeMirror 6 迁移，以及 manage/website 的依赖升级和构建验证。
+**Goal:** 完成 manage-frontend 的构建链、UI 框架、CodeMirror 6 迁移，以及 deploy/website 的依赖升级和构建验证。
 
 **Architecture:** 构建链与 UI 框架分提交，CodeMirror 6 独立提交，确保每一步都能通过 lint、类型检查、单测和生产构建。逻辑优化仅限迁移适配和有测试覆盖的重复封装清理。
 
@@ -64,12 +64,12 @@ npm install @tdesign-vue-next/chat@^0.7.0 tdesign-vue-next@^1.21.1 tdesign-icons
 - [ ] **Step 3: 为编辑器初始化、内容变更、只读和销毁补充/更新测试**
 - [ ] **Step 4: 运行编辑器相关测试、全量单测、typecheck、lint、build 和关键页面冒烟，独立提交**
 
-### Task 4: manage/website 与最终验证
+### Task 4: deploy/website 与最终验证
 
 **Files:**
-- Modify: `manage/website/package.json`、`package-lock.json`
+- Modify: `deploy/website/package.json`、`package-lock.json`
 - Modify: 仅由构建证据指出的站点配置
 
 - [ ] **Step 1: 运行 `npm outdated`，升级 VuePress/Vite 兼容版本并执行 `npm ci && npm run build`**
-- [ ] **Step 2: 在 manage 仓运行 `bash scripts/ci/selftest.sh`，在前端仓运行 `npm run check:docs`**
+- [ ] **Step 2: 在 deploy 仓运行 `bash scripts/ci/selftest.sh`，在前端仓运行 `npm run check:docs`**
 - [ ] **Step 3: 核对登录、告警、终端和编辑器页面冒烟结果，分提交推送并创建 PR**

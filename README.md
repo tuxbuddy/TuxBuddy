@@ -30,6 +30,17 @@ TuxBuddy 是 AI 原生的 **Linux 系统可观测与故障诊断生态**：eBPF 
 | **Container & K8s Observation** | Pod → Cgroup → Process → Kernel resource correlation (read-only) | 容器与 K8s 系统观测（只读） |
 | **AI Diagnosis** | Evidence-driven root cause analysis with professional agents | AI 证据驱动诊断 |
 
+### Get started · 安装入口
+
+| 使用场景 | 入口 |
+| --- | --- |
+| 管理多台主机 | [安装 Manage](https://tuxbuddy.github.io/deploy/guide/quickstart.html) · [控制台使用指南](https://tuxbuddy.github.io/deploy/user-guide/) |
+| 查看应用、负责人和变更 | [Ark CMDB](https://github.com/tuxbuddy/ark) · [接入 Manage](https://tuxbuddy.github.io/deploy/guide/architecture.html) |
+| 独立运行 AI 或终端助手 | [TuxBuddy AI](https://github.com/tuxbuddy/deploy/tree/main/ai) · [AI 终端助手](https://github.com/tuxbuddy/ai-agent) |
+| 排查单机性能 | [System Monitor](https://github.com/tuxbuddy/system-monitor) |
+
+[仓库地图](docs/GOVERNANCE.md) · [组合发行清单](https://github.com/tuxbuddy/deploy/blob/main/release.yaml) · [交付与控制台分工](docs/RFCs/RFC-0003-product-repositories-console.md)
+
 ### Manage and Ark
 
 Manage owns host operations, alert rules, notifications and incident handling. [Ark](docs/specs/2026-12-19-cmdb-ark-design.md) is the independently deployed CMDB in `tuxbuddy/ark`. It syncs hosts and environments from Manage. Users can view authorized ownership details and recent configuration changes in Manage.

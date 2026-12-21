@@ -29,7 +29,7 @@
 #### B. Ark 轻量 CMDB（`tuxbuddy/ark`）
 
 - Ark 是 TuxBuddy 组织内独立部署的 CMDB，后端与内嵌控制台共用一个专属客户端，例如 `tuxbuddy-ark`。采用授权码、PKCE S256 和 HttpOnly Cookie。与 Manage 分开登记回调、保管凭据、执行退出和轮换。
-- Ark v0.2.0 独立控制台的登录用户可以读写全部资产。用 Zeus 客户端限制准入。Manage 项目授权、Ark 登录会话、主机采集账号和归属查询的专用令牌分别管理。即使使用同一身份，也不能将 Manage 会话交给 Ark 代理查询。
+- Ark v0.3.0 独立控制台的登录用户可以读写全部资产。用 Zeus 客户端限制准入。Manage 项目授权、Ark 登录会话、主机采集账号和归属查询的专用令牌分别管理。即使使用同一身份，也不能将 Manage 会话交给 Ark 代理查询。
 - 登记和验收见[上线手册](2026-12-18-zeus-oidc-rollout-runbook.md) §2.2 与 §5.5。以下 §1.2–10 的配置、前端路由、会话存储及测试均描述 Manage。Ark 的当前接口以其 `README.md`、`docs/openapi.json` 和 `docs/kubernetes.md` 为准。
 
 #### C. zeus 侧前提（来自 zeus 对接标准）
@@ -204,7 +204,7 @@ TuxBuddy 同一份产物常经多个入口访问（节点 IP:port 或统一域�
 ### 5.3 回调落地与凭据传递
 - **manage（唯一支持形态：cookie 会话）**：
   - 回调校验并清除 state Cookie，换票验签并映射用户。通过 `IssueSessionCookies` 创建数据库会话，失败时不返回成功。各副本共享 `user_sessions`。
-  - 成功时跳到 `/#/manage/sso/callback?redirect=<站内目标>`。过渡页恢复会话，再进入深链或默认的 `/manage/dashboard`。失败时跳到同一过渡页并带上 `sso_error`。storage 构建隐藏 SSO 登录和统一退出入口，直接访问过渡页时返回本地登录页。
+  - 成功时跳到 `/#/manage/sso/callback?redirect=<站内目标>`。过渡页恢复会话，再进入深链或默认的 `/manage/workbench`。失败时跳到同一过渡页并带上 `sso_error`。storage 构建隐藏 SSO 登录和统一退出入口，直接访问过渡页时返回本地登录页。
 - 回调失败时通过 `sso_error=<code>` 给出受控错误码，前端显示 §4.4 中的对应文案。
 
 ### 5.4 登出链
@@ -269,7 +269,7 @@ TuxBuddy 同一份产物常经多个入口访问（节点 IP:port 或统一域�
 | `GET /api/v1/auth/oidc/logout` | ✅ 新增：清本地会话（DB 会话 + Cookie + Bearer）→ 生成 logout state Cookie → 302 zeus `end_session_endpoint`（`client_id` + 无 fragment `post_logout_redirect_uri` + `state`） |
 | `GET /api/v1/auth/oidc/logout/callback` | ✅ 新增：校验 logout state（常量时间）→ 清 logout state Cookie 与本地会话 → 302 `/#/manage/login` |
 | `POST /api/v1/auth/oidc/backchannel-logout` | ✅ 收紧 `typ=logout+jwt`、`aud` 含本 `client_id`、`iat/exp`、`events`、`jti` 非空 + 跨副本去重（`oidc_logout_jtis`）、禁 `nonce`；按 `sid` 精确吊销 OIDC 会话及其 JWT（缺 sid 时按 `(iss, sub)` 降级，保留本地口令会话） |
-| `internal/conf/config.go` | ✅ 已落地：`AUTH_OIDC_LINK_BY_EMAIL`（缺省 false）、`AUTH_OIDC_POST_LOGOUT_REDIRECT`、`AUTH_OIDC_PUBLIC_ORIGINS`、`AUTH_OIDC_LOGIN_REDIRECT` 缺省 `/manage/dashboard`、移除 admin claim |
+| `internal/conf/config.go` | ✅ 已落地：`AUTH_OIDC_LINK_BY_EMAIL`（缺省 false）、`AUTH_OIDC_POST_LOGOUT_REDIRECT`、`AUTH_OIDC_PUBLIC_ORIGINS`、`AUTH_OIDC_LOGIN_REDIRECT` 缺省 `/manage/workbench`、移除 admin claim |
 | `internal/app/auth/oidc.go` | ✅ state 改 AES-256-GCM 加密 Cookie（Q1）+ 按 state 派生 Cookie 名 + 存 `redirect_uri`/`return_to`；身份映射 `(iss, sub)`（Q2）；origin 白名单 `resolveRedirectURI`；error code 映射（`oidc_errors.go`）；back-channel 校验/按 sid 吊销；OIDC 强制 cookie |
 | `internal/app/auth/oidc_logout.go` | ✅ 新增：登出中转（discovery `end_session_endpoint`、post_logout 无 fragment 校验、logout state 校验） |
 | `internal/app/auth/session.go` + `repo/db/dao/session.go` + `model/user_session.go` | ✅ 会话改数据库共享存储；记录 `source/iss/sub/sid/token_jti`；`RevokeSessionsByOIDCSID` / `RevokeSessionsByOIDCIdentity` 精确吊销；过期清扫/滑动续期 |

@@ -15,7 +15,7 @@
 - `bianque/web` 有 23 项 npm 更新，包含 React 19、antd 6、Vite 8、TypeScript 7、ESLint 10 等迁移型升级。
 - `system-monitor` 有 27 个兼容锁文件更新。
 - `manage-service`、`manage-frontend`、`bianque` 存在其他会话的未提交改动；`ark` 尚无首个提交。
-- `manage/website` 也有独立 `package.json` 与 `package-lock.json`，纳入统一盘点。
+- `deploy/website` 也有独立 `package.json` 与 `package-lock.json`，纳入统一盘点。
 
 ## 2. 目标与非目标
 
@@ -50,7 +50,7 @@
 
 ### 批次 B：前端构建链
 
-- 仓：`manage-frontend`、`bianque/web`、`manage/website`。
+- 仓：`manage-frontend`、`bianque/web`、`deploy/website`。
 - 迁移 Vite 8、TypeScript 7、ESLint 10、Vitest 5、jsdom 与相关插件。
 - 先恢复 lint、typecheck、单测和生产构建，再进入 UI 框架迁移。
 - pnpm/npm 锁文件必须与包管理器版本和 CI 一致。
@@ -59,7 +59,7 @@
 
 - `manage-frontend`：TDesign、chat、icons、markdown-it、protobufjs；CodeMirror 5 → 6 单独提交。
 - `bianque/web`：React 19、antd 6、icons、markdown、zustand、Vite/TS/ESLint 配套迁移。
-- `bianque` Go 仓与 `manage/website` 同步完成依赖升级和测试。
+- `bianque` Go 仓与 `deploy/website` 同步完成依赖升级和测试。
 - CI Actions 与 Docker 基础镜像只升级有明确兼容证据的版本；大版本另列迁移说明。
 
 ### ark 的约束
@@ -82,7 +82,7 @@
 - Go：`go test ./...`、`go vet ./...`、变更包 `-race`、`check-oekit-drift.sh`、构建验证。
 - 前端：`lint`、`typecheck`、单测、生产构建；关键页面（登录、告警、终端、编辑器）冒烟。
 - Rust：`cargo test --workspace`、`cargo clippy --workspace --all-targets`。
-- 跨仓：`check-release-consistency.py`、`manage/scripts/ci/selftest.sh`。
+- 跨仓：`check-release-consistency.py`、`deploy/scripts/ci/selftest.sh`。
 - 每仓独立分支、显式路径 `git add`、独立提交并推送、独立 PR；批次间不合并，便于单独回滚。
 - 发现基线已有失败时如实记录，不冒充本轮全部修复；未完成的验证项在交付中明确列出。
 

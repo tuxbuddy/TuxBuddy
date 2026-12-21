@@ -82,17 +82,17 @@ auth:
     scopes: ["openid", "profile", "email"]
     email_claim: email
     link_by_email: false
-    login_redirect: /manage/dashboard
+    login_redirect: /manage/workbench  # 旧部署可保留 /manage/dashboard 以进入主机列表
     post_logout_redirect: https://manage.example.com/api/v1/auth/oidc/logout/callback
 ```
 
-- Compose：`manage/configs/manage-service.yaml` 已有 `auth.cookie / auth.oidc` 段；也可在 `manage/docker/.env` 用 `AUTH_OIDC_*` 覆盖（模板见 `manage/docker/.env.example`）。
-- Helm：改 `manage/configs/manage-service.yaml` → `manage/scripts/sync-k8s-configs.sh` → 填 `secrets.oidcClientSecret`（或 `existingSecret`）→ `helm upgrade` → `rollout restart deploy/manage-service`。
+- Compose：`deploy/configs/manage-service.yaml` 已有 `auth.cookie / auth.oidc` 段；也可在 `deploy/docker/.env` 用 `AUTH_OIDC_*` 覆盖（模板见 `deploy/docker/.env.example`）。
+- Helm：改 `deploy/configs/manage-service.yaml` → `deploy/scripts/sync-k8s-configs.sh` → 填 `secrets.oidcClientSecret`（或 `existingSecret`）→ `helm upgrade` → `rollout restart deploy/manage-service`。
 - 关键约束：`redirect_url` 或（留空时）请求 origin 必须在 `public_origins` 白名单内，否则 `/api/v1/auth/oidc/login` 返回 400 并记 `redirect_origin_not_allowed`；`link_by_email` 保持 `false`（zeus 不声明 email 已验证）。
 
 ### 2.2 Ark（独立部署时）
 
-使用 `tuxbuddy/ark` 的 `README.md`、`configs/example.env` 和 `docs/kubernetes.md`。每个环境分配独立的机密客户端，如 `tuxbuddy-ark`。在 Zeus 限制客户端准入，v0.2.0 独立控制台登录用户都能维护全库。Manage 归属查询另用专用令牌，与 Zeus 会话分开验证。
+使用 `tuxbuddy/ark` 的 `README.md`、`configs/example.env` 和 `docs/kubernetes.md`。每个环境分配独立的机密客户端，如 `tuxbuddy-ark`。在 Zeus 限制客户端准入，v0.3.0 独立控制台登录用户都能维护全库。Manage 归属查询另用专用令牌，与 Zeus 会话分开验证。
 
 | 登记项 | 示例或要求 |
 | --- | --- |
@@ -219,7 +219,7 @@ Manage 的只读采集凭据 `ARK_MANAGE_API_KEY` 与 OIDC 客户端密钥分别
 - 证书：manage/bianque 使用测试 CA 签发的叶子证书（SAN 覆盖两个主机名，含 AKI/SKI/keyUsage），CA 挂入 zeus `tuxbuddy-oidc-ca` 供 back-channel 客户端校验；zeus 证书由 fuxi CA 签发并校验证书链。
 - 客户端登记：zeus `sso-bootstrap` ConfigMap 增加 `tuxbuddy-manage`（callback + logout callback + backchannel）与 `tuxbuddy-bianque`（callback + backchannel）；OIDC client_secret 存集群 Secret（`AUTH_OIDC_CLIENT_SECRET` / `BQ_AUTH_OIDC_CLIENT_SECRET`），不落 git/日志。
 
-原验收记录使用 SQLite。切换至 PostgreSQL 后，43 环境使用 `manage/k8s/overlays/k3s43`。发布前在 manage 仓运行 `python3 scripts/ci/check-k3s43.py` 并核对集群中的 Secret、CA 和域名。渲染检查不会迁移数据或更新集群。
+原验收记录使用 SQLite。切换至 PostgreSQL 后，43 环境使用 `deploy/k8s/overlays/k3s43`。发布前在 deploy 仓运行 `python3 scripts/ci/check-k3s43.py` 并核对集群中的 Secret、CA 和域名。渲染检查不会迁移数据或更新集群。
 
 ### 9.2 协议与后端验收结果
 

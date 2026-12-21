@@ -2,7 +2,7 @@
 
 - 状态：Review（L2 组织级评审进行中；已在单部门试运行并完成第二轮部署验收）
 - 日期：2026-12-20
-- 影响仓库：ark、manage-service、manage-frontend、manage、ai-service
+- 影响仓库：ark、manage-service、manage-frontend、deploy、ai-service
 - 关联：[TuxBuddy#38](https://github.com/tuxbuddy/TuxBuddy/issues/38) · [组织架构](../ARCHITECTURE.md) · [Ark 实施基线](../specs/2026-12-19-cmdb-ark-design.md) · [资源契约](../specs/resource-contract.md) · [身份设计](../specs/2026-12-18-zeus-oidc-integration-design.md)
 
 **建议把日常查询放在 Manage 的主机详情里。** 用户选中主机，就能看到它属于哪个部门、哪个环境、关联哪些应用、谁负责、最近改过什么。部门和环境沿用 Manage，应用、负责人和归属关系在 TuxBuddy 组织的独立服务 Ark（`tuxbuddy/ark`）维护。未安装 Ark 时，Manage 仍能独立完成监控、诊断和运维。
@@ -50,10 +50,10 @@ flowchart LR
 | manage-frontend | 主机列表、详情、告警和 AI 入口 | 复用当前项目和主机选择，展示后端授权的摘要 |
 | manage-service | 主机身份、部门成员、环境、资产原始字段、指标、内建告警、任务与审计 | 校验资源和项目权限，聚合只读摘要，控制所有远程执行 |
 | manage-agent、system-monitor | 前者注册、采集与执行，后者提供独立深度诊断和证据 | 沿用节点通道和证据契约，无需安装 Ark 探针 |
-| manage | 套件部署、版本配对、运维说明 | 负责可选配置、连通性检查和关闭步骤 |
+| deploy | 套件部署、版本配对、运维说明 | 负责可选配置、连通性检查和关闭步骤 |
 | Ark | 配置项（CI）、人工业务归属、关系拓扑、字段和关系历史 | 拉取资源快照，向受信控制面提供最小摘要。独立存储和发布 |
 | Zeus | OIDC 登录，身份按 `(iss, sub)` 识别 | 各应用分别建立会话和授权。账号、项目管理员、业务负责人是三种不同角色 |
-| ai-service、ai-agent、ai | 分别负责诊断编排、终端交互、部署与产品站 | 通过 Manage 工具取已授权信息，沿用任务审批和审计 |
+| ai-service、ai-agent、deploy/ai | 分别负责诊断编排、终端交互、部署与产品站 | 通过 Manage 工具取已授权信息，沿用任务审批和审计 |
 | Kubuddy | 可选的 Kubernetes 多集群管理入口 | 联动另议。只有明确的集群身份映射才能关联 Kubernetes 对象 |
 
 **告警由 Manage 负责。** 规则评估和通知由 manage-service 处理，值班人在「告警中心」查看、确认或关闭告警。Ark 提供资产关联与变更历史，ai-service 辅助分析。告警处置无需部署额外平台。
@@ -86,7 +86,7 @@ Manage 的项目在页面叫「部门」，集群叫「环境」。自由文本 
 
 ## 4. 在 Manage 怎么用
 
-**先改主机详情。** 从「主机与集群 → 主机」打开 `/manage/instances/:id?project_id=…`，在现有「资产信息」下增加「业务归属」卡片。上方保留 Manage 的主机维护人和编辑操作。卡片按来源分组，下面是示例，项目名和时间均为虚构。
+**先改主机详情。** 从「主机与资产 → 主机」打开 `/manage/instances/:id?project_id=…`，在现有「资产信息」下增加「业务归属」卡片。上方保留 Manage 的主机维护人和编辑操作。卡片按来源分组，下面是示例，项目名和时间均为虚构。
 
 | 业务归属 | 展示内容 | 来源 |
 | --- | --- | --- |
@@ -152,7 +152,7 @@ manage-service 未配置 `ARK_CONTEXT_URL` 时返回 `disabled`，无需访问 A
 
 | 阶段 | 主责仓库 | 放行条件 |
 | --- | --- | --- |
-| P0 现状核对 | manage、ark | 已核过主机数、字段覆盖和登录跳转。补验普通账号回调、退出及授权范围后再扩大开放 |
+| P0 现状核对 | manage-service、ark | 已核过主机数、字段覆盖和登录跳转。补验普通账号回调、退出及授权范围后再扩大开放 |
 | P1 复用部门和环境 | ark | 预览和确认来源绑定，保存同步成功时间，区分人工和派生关系，支持按批次撤回 |
 | P2 在 Manage 查询 | ark、manage-service、manage-frontend、manage | 完成项目范围与服务鉴权，先向单项目开放详情，再开列表。提供开关、超时、审计和回退说明 |
 | P3 告警与 AI | manage-service、manage-frontend、ai-service | 单条告警可追溯到资源、已授权变更和诊断证据。核对通知、确认和关闭均保留在 Manage |

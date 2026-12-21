@@ -6,7 +6,7 @@
 
 ## 1. 版本策略
 
-- 各仓独立版本与 Release；跨仓组合分发以统一发行清单为准（`release.yaml`，tuxbuddy/manage#1 落地后生效）。
+- 各仓独立版本与 Release；跨仓组合分发以统一发行清单为准（[deploy/release.yaml](https://github.com/tuxbuddy/deploy/blob/main/release.yaml)）。
 - 对外接口（REST `/api/v1`、agent 接入端点、插件协议、MCP 工具面）的变更分级：
   - **兼容性新增**（加字段、加端点、加可选参数）：随常规版本发布，旧客户端不受影响；
   - **行为变更**（默认值、状态语义、错误码）：PR 中说明 + 各仓 CHANGELOG + 更新本文件；
@@ -26,7 +26,9 @@
 | Ark v0.1.0 → manage-service v0.2.0 | `GET /api/v1/agents`，服务账号 `read` | ✔ | 2026-12-20 核对了 7 台主机的清单导入 |
 | Ark v0.1.0 → manage-service v0.3.0 | 同一主机清单接口 | ✔ | 2026-12-21 升级前核对 7 台主机 |
 | Ark v0.2.0 `c815e9e` ↔ manage-service `09b4330` + manage-frontend `a20a683` | 部门、环境和主机同步，授权摘要单查与批查 | ✔ | [单部门试运行](./RFCs/RFC-0002-manage-ark.md)，按提交构建，未更改组合发行版本 |
-| manage ↔ manage-service/agent/frontend | 部署编排（Compose/systemd/Helm） | ? | 随 manage#1 发行清单回填版本配对 |
+| Ark v0.3.0 `35adc5f` ↔ manage-service `be9944c` + manage-frontend `a20a683` | 归属查询、跨部门隔离、批次撤回、离线降级 | ✔ | [第二轮部署验收](./RFCs/RFC-0002-manage-ark.md)。AI 工具注册与真实模型调用分开验收 |
+| deploy ↔ manage-service/agent/frontend | Compose、systemd、Helm、Kustomize | 见发行清单 | Manage Chart 0.8.0。仓库改名后保留 `k8s/manage`、镜像名和 Compose 项目名 |
+| deploy/ai ↔ ai-service、ai-agent | 独立 Compose、Helm、安装和备份 | 分项验证 | AI Chart 0.2.0，配对目标见发行清单。验证范围见 [RFC-0003](./RFCs/RFC-0003-product-repositories-console.md)，不代表所有生产数据升级路径都已验证 |
 | ai-service ↔ manage-service | `MANAGER_BASE_URL` 业务工具（REST） | ✔ | ip→agent_id 解析等语义随 Resource Contract（manage-service#6）演进 |
 | ai-service ↔ ai-agent | OpenAI 兼容 `/chat/completions`、MCP stdio | ✔ | 双方共享 goagent-kernel/runtime 版本要求见各仓 README（收敛中：ai-service#3、ai-agent#1） |
 | AI 客户端 ↔ system-monitor | MCP stdio（33 工具 + 3 诊断 prompt） | ✔ | 工具清单三处同步不变量（mcp.rs / mcppolicy.rs / SKILL.md / README） |
@@ -41,7 +43,7 @@
 
 ## 4. 升级与存量迁移
 
-- 升级到 manage-service v0.3.0 前，先确认所有存量节点已切换到 HTTP 控制面并完成注册、心跳与任务回执验证。确认协议兼容后再安排控制面与节点滚动升级，参考 manage 仓 `docs/agent-fleet-upgrade.md`。
+- 升级到 manage-service v0.3.0 前，先确认所有存量节点已切换到 HTTP 控制面并完成注册、心跳与任务回执验证。确认协议兼容后再安排控制面与节点滚动升级，参考 deploy 仓 `docs/agent-fleet-upgrade.md`。
 - 仓库数据迁移：旧 revision/分发以 `legacy` 状态保留元数据，不被 agent 拉取（manage-service 迁移语义）。
 - 插件兼容：宿主升级后旧插件经版本协商，不兼容时明确拒绝加载，禁止"尽力而为"（manage-agent#6）。
 
@@ -68,11 +70,11 @@
 
 | 项 | 位置 |
 | --- | --- |
-| 档位定义（机器可读唯一源） | `manage/scripts/ci/kernel-matrix-tiers.yaml`（schema `ebpf-kernel-matrix-tiers/v1`） |
-| 消费入口 | `python3 manage/scripts/ci/kernel-matrix-tiers.py`（`list` / `default-list` / `get` / `dump` / `check`） |
-| 执行脚本 | `manage/scripts/ci/ebpf-kernel-matrix.sh` |
-| CI 工作流 | `manage/.github/workflows/ebpf-kernel-matrix.yaml`（nightly + 手动 dispatch） |
-| 运行入口 | <https://github.com/tuxbuddy/manage/actions/workflows/ebpf-kernel-matrix.yaml> |
+| 档位定义（机器可读唯一源） | `deploy/scripts/ci/kernel-matrix-tiers.yaml`（schema `ebpf-kernel-matrix-tiers/v1`） |
+| 消费入口 | `python3 deploy/scripts/ci/kernel-matrix-tiers.py`（`list` / `default-list` / `get` / `dump` / `check`） |
+| 执行脚本 | `deploy/scripts/ci/ebpf-kernel-matrix.sh` |
+| CI 工作流 | `deploy/.github/workflows/ebpf-kernel-matrix.yaml`（nightly + 手动 dispatch） |
+| 运行入口 | <https://github.com/tuxbuddy/deploy/actions/workflows/ebpf-kernel-matrix.yaml> |
 | 报告产物 | `matrix-report.md` / `summary.json` / `matrix-result.json`（随 run artifact 分发） |
 
 增删档位、换镜像、调期望**只改源文件**，不改脚本，也不改本节的档位细节。
@@ -83,16 +85,16 @@
 
 | 档位 id | 架构 | 发行版 | 内核 | 档位语义 | perf 门槛 | 最近一次 CI 验证 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `old` | amd64 | Debian 11 | 5.10 | 降级档（degrade） | info | [run 49301554016](https://github.com/tuxbuddy/manage/actions/runs/49301554016)（2026-12-14） | ✔ |
-| `new` | amd64 | Ubuntu 24.04 | 6.8 | 全量档（full） | hard | [run 49301554016](https://github.com/tuxbuddy/manage/actions/runs/49301554016)（2026-12-14） | ✔ |
-| `arm64` | arm64 | Ubuntu 24.04 | 6.8 | 全量档（full） | info | [run 49221991922](https://github.com/tuxbuddy/manage/actions/runs/49221991922)（2026-12-14） | ✔ |
+| `old` | amd64 | Debian 11 | 5.10 | 降级档（degrade） | info | [run 49301554016](https://github.com/tuxbuddy/deploy/actions/runs/49301554016)（2026-12-14） | ✔ |
+| `new` | amd64 | Ubuntu 24.04 | 6.8 | 全量档（full） | hard | [run 49301554016](https://github.com/tuxbuddy/deploy/actions/runs/49301554016)（2026-12-14） | ✔ |
+| `arm64` | arm64 | Ubuntu 24.04 | 6.8 | 全量档（full） | info | [run 49221991922](https://github.com/tuxbuddy/deploy/actions/runs/49221991922)（2026-12-14） | ✔ |
 
 **明确未覆盖**（未验证 ≠ 不支持；本矩阵不含的组合一律按「未验证」读，不得推断为可用）：
 
 - 内核早于 5.10、Debian/Ubuntu 之外的发行版（**矩阵三档均为 Debian/Ubuntu，无国产档**；国产侧已有一次等价环境跑测记录——openEuler 24.03 LTS aarch64（QEMU/HVF 虚拟机，内核 6.6.0-28.0.0.34.oe2403.aarch64）跑 `verify-ebpf-kernel.sh` 全过，见 [system-monitor#73](https://github.com/TuxBuddy/system-monitor/issues/73) 关单评论与该仓设计档 §13；**麒麟 / 统信 / deepin / Anolis 仍无记录，虚拟机 ≠ 物理真机**）、amd64/arm64 之外的架构（riscv64 / ppc64le 等）；
 - x86 两档 `default_run=true`（nightly `--tier both` 必跑），arm64 档 `default_run=false`（独立 job：nightly 必跑 + 手动 `tier=arm64`）。
 
-**arm64 档生效核对（2026-12-14，对应 [manage#11](https://github.com/TuxBuddy/manage/issues/11) 判据 1/2）—— 已生效**：
+**arm64 档生效核对（2026-12-14，对应 [deploy#11](https://github.com/tuxbuddy/deploy/issues/11) 判据 1/2）—— 已生效**：
 
 - **进矩阵工作流并产出报告**：run 49221991922 的 `kernel-matrix-arm64` job 全绿（含「运行内核矩阵（tier: arm64）」步骤），证据 artifact `ebpf-kernel-matrix-evidence-arm64` 未过期；其中 `matrix-result.json` 记 `arch: aarch64` / `kernel: 6.8.0-147-generic` / `verdict: pass`、`attached: 9` `degraded: 1` `failed: 0`、`correctness_ok: 3` `correctness_fail: 0`，并带 `tiers_source.sha256` 可与 §7.1 源文件对账；
 - **同一 correctness 场景在 arm64 上判真**：blockio / vfs / irq 三场景 PASS=1 FAIL=0；`vfs_pagefault` 为 PASS-DEGRADED（`page_fault_user` tracepoint 在 arm64 缺席 → 运行期 vmstat-only，doctor 仍判可用），降级**可见**、非静默（§7.3 口径）。
@@ -100,9 +102,9 @@
 **尚未生效的部分（如实披露）**：
 
 - **nightly（schedule）尚无绿跑**：cron `30 21 * * *` 与 arm64 job 的 `if: schedule || tier=arm64` 均已配置，但迄今**唯一一次 schedule 触发**（run 49256398161）两档都失败在构建步骤——上表 arm64 的成功证据来自 `workflow_dispatch`，nightly 双 job 并行首验仍待下一次调度；
-- **[manage#11](https://github.com/TuxBuddy/manage/issues/11) 判据 3 已由等价环境记录满足（2026-12-15）**：[system-monitor#73](https://github.com/TuxBuddy/system-monitor/issues/73) 已关——openEuler 24.03 aarch64（QEMU 虚拟机，完整 guest 内核）跑测 `verify-ebpf-kernel.sh` exit 0，16 kind 中 15 ok + `blockio.latency` 显式 unsupported+reason，CI run 49349396910 绿后关单；注意：虚拟机 ≠ 物理真机、矩阵本身仍无国产档（见上方「明确未覆盖」）。
+- **[deploy#11](https://github.com/tuxbuddy/deploy/issues/11) 判据 3 已由等价环境记录满足（2026-12-15）**：[system-monitor#73](https://github.com/TuxBuddy/system-monitor/issues/73) 已关——openEuler 24.03 aarch64（QEMU 虚拟机，完整 guest 内核）跑测 `verify-ebpf-kernel.sh` exit 0，16 kind 中 15 ok + `blockio.latency` 显式 unsupported+reason，CI run 49349396910 绿后关单；注意：虚拟机 ≠ 物理真机、矩阵本身仍无国产档（见上方「明确未覆盖」）。
 
-**最新运行状态**：[run 49301554016](https://github.com/tuxbuddy/manage/actions/runs/49301554016)（2026-12-14）**成功**，x86 两档通过；arm64 档因 `default_run=false` 在该 dispatch 下 skipped（最近一次 arm64 成功见上表）。上一次 [run 49256398161](https://github.com/tuxbuddy/manage/actions/runs/49256398161)（2026-12-14 09:38）两档均在「构建 ebpf-sensor 插件」步骤失败，根因是插件模块 go.mod 漂移（`go: updates to go.mod needed`），**不是内核回归**——manage-agent `plugins/ebpf-sensor/go.mod` 已 `go mod tidy` 干净，本次复跑成功即为确认。
+**最新运行状态**：[run 49301554016](https://github.com/tuxbuddy/deploy/actions/runs/49301554016)（2026-12-14）**成功**，x86 两档通过；arm64 档因 `default_run=false` 在该 dispatch 下 skipped（最近一次 arm64 成功见上表）。上一次 [run 49256398161](https://github.com/tuxbuddy/deploy/actions/runs/49256398161)（2026-12-14 09:38）两档均在「构建 ebpf-sensor 插件」步骤失败，根因是插件模块 go.mod 漂移（`go: updates to go.mod needed`），**不是内核回归**——manage-agent `plugins/ebpf-sensor/go.mod` 已 `go mod tidy` 干净，本次复跑成功即为确认。
 
 ### 7.3 每档的期望降级语义
 
@@ -124,6 +126,6 @@
 
 **核对节奏**（与 §6 同口径）：
 
-- **谁更新**：档位变更由 manage 仓 PR 改 `kernel-matrix-tiers.yaml`；本文件只在**覆盖范围变化**（新增/移除架构或内核档）时更新 §7.2 表；
+- **谁更新**：档位变更由 deploy 仓 PR 改 `kernel-matrix-tiers.yaml`；本文件只在**覆盖范围变化**（新增/移除架构或内核档）时更新 §7.2 表；
 - **何时更新**：随档位变更 PR 同批，或每轮 nightly 后核对 §7.2 的「最近一次 CI 验证」列；
 - **如何核对**：`kernel-matrix-tiers.py list` 取档位 → 与 §7.2 逐行比对 → 再到上面的运行入口核对最近一次成功 run。
