@@ -1,7 +1,7 @@
 # Manage 与 Ark 接入 Zeus 的登录设计
 
-- 2026-12-18 形成设计，2026-12-20 核对当前应用范围。
-- 状态：Draft（Manage 已实现共享会话、入口白名单、深链和统一登出。Ark 使用独立 OIDC 客户端，真实会话验收进度见 [Ark 实施基线](2026-12-19-cmdb-ark-design.md)）。
+- 2026-12-18 形成设计，2026-12-22 补充 Manage 与 Ark 的双向登录和退出实测。
+- 已在 20 环境验证两方向均只需一次 Zeus 口令登录。Manage 和 Ark 各自签发会话。已建立的跨应用会话即时吊销依赖后端登出通知，20 环境未启用。详见[上线手册](2026-12-18-zeus-oidc-rollout-runbook.md) `5.5。
 - 适用应用为 Manage（manage-service、manage-frontend）和 Ark（`tuxbuddy/ark`）。两者独立发布。Zeus 负责认证，各应用自行管理授权与会话。
 - 上游规范：zeus 仓 `docs/oidc-integration-standard.md`（协议事实源以其 discovery 与现网为准；本文只写 TuxBuddy 侧的契约与缺口）
 - 实现追踪：manage-service issue #23（OIDC RP 首版）
@@ -29,7 +29,8 @@
 #### B. Ark 轻量 CMDB（`tuxbuddy/ark`）
 
 - Ark 是 TuxBuddy 组织内独立部署的 CMDB，后端与内嵌控制台共用一个专属客户端，例如 `tuxbuddy-ark`。采用授权码、PKCE S256 和 HttpOnly Cookie。与 Manage 分开登记回调、保管凭据、执行退出和轮换。
-- Ark v0.3.0 独立控制台的登录用户可以读写全部资产。用 Zeus 客户端限制准入。Manage 项目授权、Ark 登录会话、主机采集账号和归属查询的专用令牌分别管理。即使使用同一身份，也不能将 Manage 会话交给 Ark 代理查询。
+- 两站的 HTTPS 源与 Zeus issuer 可以各不相同。Manage 超管使用 `VITE_ARK_CONSOLE_ORIGIN` 指向 Ark 登录入口。Ark 用 `ARK_MANAGE_CONSOLE_ORIGIN` 指向 Manage。跳转只发起目标站授权，不跨站传递会话、主机或 CI 编号。
+- Ark 独立控制台允许获准进入的用户维护全部资产。限制 Zeus 客户端准入，或用 `ARK_OIDC_ALLOWED_SUBJECTS` 指定维护人员。20 环境尚未设置该名单。Manage 项目授权、Ark 登录会话、主机采集账号和归属查询令牌分别管理。
 - 登记和验收见[上线手册](2026-12-18-zeus-oidc-rollout-runbook.md) §2.2 与 §5.5。以下 §1.2–10 的配置、前端路由、会话存储及测试均描述 Manage。Ark 的当前接口以其 `README.md`、`docs/openapi.json` 和 `docs/kubernetes.md` 为准。
 
 #### C. zeus 侧前提（来自 zeus 对接标准）

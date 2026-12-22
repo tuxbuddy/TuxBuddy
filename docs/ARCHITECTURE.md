@@ -63,7 +63,7 @@ TuxBuddy 是 **AI-Native Linux 系统可观测与故障诊断生态**（AI-Nativ
 
 **跨项目协作**　Manage 管主机、项目权限、告警通知和运维操作，Ark 管业务归属，Zeus 提供统一登录。[RFC-0002](./RFCs/RFC-0002-manage-ark.md) 给出了项目关系图、数据归属、权限约束和上线顺序。Manage 的主机列表、详情和告警按当前用户权限查询 Ark 归属。用户可在提问时带入可见的诊断信息。
 
-[安装与仓库分工](./RFCs/RFC-0003-product-repositories-console.md)保留了 Manage 和 AI 的独立运行方式。只使用 AI 时，从 [deploy/ai](https://github.com/tuxbuddy/deploy/tree/main/ai) 安装，不需要 Manage 凭据。Manage 的主机和告警页按部门读取 Ark 摘要，Ark 单独控制全库维护权限。
+[安装与仓库分工](./RFCs/RFC-0003-product-repositories-console.md)保留了 Manage 和 AI 的独立运行方式。只使用 AI 时，从 [deploy/ai](https://github.com/tuxbuddy/deploy/tree/main/ai) 安装，不需要 Manage 凭据。Manage 的主机和告警页按部门读取 Ark 摘要，Ark 单独控制全库维护权限。[单点登录](./specs/2026-12-18-zeus-oidc-rollout-runbook.md)复用 Zeus 的身份会话。两站交换授权码时各自使用独立客户端，不传递浏览器令牌或项目权限。
 
 ## 3. 平面职责边界
 

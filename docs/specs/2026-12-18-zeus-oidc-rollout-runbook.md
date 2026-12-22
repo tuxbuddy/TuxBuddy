@@ -1,18 +1,18 @@
 # Manage 与 Ark 接入 Zeus 的上线手册
 
-- 2026-12-18 完成 Manage 验收，2026-12-20 按当前项目范围修订。
+- 2026-12-18 完成 Manage 首轮验收，2026-12-22 完成 [20 环境双向单点登录验收](https://github.com/tuxbuddy/deploy/blob/main/docs/20-zeus-sso.md)。
 - 关联设计：[2026-12-18-zeus-oidc-integration-design.md](2026-12-18-zeus-oidc-integration-design.md)
 - 适用于 Manage（manage-service、manage-frontend）和单独部署的 [Ark](2026-12-19-cmdb-ark-design.md)（`tuxbuddy/ark`）。各应用使用独立客户端和会话。
-- §1–7 为现行步骤。§8–9 为 2026-12-18 历史记录，其中扁鹊项目已删除，旧客户端、环境变量和迁移步骤不再使用。历史结果不代表 Ark 已通过验收。
+- §1–7 为现行步骤。§8–9 为 2026-12-18 历史记录，其中扁鹊项目已删除，旧客户端、环境变量和迁移步骤不再使用。20 环境的验收结果见 `5.5。
 
 ## 0. 前置条件
 
-1. **统一 HTTPS 入口**：浏览器访问入口与 `issuer` 同源；zeus 的 back-channel 通知地址必须是公网可达 HTTPS（`ValidRedirect` 校验会拒绝 HTTP/带 `#`/`\` 的地址）。**注意 zeus 投递时使用 `netguard.Allow{}` 拨号守卫，会把域名解析到私网/回环 IP 的目标直接拒绝**（`backchannel logout POST failed`）；因此 `backchannel_logout_uris` 的主机必须解析到公网 IP 且从 zeus 出网可达（纯内网部署需 zeus 侧显式放行私网或使用公网入口）。纯内网 HTTP 过渡环境可暂不登记 `backchannel_logout_uris`，但登出只在本地生效，且需接受规格中的降级。
+1. **统一 issuer**　Manage、Ark 和 Zeus 使用各自的 HTTPS 域名。两个应用配置完全相同的 Zeus `issuer`，浏览器和后端均需信任证书。每个客户端只登记本站回调，保留对外协议、域名和端口。Zeus 通过 `netguard` 拒绝向私网和回环地址投递后端登出通知。未登记或无法投递时，另一应用已建立的会话不会立即失效。
 2. **secret 不落 git**：`client_secret` 用 `openssl rand -hex 32` 生成，只进部署 Secret / 配置中心；仓库里的 `CHANGE_ME_*` 只是占位。
-3. **manage-frontend 构建模式**：`VITE_AUTH_MODE=cookie`（`.env.release` 默认已是 cookie；`VITE_AUTH_MODE=storage` 的构建无法恢复 OIDC Cookie 会话）。
+3. **前端构建**　manage-frontend 的发布构建使用 `VITE_AUTH_MODE=cookie`。按需配置 `VITE_ARK_CONSOLE_ORIGIN` 为 Ark 的 HTTPS 源。仅在当前入口启用 OIDC 且用户为 Manage 超管时展示「Ark CMDB」。该按钮打开 `/#/sso/redirect`，不传递主机编号或浏览器凭据。
 4. **manage-service 会话模式**：`auth.cookie.enabled=true`；关闭时 OIDC 会自动停用（`status.enabled=false`）并打印配置告警。
-5. **zeus 客户端 PKCE**：新接入统一使用 authorization code + PKCE S256；`sso.oidc.require_pkce` 开启时新客户端不得进入豁免清单。
-6. **前端反向代理必须透传 `X-Forwarded-Proto`**：TLS 在 Ingress 终止后，nginx 不能再写死 `proxy_set_header X-Forwarded-Proto $scheme;`（会把 HTTPS 覆盖成 `http`，导致 `secure=auto` Cookie 不带 Secure / origin 判定错误）。用 `map $http_x_forwarded_proto $upstream_proto { default $http_x_forwarded_proto; "" $scheme; }` 并在 `/api/`、`/trpc.` 等代理块写 `proxy_set_header X-Forwarded-Proto $upstream_proto;`（Manage 部署示例已更新）。
+5. **PKCE**　两个客户端都使用授权码和 PKCE S256。启用 `sso.oidc.require_pkce` 时均不加入豁免清单。
+6. **反向代理**　入口代理应覆盖外部传入的转发头。TLS 在可信 Ingress 终止时，前端 Nginx 用 `proxy_set_header Host $http_host` 保留非默认端口，透传 `X-Forwarded-Proto`，缺失时回退到 `$scheme`。否则回调源校验或 Secure Cookie 可能失败。访问日志中只保留请求方法、路径和协议，去掉查询串与来源页。
 
 ## 1. zeus 侧登记（配置单）
 
@@ -92,7 +92,7 @@ auth:
 
 ### 2.2 Ark（独立部署时）
 
-使用 `tuxbuddy/ark` 的 `README.md`、`configs/example.env` 和 `docs/kubernetes.md`。每个环境分配独立的机密客户端，如 `tuxbuddy-ark`。在 Zeus 限制客户端准入，v0.3.0 独立控制台登录用户都能维护全库。Manage 归属查询另用专用令牌，与 Zeus 会话分开验证。
+使用 `tuxbuddy/ark` 的 `README.md`、`configs/example.env` 和 `docs/kubernetes.md`。每个环境分配独立的机密客户端。Ark 登录用户可以维护全库，须单独限制维护人员。Manage 归属查询另用专用令牌，与 Zeus 会话分开验证。
 
 | 登记项 | 示例或要求 |
 | --- | --- |
@@ -100,6 +100,8 @@ auth:
 | `redirect_uris` | `https://ark.example.org/api/v1/auth/oidc/callback` 和 `https://ark.example.org/api/v1/auth/oidc/logout/callback` |
 | `backchannel_logout_uris` | 仅在 Zeus 能投递并信任目标证书时登记 `https://ark.example.org/api/v1/auth/oidc/backchannel-logout` |
 | 应用配置 | `ARK_OIDC_ISSUER`、`ARK_OIDC_CLIENT_ID`、`ARK_OIDC_CLIENT_SECRET`，授权码与 PKCE S256 |
+| `ARK_MANAGE_CONSOLE_ORIGIN` | Manage 的 HTTPS 源，配置后顶栏「控制台」打开 `/#/manage/sso/redirect` |
+| `ARK_OIDC_ALLOWED_SUBJECTS` | 可选的 Zeus `sub` 列表，多个值用逗号分隔。登录和已有会话都检查。未设置时只依赖 Zeus 客户端准入 |
 
 Manage 的只读采集凭据 `ARK_MANAGE_API_KEY` 与 OIDC 客户端密钥分别配置。Ark 的发布与回退按本仓镜像版本执行。下文 §3–4 的数据库迁移和控制台构建只针对 Manage。
 
@@ -160,11 +162,14 @@ Manage 的只读采集凭据 `ARK_MANAGE_API_KEY` 与 OIDC 客户端密钥分别
 - Manage 同时打开两个标签页。一个发起统一登出，另一个在回调到达前用本地口令登录。回调完成后，新会话应仍然有效。
 - 只配置 `AUTH_OIDC_PUBLIC_ORIGINS` 时，从每个已登记入口分别登录和登出。确认两个回调都使用发起入口的协议、主机和端口。
 
-### 5.5 Ark 单独验收
+### 5.5 Ark 与 Manage 双向验收
 
 - 未登录访问 `GET /api/v1/cis` 应返回 401。发起登录会跳转 Zeus，继续使用有权维护台账的账号完成登录，核对回调、会话和主机数量。
 - 退出 Ark 后确认本地会话失效。只有已登记并成功收到后端登出通知时，才能认定跨应用登出已生效。
-- 本轮已核对未登录响应和授权页跳转。真实账号回调和退出仍待验收，内网环境未登记后端登出通知。
+- 分别从两站开始，使用两个全新的浏览器上下文。每轮只输入一次 Zeus 口令，再访问另一站。验证两个 `/api/v1/auth/me` 返回同一用户对应的身份，两站各有独立的 HttpOnly、Secure、SameSite=Lax 会话，浏览器存储中没有登录令牌。
+- 2026-12-22 在 [20 环境](https://github.com/tuxbuddy/deploy/blob/main/docs/20-zeus-sso.md) 实测两方向均通过。Manage 保留合法的业务归属深链，未分配部门的用户可登录但无部门数据。管理员在归属页面核对到 7 台主机均关联 `k3s20`。本地账号登录不会建立 Zeus 会话。
+- 两站发起统一退出都能结束本站与 Zeus 会话，原站身份接口返回 401。该环境未登记后端登出通知，另一站已建立会话仍返回 200。共享设备需分别退出。
+- 20 环境没有配置 Ark 的用户准入名单。普通 Zeus 账号仍能直接进入全库台账。扩大开放前先限制客户端或启用 `ARK_OIDC_ALLOWED_SUBJECTS`，并复核未授权账号。
 
 ### 5.6 回归与门禁
 

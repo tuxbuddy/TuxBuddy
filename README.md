@@ -45,7 +45,7 @@ TuxBuddy 是 AI 原生的 **Linux 系统可观测与故障诊断生态**：eBPF 
 
 Manage owns host operations, alert rules, notifications and incident handling. [Ark](docs/specs/2026-12-19-cmdb-ark-design.md) is the independently deployed CMDB in `tuxbuddy/ark`. It syncs hosts and environments from Manage. Users can view authorized ownership details and recent configuration changes in Manage.
 
-Manage 负责主机管理、告警通知与处置。[Ark](docs/specs/2026-12-19-cmdb-ark-design.md) 是 TuxBuddy 组织内独立部署的轻量 CMDB，同步 Manage 主机与环境。启用后可在主机和告警中查看归属与变更。两者可分别接入 Zeus 登录。
+Manage 负责主机管理、告警通知与处置。[Ark](docs/specs/2026-12-19-cmdb-ark-design.md) 是 TuxBuddy 组织内独立部署的轻量 CMDB，同步 Manage 主机与环境。启用后可在主机和告警中查看归属与变更。两者可共用 [Zeus 单点登录](docs/specs/2026-12-18-zeus-oidc-rollout-runbook.md)，各自管理会话和权限。
 
 ## Roadmap
 
