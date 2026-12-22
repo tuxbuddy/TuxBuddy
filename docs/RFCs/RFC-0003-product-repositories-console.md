@@ -86,8 +86,9 @@ deploy/
 | 交付仓合并 | [迁入独立 AI](https://github.com/tuxbuddy/deploy/commit/b4d00f5)，[更新仓库入口](https://github.com/tuxbuddy/deploy/commit/a602d44) | 原仓 ID 保持不变，旧 Git 地址和新地址读取同一主分支。安装和部署示例已切换，镜像命名与原 Manage Chart 名保持不变 |
 | AI 安装与恢复 | [独立 CI](https://github.com/tuxbuddy/deploy/actions/runs/50809625993) 覆盖 Compose、Helm、安装器、产品站和恢复演练 | 两个测试卷分别恢复到新空卷，另验 SQLite 完整性。隔离 Compose 实测三个服务启动和强制重建，未接生产模型或远程执行目标 |
 | 控制台 | [任务导航和归属视图](https://github.com/tuxbuddy/manage-frontend/commit/945c543)，[OIDC 默认入口](https://github.com/tuxbuddy/manage-service/commit/8c82258) | 浏览器以模拟账号检查旧链接、部门切换、归属受限和停用。首轮试用集群只更新了前端，核对静态资源和登录跳转。旧环境有显式 OIDC 落地路径时由管理员决定是否调整 |
-| 部门授权与退出 | [Manage 前端](https://github.com/tuxbuddy/manage-frontend/commit/0a7775f)、[后端](https://github.com/tuxbuddy/manage-service/commit/1cb3342)、[Ark](https://github.com/tuxbuddy/ark/commit/cec2049) | [20 环境](https://github.com/tuxbuddy/deploy/blob/main/docs/20-zeus-sso.md)已验证双向登录、授权变更即时生效及统一退出，保留另一浏览器的会话 |
+| 部门授权与退出 | [Manage 前端](https://github.com/tuxbuddy/manage-frontend/commit/a5b328c)、[后端](https://github.com/tuxbuddy/manage-service/commit/1cb3342)、[Ark](https://github.com/tuxbuddy/ark/commit/cec2049) | [20 环境](https://github.com/tuxbuddy/deploy/blob/main/docs/20-zeus-sso.md)已验证双向登录、授权变更即时生效及统一退出，保留另一浏览器的会话 |
 | 业务归属 | [归属筛选与主机分页](https://github.com/tuxbuddy/manage-frontend/commit/d36b82f) | 20 环境的 7 台实机均关联环境、演示应用和负责人，资料待确认、同步待处理及受限或不可用均为 0。另用 51 台模拟主机验证翻页、失败重试和停用降级 |
+| 控制台诊断 | [发布包检查](https://github.com/tuxbuddy/manage-frontend/blob/a5b328c/scripts/e2e/release.mjs) | 通过 Manage 代理 `/api/v2/ai/`。提问时复核当前主机归属，切换部门后丢弃旧上下文。20 环境使用实机数据和本机模拟回复验收，未接外部模型 |
 | 官网与指南 | [分场景入口](https://github.com/tuxbuddy/tuxbuddy.github.io/commit/c459440)，[旧版页面转向](https://github.com/tuxbuddy/tuxbuddy.github.io/commit/c1af030) | 保留 37 个旧文档页面，浏览器跳转保留路径、查询参数和锚点。Web 应用继续使用 `#/manage/*` |
 | 私有旧仓 | 主分支 `a20be60` 已增加迁移说明，原版基线 `74733ec` 仍可检出 | 旧仓只读归档，保留提交、分支和原账号读取权限。安装入口至少保留一个兼容发行周期，未安排删除 |
 

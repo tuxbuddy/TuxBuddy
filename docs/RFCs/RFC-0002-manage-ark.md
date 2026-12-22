@@ -33,11 +33,13 @@ Ark v0.2.0（`c815e9e`）、manage-service（`09b4330`）和 manage-frontend（`
 
 同日将前端升级到 [`d36b82f`](https://github.com/tuxbuddy/manage-frontend/commit/d36b82f)。「业务归属」按当前页筛选。已关联但缺少应用、主机负责人或某个应用负责人的主机计入资料待确认，同一台只计一次。等待同步、过期、受限和查询失败分开展示。当时 7 台均待确认应用和主机负责人。翻页、局部刷新及失败重试已回归，手机端可直接查看摘要。
 
-现在使用 [manage-service 1cb3342](https://github.com/tuxbuddy/manage-service/commit/1cb3342)、[Ark cec2049](https://github.com/tuxbuddy/ark/commit/cec2049) 和 [manage-frontend 0a7775f](https://github.com/tuxbuddy/manage-frontend/commit/0a7775f)。在 20 环境实测，未绑定或无部门账号不能读取台账，普通成员可读 7 台主机，部门管理员可以打开编辑器。降级、移除成员或停用账号在下一次请求生效。两站分别发起「统一退出」后，两端旧会话均返回 401，其他浏览器及口令会话保留。
+现在使用 [manage-service 1cb3342](https://github.com/tuxbuddy/manage-service/commit/1cb3342)、[Ark cec2049](https://github.com/tuxbuddy/ark/commit/cec2049) 和 [manage-frontend a5b328c](https://github.com/tuxbuddy/manage-frontend/commit/a5b328c)。在 20 环境实测，未绑定或无部门账号不能读取台账，普通成员可读 7 台主机，部门管理员可以打开编辑器。降级、移除成员或停用账号在下一次请求生效。两站分别发起「统一退出」后，两端旧会话均返回 401，其他浏览器及口令会话保留。
 
 #### 双部门验收数据
 
 保留 7 台真实采集主机，全部归平台运维部的 `k3s20`。3 台关联集群监控，4 台关联边缘采集。每个应用和每台主机都关联演示负责人。「业务归属」显示 7 台已关联，资料待确认、同步待处理、受限或不可用均为 0。应用研发部有独立环境、应用和负责人，未添加模拟主机。这些标有「演示」的关系仅供试用，实际负责人仍需业务方核实。
+
+从 Manage 的资产摘要进入诊断时，发送前再次读取当前部门内可见的归属，只附上主机引用、环境、应用名、同步时间及可见的变更摘要。联系人和备注不随摘要发送。20 环境已通过实机与本机模拟响应复核部门切换，未调用外部模型。
 
 在相同 Zeus 身份下切换部门，运维部管理员在研发部只有成员权限。其余三个身份分别验证研发部管理、运维部只读、无部门拒绝。未授予全局管理权限。主机反向摘要只启用已有主机的部门 1，授权列表独立覆盖两个部门。
 
