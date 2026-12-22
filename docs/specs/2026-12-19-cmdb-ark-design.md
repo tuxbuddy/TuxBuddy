@@ -1,7 +1,7 @@
 # Ark 轻量 CMDB 设计与实施基线
 
-- 初稿日期为 2026-12-19，2026-12-22 按 Ark v0.3.0 之后的双向登录与准入功能更新。
-- 本文记录已实现的独立服务。[RFC-0002](../RFCs/RFC-0002-manage-ark.md) 记录单部门试运行、接口约定及后续计划。
+- 初稿日期为 2026-12-19，2026-12-22 更新 Manage 部门授权、双向登录与统一退出。
+- 本文记录已实现的独立服务。[RFC-0002](../RFCs/RFC-0002-manage-ark.md) 记录单部门试运行、双部门验收、接口约定及后续计划。
 - 相关文档包括[组织架构](../ARCHITECTURE.md)、[资源契约](./resource-contract.md)和 [Zeus 接入设计](./2026-12-18-zeus-oidc-integration-design.md)。
 
 ## 1. 产品与仓库
@@ -56,11 +56,13 @@ Ark 用 `read` 范围的服务账号，通过 `X-API-Key` 请求 `GET /api/v1/ag
 | 查看属性、双向关系与最近 100 条变更 | `GET /api/v1/cis/{id}`，拓扑使用 Ark 自己的 CI 编号 |
 | 新建手工项、修改资产 | `POST /api/v1/cis`、`PUT /api/v1/cis/{id}`。主机只能由同步创建 |
 | 添加、解除归属 | `POST /api/v1/cis/{id}/relations`、`DELETE /api/v1/cis/{id}/relations/{rel_id}` |
-| 追溯全库变更 | `GET /api/v1/changes` |
+| 按当前可见范围追溯变更 | `GET /api/v1/changes` |
 | 查同步摘要、手动同步 | `GET /api/v1/sync`、`POST /api/v1/sync` |
 | 查看和撤回同步批次 | `GET /api/v1/sync/batches`、`POST /api/v1/sync/batches/{id}/revert`。按时间倒序撤回最近一次未撤回的托管关系变动，保留人工关系和历史 |
 
-**权限限制**　Ark v0.3.0 独立控制台所有登录用户都能读写全库。Zeus 控制谁能进入应用，Manage 的项目角色只在 Manage 生效。采集凭据只用于从 Manage 读取，不能授予用户访问 Ark 的权利。应在 Zeus 限制客户端，或使用 `ARK_OIDC_ALLOWED_SUBJECTS` 按用户编号限制全库维护人员。仅隐藏 Manage 的入口无法阻止直接访问。内部接口 `POST /internal/v1/asset-context/batch` 使用独立令牌、来源和部门白名单。manage-service 先校验当前用户和主机权限，Ark 再匹配编号、UUID 和环境，限同部门已确认关系。近期变更仅返回当前部门内最多三条允许展示的类型和时间。
+**组合部署**　Ark 设置 `ARK_AUTHORIZATION=manage`。用同一 Zeus 身份先登录 Manage，由管理员分配部门。Ark 逐次调用 `POST /internal/v1/ark/access`，按 `iss + sub` 获取已授权部门、角色和当前主机与环境键。`X-Ark-Project` 可选择其中一个部门。成员只读，部门管理员可维护本部门资产和关系。超级管理员可选择全库执行同步和撤回。列表、总数、详情、关系两端和历史按当前可见范围过滤。未能安全标注部门的变更只在全库展示。详见 [RFC-0002](../RFCs/RFC-0002-manage-ark.md)。
+
+**独立部署**　未启用部门授权时，准入用户仍可维护全库。请限制 Zeus 客户端，必要时再指定 `ARK_OIDC_ALLOWED_SUBJECTS`。采集 API Key、归属摘要 `ARK_CONTEXT_TOKEN`、授权查询 `ARK_ACCESS_TOKEN` 及退出密钥 `ARK_LOGOUT_KEY` 分别生成和保管。`POST /internal/v1/asset-context/batch` 的来源、部门白名单和资源校验保持独立。
 
 ## 5. 部署与验收
 
@@ -68,8 +70,8 @@ Ark 用 `read` 范围的服务账号，通过 `X-API-Key` 请求 `GET /api/v1/ag
 
 - **已核对**　K3s 上的 7 台主机均沿用原 CI，新增 1 个环境和 7 条环境关系。Manage 列表、详情和手动选择 AI 附件已核对，未登录的业务请求返回 401，授权请求到达 Zeus 登录页。
 - **第二轮验收**　已核对 Zeus 普通账号回调、本地退出、跨部门隔离、同步撤回和停用降级。见 [RFC-0002 验收记录](../RFCs/RFC-0002-manage-ark.md)。第二轮未覆盖跨应用会话吊销。
-- **双向登录**　[20 环境](https://github.com/tuxbuddy/deploy/blob/main/docs/20-zeus-sso.md) 上的 Ark `c15748c` 和 Manage 前端 `3eedc0f` 复用了同一 Zeus 会话。两个应用各自换票，进入另一站无需再次输入口令。Manage 只向超管显示台账入口，Ark 提供返回控制台的链接。未分配部门的用户在 Manage 看不到部门数据，但现网未启用 Ark 用户名单，可直接进入 Ark。两站的统一退出分别通过，另一站已建立的会话仍有效。
-- **归属查询**　前端 `d36b82f` 继续使用部门内按页批查的接口。桌面和手机都能筛选待确认、同步待处理及受限或不可用的主机。测试环境用 51 台模拟主机核对请求页码和批次，20 环境现场检查 7 台真实主机。
+- **部门与退出验收**　[20 环境](https://github.com/tuxbuddy/deploy/blob/main/docs/20-zeus-sso.md) 已验证无部门拒绝、成员只读、管理员编辑、角色降级、撤销和停用。Manage 与 Ark 各自换票。从任一站发起统一退出并完成浏览器跳转后，两端旧会话均返回 401。其他浏览器保留登录，直接在 Zeus 退出仍依赖后端通知。
+- **归属查询**　前端 `d36b82f` 继续使用部门内按页批查的接口。桌面和手机都能筛选待确认、同步待处理及受限或不可用的主机。测试环境用 51 台模拟主机核对请求页码和批次，20 环境现场检查 7 台真实主机。补齐演示应用和负责人后 7 台均已关联。第二部门只有联调环境和演示资产，未复制主机。
 - **回归场景**　在隔离库测试重复同步、改名、保留手工备注、环检测、关系增删日志、分页失败和只更新心跳。避免在真实台账创建演示数据。
 
 ## 6. 范围与取舍

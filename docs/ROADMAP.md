@@ -18,7 +18,7 @@
 
 三条产品线：**Manage**（集中式系统观测与运维，manage / manage-service / manage-agent / manage-frontend）· **System Monitor**（独立深度系统诊断工具）· **TuxBuddy AI**（智能系统诊断助手）。三者可独立使用，也可组合使用。
 
-**可选协作服务**　[Ark](https://github.com/tuxbuddy/ark) 独立发布。已验证环境同步、主机归属查询、批次撤回、普通成员权限和跨部门移动。告警通知和处置由 Manage 负责。真实模型调用和跨应用会话吊销仍待验证，见 [RFC-0002](./RFCs/RFC-0002-manage-ark.md)。
+**可选协作服务**　[Ark](https://github.com/tuxbuddy/ark) 独立发布。已验证环境同步、主机归属查询、批次撤回、普通成员权限和跨部门移动。告警通知和处置由 Manage 负责。已验证 Ark 按 Manage 部门授权和两个发起方向的统一退出。真实模型调用及直接在 Zeus 退出后的后端通知仍待验证，见 [RFC-0002](./RFCs/RFC-0002-manage-ark.md)。
 
 ## v0.2 内核观测基础
 

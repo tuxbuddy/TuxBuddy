@@ -1,6 +1,6 @@
 # TuxBuddy 组织架构（ARCHITECTURE）
 
-> 状态：生效中 · 2026-12-21 核对 Deploy 交付、控制台导航、Ark 定位、告警职责与 Agent 通道。RFC-0002 已有单部门试运行，其余组件沿用 2026-12-13 的核对结果。
+> 状态：生效中 · 2026-12-21 核对 Deploy 交付、控制台导航、Ark 定位、告警职责与 Agent 通道。2026-12-22 按 RFC-0002 完成两部门权限切换及双向退出验收，其余组件沿用 2026-12-13 的核对结果。
 
 TuxBuddy 是 **AI-Native Linux 系统可观测与故障诊断生态**（AI-Native Linux System Observability & Diagnostics Ecosystem）。Linux 是核心 · eBPF 是技术壁垒 · Kubernetes 是观测场景 · AI 是诊断与分析能力的放大器。本文给出组织级架构：五平面职责边界、组件地图、产品边界、关键不变量与"不重复建设"清单。端到端业务视角见 [closed-loop.md](./closed-loop.md)，契约规范见 [specs/](./specs/)。
 
@@ -63,7 +63,7 @@ TuxBuddy 是 **AI-Native Linux 系统可观测与故障诊断生态**（AI-Nativ
 
 **跨项目协作**　Manage 管主机、项目权限、告警通知和运维操作，Ark 管业务归属，Zeus 提供统一登录。[RFC-0002](./RFCs/RFC-0002-manage-ark.md) 给出了项目关系图、数据归属、权限约束和上线顺序。Manage 的主机列表、详情和告警按当前用户权限查询 Ark 归属。用户可在提问时带入可见的诊断信息。
 
-[安装与仓库分工](./RFCs/RFC-0003-product-repositories-console.md)保留了 Manage 和 AI 的独立运行方式。只使用 AI 时，从 [deploy/ai](https://github.com/tuxbuddy/deploy/tree/main/ai) 安装，不需要 Manage 凭据。Manage 的主机和告警页按部门读取 Ark 摘要，Ark 单独控制全库维护权限。[单点登录](./specs/2026-12-18-zeus-oidc-rollout-runbook.md)复用 Zeus 的身份会话。两站交换授权码时各自使用独立客户端，不传递浏览器令牌或项目权限。
+[安装与仓库分工](./RFCs/RFC-0003-product-repositories-console.md)保留了 Manage 和 AI 的独立运行方式。只使用 AI 时，从 [deploy/ai](https://github.com/tuxbuddy/deploy/tree/main/ai) 安装，不需要 Manage 凭据。Manage 的主机和告警页按部门读取 Ark 摘要，启用 Manage 授权后，Ark 对每次台账操作核对当前部门、角色与可见资源。[单点登录](./specs/2026-12-18-zeus-oidc-rollout-runbook.md)复用 Zeus 的身份会话。两站交换授权码时各自使用独立客户端，同浏览器统一退出经 Zeus 回调和对端一次性票据完成。
 
 ## 3. 平面职责边界
 
@@ -112,7 +112,7 @@ TuxBuddy 是 **AI-Native Linux 系统可观测与故障诊断生态**（AI-Nativ
 
 | 能力 | 复用对象 | 说明 |
 | --- | --- | --- |
-| 登录和项目授权 | Zeus 提供可选 OIDC 登录，manage-service 管理用户、项目成员和角色 | 各应用独立维护会话和授权，Ark 权限不会随登录自动继承 |
+| 登录和项目授权 | Zeus 提供可选 OIDC 登录，manage-service 管理用户、项目成员和角色 | 两站独立维护会话，Ark 可按 Manage 实时部门角色授权。首次登录不自动授予部门权限 |
 | Agent Harness（会话/流式/工具编排/取消） | goagent-kernel / goagent-runtime | ai-agent#1 与 ai-service#3 收敛方向；业务仓不自研 Agent Loop |
 | 工作流引擎 | Task Domain（manage-service#3）+ ai-service 编排 | 先以统一任务状态机与诊断编排满足需求 |
 | 告警与处置 | manage-service 评估规则、记录告警、发送通知，manage-frontend 提供告警中心 | 值班人在 Manage 确认、关闭告警和查看诊断证据。Ark 仅提供资产信息 |

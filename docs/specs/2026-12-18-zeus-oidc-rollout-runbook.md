@@ -9,7 +9,7 @@
 
 1. **统一 issuer**　Manage、Ark 和 Zeus 使用各自的 HTTPS 域名。两个应用配置完全相同的 Zeus `issuer`，浏览器和后端均需信任证书。每个客户端只登记本站回调，保留对外协议、域名和端口。Zeus 通过 `netguard` 拒绝向私网和回环地址投递后端登出通知。未登记或无法投递时，另一应用已建立的会话不会立即失效。
 2. **secret 不落 git**：`client_secret` 用 `openssl rand -hex 32` 生成，只进部署 Secret / 配置中心；仓库里的 `CHANGE_ME_*` 只是占位。
-3. **前端构建**　manage-frontend 的发布构建使用 `VITE_AUTH_MODE=cookie`。按需配置 `VITE_ARK_CONSOLE_ORIGIN` 为 Ark 的 HTTPS 源。仅在当前入口启用 OIDC 且用户为 Manage 超管时展示「Ark CMDB」。该按钮打开 `/#/sso/redirect`，不传递主机编号或浏览器凭据。
+3. **前端构建**　manage-frontend 发布构建使用 `VITE_AUTH_MODE=cookie`。设置 `VITE_ARK_CONSOLE_ORIGIN` 为 Ark 的公开 HTTPS 源后，启用 SSO 的站点为部门成员、管理员和超管展示「Ark CMDB」。先验证 Ark 已开启部门授权。
 4. **manage-service 会话模式**：`auth.cookie.enabled=true`；关闭时 OIDC 会自动停用（`status.enabled=false`）并打印配置告警。
 5. **PKCE**　两个客户端都使用授权码和 PKCE S256。启用 `sso.oidc.require_pkce` 时均不加入豁免清单。
 6. **反向代理**　入口代理应覆盖外部传入的转发头。TLS 在可信 Ingress 终止时，前端 Nginx 用 `proxy_set_header Host $http_host` 保留非默认端口，透传 `X-Forwarded-Proto`，缺失时回退到 `$scheme`。否则回调源校验或 Secure Cookie 可能失败。访问日志中只保留请求方法、路径和协议，去掉查询串与来源页。
@@ -92,7 +92,7 @@ auth:
 
 ### 2.2 Ark（独立部署时）
 
-使用 `tuxbuddy/ark` 的 `README.md`、`configs/example.env` 和 `docs/kubernetes.md`。每个环境分配独立的机密客户端。Ark 登录用户可以维护全库，须单独限制维护人员。Manage 归属查询另用专用令牌，与 Zeus 会话分开验证。
+每个环境为 Ark 分配独立机密客户端，按 [Ark 部署说明](https://github.com/tuxbuddy/ark/blob/main/docs/kubernetes.md) 和 [20 环境样例](https://github.com/tuxbuddy/deploy/blob/main/docs/20-zeus-sso.md) 设置。独立模式下准入用户可以维护全库。组合部署时应启用 Manage 部门授权。
 
 | 登记项 | 示例或要求 |
 | --- | --- |
@@ -101,7 +101,11 @@ auth:
 | `backchannel_logout_uris` | 仅在 Zeus 能投递并信任目标证书时登记 `https://ark.example.org/api/v1/auth/oidc/backchannel-logout` |
 | 应用配置 | `ARK_OIDC_ISSUER`、`ARK_OIDC_CLIENT_ID`、`ARK_OIDC_CLIENT_SECRET`，授权码与 PKCE S256 |
 | `ARK_MANAGE_CONSOLE_ORIGIN` | Manage 的 HTTPS 源，配置后顶栏「控制台」打开 `/#/manage/sso/redirect` |
-| `ARK_OIDC_ALLOWED_SUBJECTS` | 可选的 Zeus `sub` 列表，多个值用逗号分隔。登录和已有会话都检查。未设置时只依赖 Zeus 客户端准入 |
+| `ARK_OIDC_ALLOWED_SUBJECTS` | 可选的 Zeus `sub` 准入名单。登录和已有会话均检查，再校验部门权限 |
+| `ARK_AUTHORIZATION=manage` | Ark 使用 `ARK_MANAGE_URL` 查询部门授权，`ARK_MANAGE_SOURCE` 与 Manage 的 `ARK_CONTEXT_SOURCE` 一致 |
+| `ARK_ACCESS_TOKEN` | 两端注入同一个独立的高强度随机凭据，至少 32 字节。仅服务间使用 |
+| `ARK_LOGOUT_KEY` | 两端另外注入同一个随机密钥，至少 32 字节。与授权、采集、摘要及客户端密钥分开 |
+| `ARK_CONSOLE_ORIGIN` | 在 manage-service 设置 Ark 公开 HTTPS 源，用于固定退出跳转 |
 
 Manage 的只读采集凭据 `ARK_MANAGE_API_KEY` 与 OIDC 客户端密钥分别配置。Ark 的发布与回退按本仓镜像版本执行。下文 §3–4 的数据库迁移和控制台构建只针对 Manage。
 
@@ -122,8 +126,8 @@ Manage 的只读采集凭据 `ARK_MANAGE_API_KEY` 与 OIDC 客户端密钥分别
 1. zeus：加客户端条目 → `make check-config check-helm check-onboard` → `rollout restart deploy/sso`。
 2. manage-service 先发布**兼容后端**（新表/迁移/新端点，OIDC 开关暂不打开；`cookie.enabled=true` 对现有 storage 客户端无破坏）。
    - 带 `AUTH_OIDC_ISSUER_URL` 执行迁移并核对 §3 查询。
-3. manage-frontend 以 `VITE_AUTH_MODE=cookie` 构建发布（release 构建默认）；确认本地账号登录/登出、`/api/v1/auth/me` 正常。
-4. 注入 Manage 的客户端密钥，打开 `AUTH_OIDC_ENABLED=true` 并滚动重启。
+3. 注入 Manage 客户端和服务间凭据，开启 `AUTH_OIDC_ENABLED=true` 后滚动发布。检查 HTTPS 登录、口令登录和 `/api/v1/auth/me`。
+4. 备份 Ark，发布支持 `ARK_AUTHORIZATION=manage` 和一次性退出的后端。用无部门账号直达台账必须被拒绝。再构建并发布带入口的 manage-frontend。
 5. 按 §5 验收；不通过时按 §6 回滚 OIDC 开关。
 
 ## 5. 验收清单
@@ -153,7 +157,7 @@ Manage 的只读采集凭据 `ARK_MANAGE_API_KEY` 与 OIDC 客户端密钥分别
 ### 5.4 登出与 back-channel
 
 - manage 本地登出：`POST /api/v1/auth/logout` 后旧 Cookie 立即 401。
-- manage「退出统一身份」：`GET /api/v1/auth/oidc/logout` 先清本地会话并 302 zeus endsession（`post_logout_redirect_uri` 为无 fragment 的 `/api/v1/auth/oidc/logout/callback`，带 `state`）；zeus 回跳后校验 logout state → 302 `/#/manage/login`。
+- 从 Manage 发起「统一退出」。应经过 `/api/v1/auth/oidc/logout`、Zeus、本站回调，再按配置访问对端 `/api/v1/auth/oidc/logout/peer`。手工回调、缺失或过期状态不得清除新会话。
 - zeus 侧登出通知 back-channel：
   - 仅对应 `sid` 的 OIDC 会话及其 JWT 失效；同用户其他设备 OIDC 会话与本地口令会话仍有效（直到各自 TTL/登出）。
   - 缺 `sid` 的 logout token 按 `(iss, sub)` 降级仅吊销该用户 OIDC 会话；非法 token（错 `typ`/`aud`/`iss`/过期/含 `nonce`/缺 `jti`/缺 `events`）返回 401 且无副作用；同 `jti` 重放幂等。模拟数据库写入失败时应收到失败响应，恢复后重试同一有效通知，确认目标会话失效。
@@ -165,11 +169,11 @@ Manage 的只读采集凭据 `ARK_MANAGE_API_KEY` 与 OIDC 客户端密钥分别
 ### 5.5 Ark 与 Manage 双向验收
 
 - 未登录访问 `GET /api/v1/cis` 应返回 401。发起登录会跳转 Zeus，继续使用有权维护台账的账号完成登录，核对回调、会话和主机数量。
-- 退出 Ark 后确认本地会话失效。只有已登记并成功收到后端登出通知时，才能认定跨应用登出已生效。
+- 通过同一 Zeus 身份先登录 Manage。无部门时 Ark 显示授权提示，业务请求返回 403。授予成员角色后可查看本部门，部门管理员可维护本部门。核对跨部门详情 404 和降级、停用效果。
 - 分别从两站开始，使用两个全新的浏览器上下文。每轮只输入一次 Zeus 口令，再访问另一站。验证两个 `/api/v1/auth/me` 返回同一用户对应的身份，两站各有独立的 HttpOnly、Secure、SameSite=Lax 会话，浏览器存储中没有登录令牌。
 - 2026-12-22 在 [20 环境](https://github.com/tuxbuddy/deploy/blob/main/docs/20-zeus-sso.md) 实测两方向均通过。Manage 保留合法的业务归属深链，未分配部门的用户可登录但无部门数据。管理员在归属页面核对到 7 台主机均关联 `k3s20`。本地账号登录不会建立 Zeus 会话。
-- 两站发起统一退出都能结束本站与 Zeus 会话，原站身份接口返回 401。该环境未登记后端登出通知，另一站已建立会话仍返回 200。共享设备需分别退出。
-- 20 环境没有配置 Ark 的用户准入名单。普通 Zeus 账号仍能直接进入全库台账。扩大开放前先限制客户端或启用 `ARK_OIDC_ALLOWED_SUBJECTS`，并复核未授权账号。
+- 20 环境从两站分别点「统一退出」，完成跳转后旧 Cookie 访问两端身份接口均返回 401。Zeus 再次要求登录，另一浏览器仍可使用。中途关闭页面或直接在 Zeus 退出时，未登记的后端通知无法补偿。
+- 20 环境已启用 `ARK_AUTHORIZATION=manage`，未额外设置 `ARK_OIDC_ALLOWED_SUBJECTS`。未绑定、停用和未加入部门的账号不能读取台账。只有 Manage 超级管理员可以在全部部门视图维护全库。
 
 ### 5.6 回归与门禁
 
@@ -179,9 +183,9 @@ Manage 的只读采集凭据 `ARK_MANAGE_API_KEY` 与 OIDC 客户端密钥分别
 
 ## 6. Manage 回滚
 
-1. **关闭 OIDC 入口**：manage 设 `AUTH_OIDC_ENABLED=false`（或撤销 env/ConfigMap 覆盖并 `rollout restart`）。
+1. 回退 Manage 授权接口或关闭 `AUTH_OIDC_ENABLED` 会影响 Ark 的权限查询。先确认本地管理员可用，并将变更窗口通知使用者。
 2. **前端**：如需回到旧行为，用 `VITE_AUTH_MODE=storage` 重新构建部署（cookie 会话与 local token 由后端同时签发，向后兼容）。
-3. 如需在 Zeus 停用 Manage，只处理对应环境的 Manage 客户端。保持 Ark 客户端配置和会话独立。
+3. 若 Ark 回退到不支持部门授权的版本，先在 Zeus 限制客户端准入或暂停台账入口。保留原有数据和无关客户端。
 4. 回滚 Manage 程序版本时保留已新增的表、列和索引。
 5. **备注**：回滚到不识别 DB 会话的旧版 manage-service 后，现有 Cookie 会话全部失效，用户需重新登录；这是预期行为。
 

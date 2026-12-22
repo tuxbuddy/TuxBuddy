@@ -9,7 +9,7 @@
 
 1. `manage` 原仓已改名为 **`tuxbuddy/deploy`**，保留历史、既有 Manage 部署路径和产品名。由它交付 Manage 基础套件、可选的 Ark 接入和 AI 独立套件。独立 AI 安装无需拉起 Manage。
 2. 独立 AI 的交付入口已迁入 [deploy/ai](https://github.com/tuxbuddy/deploy/tree/main/ai)。组织现有 10 个活跃仓和 1 个私有只读归档仓。`ai-service` 与 `ai-agent` 继续独立开发和发版。
-3. 日常运维从 **TuxBuddy 控制台** 进入。主机资产、告警、业务归属和诊断共享部门上下文。全库维护人员使用 **Ark CMDB**。终端用户和单机排障用户仍可直接使用 TuxBuddy AI 和 System Monitor。
+3. 日常运维从 **TuxBuddy 控制台** 进入。主机资产、告警、业务归属和诊断共享部门上下文。部门成员使用 **Ark CMDB** 查阅台账，管理员在授权范围内维护资产。终端用户和单机排障用户仍可直接使用 TuxBuddy AI 和 System Monitor。
 
 **当前入口**　[安装与升级](https://tuxbuddy.github.io/deploy/) · [独立 AI](https://github.com/tuxbuddy/deploy/tree/main/ai) · [控制台指南](https://tuxbuddy.github.io/deploy/user-guide/) · [Ark CMDB](https://github.com/tuxbuddy/ark)。Ark 已公开，访问运行中的资产仍需登录和授权。
 
@@ -76,7 +76,7 @@ deploy/
 - **兼容已有习惯**　旧 `dashboard` 与 `/overview/dashboard` 保持主机列表语义，重定向到 `instances` 并保留合法部门和筛选。普通登录、OIDC、点击 Logo、部门切换与旧书签分别回归。顶栏显示当前部门，切换后清空旧主机、抽屉、告警与 AI 附件，服务端重新验权。登录已有合法回跳地址时优先返回原页面。
 - **从告警找人**　点击告警进入详情，展示当前归属和最近配置变更。进入主机详情后仍保留部门和来源告警。提问前重新读取授权摘要，用户可移除 AI 附件。负责人和联系方式不进入附件。
 - **从主机补归属**　示例「已匹配环境，应用待确认，主机负责人待确认」。缺少业务关系与同步失败分开。部门内先按当前页展示，只有后端支持带权限的全量统计后才展示总数或全局筛选；原有「未归属」口径不变。停用时隐藏归属视图，过期和无权时清空敏感内容。
-- **Ark 维护端**　保留资产台账、关系拓扑、变更记录和同步批次。由 Manage 导入的集群标明「来源环境」，手工集群单独标记。Manage 普通用户只看部门摘要，超管可从顶栏发起 Ark 登录。Ark 顶栏支持返回 Manage。两站使用同一 Zeus issuer，各自控制准入。全库维护人员应另行限制。只有 Ark 自行校验访问者和目标 CI 后才考虑详情直达，主机编号不能当作 CI 编号。
+- **Ark 台账**　保留资产台账、关系拓扑、变更记录和同步批次。已授权用户从 Manage 顶栏带当前部门进入，Ark 可返回控制台。组合部署下每次操作实时核对 Manage 的部门角色。成员只读，部门管理员在当前范围维护，超级管理员可进入全库执行同步和撤回。两站使用独立客户端和 Cookie，支持同一浏览器统一退出。
 - **实现位置**　沿用现有 `src/manage/nav.ts` 驱动侧栏、面包屑和权限过滤，视图切换按 path 与 query 判定。同步更新 `nav.test.ts`、`router/index.js`、`projectScope.ts`、`oidc.ts` 和壳层。软件仓库仍归系统管理，用户管理和操作记录仍仅超管可见。沿用 Vue 3、Element Plus，聊天控件按需加载。Ark 共用术语、状态和样式规范，保留 Go 内嵌交付。
 
 ## 四、迁移与验证记录
@@ -86,8 +86,8 @@ deploy/
 | 交付仓合并 | [迁入独立 AI](https://github.com/tuxbuddy/deploy/commit/b4d00f5)，[更新仓库入口](https://github.com/tuxbuddy/deploy/commit/a602d44) | 原仓 ID 保持不变，旧 Git 地址和新地址读取同一主分支。安装和部署示例已切换，镜像命名与原 Manage Chart 名保持不变 |
 | AI 安装与恢复 | [独立 CI](https://github.com/tuxbuddy/deploy/actions/runs/50809625993) 覆盖 Compose、Helm、安装器、产品站和恢复演练 | 两个测试卷分别恢复到新空卷，另验 SQLite 完整性。隔离 Compose 实测三个服务启动和强制重建，未接生产模型或远程执行目标 |
 | 控制台 | [任务导航和归属视图](https://github.com/tuxbuddy/manage-frontend/commit/945c543)，[OIDC 默认入口](https://github.com/tuxbuddy/manage-service/commit/8c82258) | 浏览器以模拟账号检查旧链接、部门切换、归属受限和停用。首轮试用集群只更新了前端，核对静态资源和登录跳转。旧环境有显式 OIDC 落地路径时由管理员决定是否调整 |
-| 双向登录 | [Manage 前端](https://github.com/tuxbuddy/manage-frontend/commit/3eedc0f)、[Ark](https://github.com/tuxbuddy/ark/commit/c15748c)、[20 环境部署](https://github.com/tuxbuddy/deploy/blob/main/docs/20-zeus-sso.md) | 2026-12-22 浏览器双向验证通过，覆盖深链、无部门提示和两站退出。未启用后端登出通知，已建立会话需分别退出。该环境尚未配置 Ark 用户名单 |
-| 业务归属 | [归属筛选与主机分页](https://github.com/tuxbuddy/manage-frontend/commit/d36b82f) | 20 环境实测 7 台均关联环境，7 台资料待确认，未出现同步和访问异常。另用 51 台模拟主机验证翻页、失败重试和停用降级 |
+| 部门授权与退出 | [Manage 前端](https://github.com/tuxbuddy/manage-frontend/commit/0a7775f)、[后端](https://github.com/tuxbuddy/manage-service/commit/1cb3342)、[Ark](https://github.com/tuxbuddy/ark/commit/cec2049) | [20 环境](https://github.com/tuxbuddy/deploy/blob/main/docs/20-zeus-sso.md)已验证双向登录、授权变更即时生效及统一退出，保留另一浏览器的会话 |
+| 业务归属 | [归属筛选与主机分页](https://github.com/tuxbuddy/manage-frontend/commit/d36b82f) | 20 环境的 7 台实机均关联环境、演示应用和负责人，资料待确认、同步待处理及受限或不可用均为 0。另用 51 台模拟主机验证翻页、失败重试和停用降级 |
 | 官网与指南 | [分场景入口](https://github.com/tuxbuddy/tuxbuddy.github.io/commit/c459440)，[旧版页面转向](https://github.com/tuxbuddy/tuxbuddy.github.io/commit/c1af030) | 保留 37 个旧文档页面，浏览器跳转保留路径、查询参数和锚点。Web 应用继续使用 `#/manage/*` |
 | 私有旧仓 | 主分支 `a20be60` 已增加迁移说明，原版基线 `74733ec` 仍可检出 | 旧仓只读归档，保留提交、分支和原账号读取权限。安装入口至少保留一个兼容发行周期，未安排删除 |
 
