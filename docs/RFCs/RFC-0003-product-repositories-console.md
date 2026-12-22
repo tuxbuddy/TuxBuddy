@@ -87,6 +87,7 @@ deploy/
 | AI 安装与恢复 | [独立 CI](https://github.com/tuxbuddy/deploy/actions/runs/50809625993) 覆盖 Compose、Helm、安装器、产品站和恢复演练 | 两个测试卷分别恢复到新空卷，另验 SQLite 完整性。隔离 Compose 实测三个服务启动和强制重建，未接生产模型或远程执行目标 |
 | 控制台 | [任务导航和归属视图](https://github.com/tuxbuddy/manage-frontend/commit/945c543)，[OIDC 默认入口](https://github.com/tuxbuddy/manage-service/commit/8c82258) | 浏览器以模拟账号检查旧链接、部门切换、归属受限和停用。首轮试用集群只更新了前端，核对静态资源和登录跳转。旧环境有显式 OIDC 落地路径时由管理员决定是否调整 |
 | 双向登录 | [Manage 前端](https://github.com/tuxbuddy/manage-frontend/commit/3eedc0f)、[Ark](https://github.com/tuxbuddy/ark/commit/c15748c)、[20 环境部署](https://github.com/tuxbuddy/deploy/blob/main/docs/20-zeus-sso.md) | 2026-12-22 浏览器双向验证通过，覆盖深链、无部门提示和两站退出。未启用后端登出通知，已建立会话需分别退出。该环境尚未配置 Ark 用户名单 |
+| 业务归属 | [归属筛选与主机分页](https://github.com/tuxbuddy/manage-frontend/commit/d36b82f) | 20 环境实测 7 台均关联环境，7 台资料待确认，未出现同步和访问异常。另用 51 台模拟主机验证翻页、失败重试和停用降级 |
 | 官网与指南 | [分场景入口](https://github.com/tuxbuddy/tuxbuddy.github.io/commit/c459440)，[旧版页面转向](https://github.com/tuxbuddy/tuxbuddy.github.io/commit/c1af030) | 保留 37 个旧文档页面，浏览器跳转保留路径、查询参数和锚点。Web 应用继续使用 `#/manage/*` |
 | 私有旧仓 | 主分支 `a20be60` 已增加迁移说明，原版基线 `74733ec` 仍可检出 | 旧仓只读归档，保留提交、分支和原账号读取权限。安装入口至少保留一个兼容发行周期，未安排删除 |
 

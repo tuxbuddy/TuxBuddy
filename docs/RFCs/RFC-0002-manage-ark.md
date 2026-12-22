@@ -31,6 +31,8 @@ Ark v0.2.0（`c815e9e`）、manage-service（`09b4330`）和 manage-frontend（`
 
 [20 环境](https://github.com/tuxbuddy/deploy/blob/main/docs/20-zeus-sso.md) 已部署 Ark `c15748c`、manage-frontend `3eedc0f`，沿用 manage-service `4ab1721`。从两站分别开始登录，每轮只需一次 Zeus 口令。未分配部门的用户在 Manage 看到授权提示，保留原业务归属深链。管理员核对 7 台主机都已关联 `k3s20`。环境关联不代表应用或负责人已经确认。
 
+同日将前端升级到 [`d36b82f`](https://github.com/tuxbuddy/manage-frontend/commit/d36b82f)。「业务归属」按当前页筛选。已关联但缺少应用、主机负责人或某个应用负责人的主机计入资料待确认，同一台只计一次。等待同步、过期、受限和查询失败分开展示。7 台均待确认应用和主机负责人。翻页、局部刷新及失败重试已回归，手机端可直接查看摘要。
+
 两站独立配置访问权限。当前 20 环境没有开启 `ARK_OIDC_ALLOWED_SUBJECTS`，实测普通 Zeus 账号可直接进入台账。Ark 登录后具有全库读写权限，扩展到更多人员前应限制准入。两站分别发起统一退出都能结束本站与 Zeus 会话，另一站已建立会话仍有效。
 
 ## 2. 项目之间怎样协作
