@@ -210,17 +210,13 @@ TuxBuddy 同一份产物常经多个入口访问（节点 IP:port 或统一域�
 
 ### 5.4 登出链
 - 本地退出通过 `POST /api/v1/auth/logout` 吊销数据库会话并清除 Cookie。
-- **统一退出**　Manage 的 OIDC 用户从本站顶层访问 `GET /api/v1/auth/oidc/logout`。Ark 用户发起 `POST /api/v1/auth/logout`，携带 `X-Ark-Request: 1`。两者均先吊销本站对应会话，将随机 state 保存在 HttpOnly Cookie 中，再由浏览器访问 Zeus 的 `end_session_endpoint`。
-  `?client_id=<client_id>&post_logout_redirect_uri=<登出中转端点>&state=<随机>`
+- **统一退出（RP-Initiated Logout 1.0）**　Manage 的 OIDC 用户从本站顶层访问 `GET /api/v1/auth/oidc/logout`。Ark 用户发起 `POST /api/v1/auth/logout`，携带 `X-Ark-Request: 1`。两者均先吊销本站对应会话并清除 Cookie，随后返回自动提交的 **POST 表单页**（Ark 先返回 `next=/api/v1/auth/oidc/logout/start`，由该页渲染表单），向 Zeus `end_session_endpoint` 提交 `id_token_hint`（登录时加密保存在服务端会话 `oidc_id_token`，令牌不下发浏览器）、已登记的 `post_logout_redirect_uri` 与 `state`；旧会话没有保存 id_token 时回退 `client_id`。JWT 不进入 URL。
   - `post_logout_redirect_uri` 必须是无 fragment 的 `<origin>/api/v1/auth/oidc/logout/callback`（由 `AUTH_OIDC_POST_LOGOUT_REDIRECT` 显式配置，缺省从固定回调或白名单入口同源推导；配置含 `#`/`\` 直接拒绝——zeus `ValidRedirect` 不接受 fragment，不能登记 `/#/manage/login`）。过渡期该地址同时加入 zeus 客户端 `redirect_uris`。
-  - Zeus 销毁当前 SSO 会话并返回发起端。发起端验证唯一的 `state` 并消费退出 Cookie。迟到的回调不能删除随后签发的新会话。
-  - 配置 `ARK_LOGOUT_KEY` 后，发起端把绑定 issuer、目标、用户摘要和签发时间的加密票据保存在该 Cookie 中。完成 Zeus 回调后仅重定向到固定对端的 `GET /api/v1/auth/oidc/logout/peer?state=…`。票据限两分钟且只能使用一次，日志省略查询串。
-  - Zeus 给不同客户端的 `sid` 不同。对端收到自己的浏览器 Cookie 后检查相同身份和签发时间，只处理该浏览器在退出前已建立的 OIDC 会话。口令会话、其他设备和后续新登录均保留。最后回到发起端登录页。未配置联动密钥时仅退出本站和 Zeus。
-  - 两个控制台在重新获得焦点和可见期间复核会话，Manage 的状态查询不续期。中止浏览器跳转或直接在 Zeus 退出时，对端需要独立退出或收到可验证的后端通知。
-  - 当前不保存 IdP `id_token`，因此不带 `id_token_hint`；若后续保存 `id_token_hint`，必须按 zeus 对接标准 §4.3 改用 **POST 表单**提交，禁止把 JWT 放进 URL。
+  - Zeus 销毁当前 SSO 会话并向所有参与客户端投递 back-channel logout token，然后回跳发起端。发起端验证按 state 派生的 HttpOnly Cookie（并发退出互不覆盖），迟到的回调不能删除随后签发的新会话。
+  - 两个控制台在重新获得焦点和可见期间复核会话，Manage 的状态查询不续期。
 - **Back-channel（zeus 主动推）**。Manage 将通知 `jti` 去重和数据库会话吊销放在同一事务中。失败时返回错误并回滚，任意副本都能重试同一条有效通知。Manage 在提交成功后更新 JWT 吊销缓存。
   - manage（已落地）：`POST /api/v1/auth/oidc/backchannel-logout`；校验 `typ=logout+jwt`、RS256 签名、`iss`、`aud` 含本 `client_id`、`exp`/`iat`、`events` 含 backchannel-logout、`jti` 非空且跨副本去重（`oidc_logout_jtis` 表，重放幂等无副作用）、`nonce` 必须不存在。吊销按 `sid` 精确匹配 `user_sessions`（`source=oidc AND oidc_issuer=iss AND oidc_sid=sid`）并联动吊销该会话登录时签发的 JWT（`token_jti`）；其他设备 OIDC 会话与本地口令会话保留。仅当 logout token 缺 `sid` 时按 `(iss, sub)` 降级吊销该用户的 OIDC 会话（仍保留本地口令会话）。未知会话幂等成功。
-  - 部署依赖：zeus 的 `backchannel_logout_uris` 要求公网 HTTPS ⇒ TuxBuddy 入口必须 HTTPS 可达（见 §10）。
+  - 部署依赖：两端登记 `backchannel_logout_uris`（`https://<origin>/api/v1/auth/oidc/backchannel-logout`）；zeus 与接入方只能内网互通时开启 zeus `sso.oidc.backchannel_allow_private`（仅放行已登记 HTTPS 通知的私网投递，回环仍拒绝）。
 - 前端 401 兜底不变：会话被 back-channel 吊销后下一次请求 401 → 跳登录页。
 
 ### 5.5 跳转终止态矩阵
@@ -272,7 +268,6 @@ TuxBuddy 同一份产物常经多个入口访问（节点 IP:port 或统一域�
 | `GET /api/v1/auth/oidc/callback` | ✅ 按 state 定位/解封/清除 Cookie → 换票验签（redirect_uri 用 state 内值）→ 按 `(iss, sub)` 映射用户 → DB Cookie 会话（带 OIDC 元数据，写库失败 fail-closed）→ 302 `/#/manage/sso/callback?redirect=<return_to 或 AUTH_OIDC_LOGIN_REDIRECT>`（无 fragment token）；拒绝重复 `state`/`code`；失败 302 `/#/manage/sso/callback?sso_error=<code>`（state 已验真时保留合法 `redirect`）；IdP `error` → `idp_error` |
 | `GET /api/v1/auth/oidc/logout` | ✅ 新增：清本地会话（DB 会话 + Cookie + Bearer）→ 生成 logout state Cookie → 302 zeus `end_session_endpoint`（`client_id` + 无 fragment `post_logout_redirect_uri` + `state`） |
 | `GET /api/v1/auth/oidc/logout/callback` | 核对退出 state 并消费退出 Cookie，根据配置访问 Ark 或回到 Manage 登录页 |
-| `GET /api/v1/auth/oidc/logout/peer` | 接收另一端发起的单次退出，使用本站会话及固定回跳源 |
 | `POST /internal/v1/ark/access` | 仅供 Ark 后端查询已有绑定、部门角色和资源归属 |
 | `POST /api/v1/auth/oidc/backchannel-logout` | ✅ 收紧 `typ=logout+jwt`、`aud` 含本 `client_id`、`iat/exp`、`events`、`jti` 非空 + 跨副本去重（`oidc_logout_jtis`）、禁 `nonce`；按 `sid` 精确吊销 OIDC 会话及其 JWT（缺 sid 时按 `(iss, sub)` 降级，保留本地口令会话） |
 | `internal/conf/config.go` | ✅ 已落地：`AUTH_OIDC_LINK_BY_EMAIL`（缺省 false）、`AUTH_OIDC_POST_LOGOUT_REDIRECT`、`AUTH_OIDC_PUBLIC_ORIGINS`、`AUTH_OIDC_LOGIN_REDIRECT` 缺省 `/manage/workbench`、移除 admin claim |
@@ -323,7 +318,7 @@ TuxBuddy 同一份产物常经多个入口访问（节点 IP:port 或统一域�
 5. **错误路径**：zeus 拒绝（`access_denied`）、state 过期、Provider 不可达、账号禁用、origin 不在白名单 → 对应错误码/400，前端出现可读文案，日志有细节。
 6. **cookie 约束**：`AUTH_OIDC_ENABLED=true` + `AUTH_COOKIE_ENABLED=false` → `status.enabled=false` + 配置错误日志；本地登录正常；manage-frontend 以 `VITE_AUTH_MODE=cookie` 构建。
 7. **身份**：身份主键为 `(iss, sub)`——不同 issuer 下相同 sub 不关联已有账号；首次登录建普通用户；不因 email 相同自动接管已有（尤其超管）账号；不因任何 claim 自动升超管；禁用用户被拒且不被 JIT 重建。
-8. **登出**　从两站各发起一次，核对 state、对端回调、两站旧 Cookie 返回 401 和 Zeus 再次要求登录。验证回放、错位身份和过期票据不能影响新登录、口令账号和其他设备。独立的后端通知仍须验证签名和去重，优先按 `sid` 吊销。
+8. **登出**　从两站各发起一次，核对自动提交表单（id_token_hint 不在 URL）、state 回调与两站旧 Cookie 返回 401、Zeus 再次要求登录。验证 back-channel 通知的签名、去重与按 `sid` 吊销，且不影响新登录、口令账号和其他设备。
 9. **回归**：`go test ./internal/app/auth/... ./internal/transport/http/parity/...`、manage-frontend vitest全绿；组织仓 `python3 scripts/check-docs.py` 通过。
 
 ## 9. 设计决定
@@ -362,7 +357,7 @@ TuxBuddy 同一份产物常经多个入口访问（节点 IP:port 或统一域�
 原应用的界面、会话和测试记录仅供追溯。当前部署以 §1.1 和[上线手册](2026-12-18-zeus-oidc-rollout-runbook.md)为准。
 
 - 登录弹框改为「企业账号登录（SSO）」主入口 + 分隔线「或使用本地账号」+ 本地「登录 / 注册」Tabs（未启用 OIDC 时原样）；点击 SSO 进 `#/sso/redirect?return_to=<当前 console URL>` 全屏发起过渡页（250ms 后跳 IdP，可取消并打开本地登录框）；回调统一落 `#/sso/callback?sso_code=…&return_to=…` 全屏回调页（`POST /api/v1/auth/oidc/exchange` 同源自动携带绑定 Cookie `bianque_oidc_exchange_<hash16>`，一次核销 → 校验当前会话后回 return_to；失败 `?sso_error=<白名单 code>` 展示中文文案与重试/本地登录）；旧 query `?sso_code=` / `?sso_error=` 入口由 `normalizeLegacySsoQuery` 归一为 hash 路由兼容；`logout()` 调 `POST /api/v1/auth/logout` 后再清 localStorage。
-- 口令会话提供「退出登录」。OIDC 会话显示「统一退出」，经 Zeus 回调后可继续处理同浏览器的对端会话，见 `5.4。
+- 口令会话提供「退出登录」。OIDC 会话显示「统一退出」，经 Zeus endsession 回本站登录页，对端会话由 back-channel logout 通知吊销，见 §5.4。
 - **bianque（一次性交换码替代 URL token，已落地）**：
   - 回调验签后通过 `LoginOidc` 签发令牌，生成 60 秒有效的一次性 `sso_code`，跳转到 `/console/#/sso/callback?sso_code=…&return_to=…`。
   - 每个交换码对应独立的 HttpOnly Cookie `bianque_oidc_exchange_<hash16>`，限定在 `/api/v1/auth/oidc/exchange`。服务端校验交换码和浏览器绑定值的哈希，在同一事务中核销并清空暂存的 JWT。滚动升级期间兼容旧版固定名 Cookie。

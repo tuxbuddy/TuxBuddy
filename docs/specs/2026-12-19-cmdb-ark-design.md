@@ -62,7 +62,7 @@ Ark 用 `read` 范围的服务账号，通过 `X-API-Key` 请求 `GET /api/v1/ag
 
 **组合部署**　Ark 设置 `ARK_AUTHORIZATION=manage`。用同一 Zeus 身份先登录 Manage，由管理员分配部门。Ark 逐次调用 `POST /internal/v1/ark/access`，按 `iss + sub` 获取已授权部门、角色和当前主机与环境键。`X-Ark-Project` 可选择其中一个部门。成员只读，部门管理员可维护本部门资产和关系。超级管理员可选择全库执行同步和撤回。列表、总数、详情、关系两端和历史按当前可见范围过滤。未能安全标注部门的变更只在全库展示。详见 [RFC-0002](../RFCs/RFC-0002-manage-ark.md)。
 
-**独立部署**　未启用部门授权时，准入用户仍可维护全库。请限制 Zeus 客户端，必要时再指定 `ARK_OIDC_ALLOWED_SUBJECTS`。采集 API Key、归属摘要 `ARK_CONTEXT_TOKEN`、授权查询 `ARK_ACCESS_TOKEN` 及退出密钥 `ARK_LOGOUT_KEY` 分别生成和保管。`POST /internal/v1/asset-context/batch` 的来源、部门白名单和资源校验保持独立。
+**独立部署**　未启用部门授权时，准入用户仍可维护全库。请限制 Zeus 客户端，必要时再指定 `ARK_OIDC_ALLOWED_SUBJECTS`。采集 API Key、归属摘要 `ARK_CONTEXT_TOKEN`、授权查询 `ARK_ACCESS_TOKEN` 分别生成和保管。`POST /internal/v1/asset-context/batch` 的来源、部门白名单和资源校验保持独立。
 
 ## 5. 部署与验收
 

@@ -104,8 +104,6 @@ auth:
 | `ARK_OIDC_ALLOWED_SUBJECTS` | 可选的 Zeus `sub` 准入名单。登录和已有会话均检查，再校验部门权限 |
 | `ARK_AUTHORIZATION=manage` | Ark 使用 `ARK_MANAGE_URL` 查询部门授权，`ARK_MANAGE_SOURCE` 与 Manage 的 `ARK_CONTEXT_SOURCE` 一致 |
 | `ARK_ACCESS_TOKEN` | 两端注入同一个独立的高强度随机凭据，至少 32 字节。仅服务间使用 |
-| `ARK_LOGOUT_KEY` | 两端另外注入同一个随机密钥，至少 32 字节。与授权、采集、摘要及客户端密钥分开 |
-| `ARK_CONSOLE_ORIGIN` | 在 manage-service 设置 Ark 公开 HTTPS 源，用于固定退出跳转 |
 
 Manage 的只读采集凭据 `ARK_MANAGE_API_KEY` 与 OIDC 客户端密钥分别配置。Ark 的发布与回退按本仓镜像版本执行。下文 §3–4 的数据库迁移和控制台构建只针对 Manage。
 
@@ -157,7 +155,7 @@ Manage 的只读采集凭据 `ARK_MANAGE_API_KEY` 与 OIDC 客户端密钥分别
 ### 5.4 登出与 back-channel
 
 - manage 本地登出：`POST /api/v1/auth/logout` 后旧 Cookie 立即 401。
-- 从 Manage 发起「统一退出」。应经过 `/api/v1/auth/oidc/logout`、Zeus、本站回调，再按配置访问对端 `/api/v1/auth/oidc/logout/peer`。手工回调、缺失或过期状态不得清除新会话。
+- 从 Manage 发起「统一退出」：`/api/v1/auth/oidc/logout` 先吊销本站会话并返回自动提交的 POST 表单页（`id_token_hint` + `post_logout_redirect_uri` + `state`），经 Zeus endsession 回 `/api/v1/auth/oidc/logout/callback` 校验 state 后回登录页；对端由 Zeus back-channel logout 通知吊销。手工回调、缺失或过期状态不得清除新会话。
 - zeus 侧登出通知 back-channel：
   - 仅对应 `sid` 的 OIDC 会话及其 JWT 失效；同用户其他设备 OIDC 会话与本地口令会话仍有效（直到各自 TTL/登出）。
   - 缺 `sid` 的 logout token 按 `(iss, sub)` 降级仅吊销该用户 OIDC 会话；非法 token（错 `typ`/`aud`/`iss`/过期/含 `nonce`/缺 `jti`/缺 `events`）返回 401 且无副作用；同 `jti` 重放幂等。模拟数据库写入失败时应收到失败响应，恢复后重试同一有效通知，确认目标会话失效。
@@ -193,7 +191,7 @@ Manage 的只读采集凭据 `ARK_MANAGE_API_KEY` 与 OIDC 客户端密钥分别
 
 - `post_logout_redirect_uri` 仍受 zeus `redirect_uris` 校验限制（过渡期把登出中转端点加入 `redirect_uris`）；zeus 提供独立字段后迁移。
 - 未配置 Redis 的多副本部署，JWT 单令牌吊销/`sid` 会话吊销依赖各副本 DB 查询（`jti`/`sid` hook 已走 DB），但 `revokeAllForUser` 类 jti 黑名单仍沿用内存+Redis 写穿语义（见设计文档 §10）。
-- **zeus back-channel 的 netguard 限制**：zeus `auth-edge/sso/init.go` 使用 `netguard.NewClient(..., netguard.Allow{})`，拨号时拒绝私网/回环地址；`backchannel_logout_uris` 必须解析到公网 IP 且从 zeus 可达。生产请使用真实公网 HTTPS 入口/DNS；若 zeus 与接入方只能内网互通，需要 zeus 侧显式放行私网（另一条安全决策），不能用 nip.io 指向 10.x。
+- **zeus back-channel 内网投递**：zeus 默认拨号守卫拒绝私网/回环；内网部署（如 20 环境）需在 zeus 开启 `sso.oidc.backchannel_allow_private: true`（仅放行已登记 `backchannel_logout_uris` 的私网 HTTPS 投递，回环仍拒绝），并让 zeus 能解析两端域名、信任两端证书。
 - 本地真实 zeus 栈联调已通过（§8）；k3s43 zeus HTTPS 环境验收已通过（§9，含真实 back-channel 投递、浏览器 E2E、多副本）；生产真实公网域名/证书与真实网络拓扑仍需按同一清单复验。
 
 ## 8. 本地真实 Zeus 栈联调记录（2026-12-18，历史）
