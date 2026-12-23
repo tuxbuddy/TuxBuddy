@@ -195,7 +195,7 @@ TuxBuddy 同一份产物常经多个入口访问（节点 IP:port 或统一域�
 ### 5.2 授权上下文（state）与多副本
 - 上下文内容：`state`、`nonce`、`verifier`（PKCE）、`redirect_uri`（登录时选定）、`return_to`（校验后的站内路径）、`created_at`。回调换票只用 state 内 `redirect_uri`，成功回跳用 state 内 `return_to`（非法丢弃回落缺省落地）。
 - 存储（**已移除进程内 map；Q1 定案：B 加密 Cookie**）：
-  - **采用 B（AES-256-GCM 加密 Cookie）**：HttpOnly + SameSite=Lax + Secure(按请求 scheme) + `Path=/api/v1/auth/oidc`，TTL 10 分钟；Cookie 名按 state 派生：`manage_oidc_state_<sha256(state) 前 8 字节 hex>`（兼容旧固定名 `manage_oidc_state` 读取与清理）；内容为上述字段的密文（AAD 做域分隔）。回调按 query `state` 定位对应 Cookie、解封、TTL 校验、与 query `state` 恒定时间比对，并清除该 flow 的 Cookie。
+  - **采用 B（AES-256-GCM 加密 Cookie）**：HttpOnly + SameSite=Lax + Secure(按请求 scheme) + `Path=/api/v1/auth/oidc`，TTL 10 分钟；Cookie 名按 state 派生：`manage_oidc_state_<sha256(state) 前 8 字节 hex>`；内容为上述字段的密文（AAD 做域分隔）。回调按 query `state` 定位对应 Cookie、解封、TTL 校验、与 query `state` 恒定时间比对，并清除该 flow 的 Cookie。
   - Manage 的 Redis 为可选依赖，授权上下文使用各副本共享密钥保护的 Cookie，避免引入新的存储依赖。
   - 密钥派生：`SHA-256(域分隔串 || 共享密钥)` → AES-256-GCM；密钥轮换后在途 state 立即失效（重登即可）。
 - **并发登录策略**：同浏览器多标签页同时登录时各自生成独立 state 与独立 Cookie 名，互不覆盖；旧标签页回调只清除自己的 Cookie，不会清掉新登录的 state。若两标签页均完成回调，后完成者建立/覆盖当前浏览器会话（以最后一次成功登录为准）。
@@ -210,7 +210,7 @@ TuxBuddy 同一份产物常经多个入口访问（节点 IP:port 或统一域�
 
 ### 5.4 登出链
 - 本地退出通过 `POST /api/v1/auth/logout` 吊销数据库会话并清除 Cookie。
-- **统一退出（RP-Initiated Logout 1.0）**　Manage 的 OIDC 用户从本站顶层访问 `GET /api/v1/auth/oidc/logout`。Ark 用户发起 `POST /api/v1/auth/logout`，携带 `X-Ark-Request: 1`。两者均先吊销本站对应会话并清除 Cookie，随后返回自动提交的 **POST 表单页**（Ark 先返回 `next=/api/v1/auth/oidc/logout/start`，由该页渲染表单），向 Zeus `end_session_endpoint` 提交 `id_token_hint`（登录时加密保存在服务端会话 `oidc_id_token`，令牌不下发浏览器）、已登记的 `post_logout_redirect_uri` 与 `state`；旧会话没有保存 id_token 时回退 `client_id`。JWT 不进入 URL。
+- **统一退出（RP-Initiated Logout 1.0）**　Manage 的 OIDC 用户从本站顶层访问 `GET /api/v1/auth/oidc/logout`。Ark 用户发起 `POST /api/v1/auth/logout`，携带 `X-Ark-Request: 1`。两者均先吊销本站对应会话并清除 Cookie，随后返回自动提交的 **POST 表单页**（Ark 先返回 `next=/api/v1/auth/oidc/logout/start`，由该页渲染表单），向 Zeus `end_session_endpoint` 提交 `id_token_hint`（登录时加密保存在服务端会话 `oidc_id_token`，令牌不下发浏览器）、已登记的 `post_logout_redirect_uri` 与 `state`；会话没有保存 id_token 时只清本地会话并回本站登录页（不向 IdP 提交缺失 hint 的表单）。JWT 不进入 URL。
   - `post_logout_redirect_uri` 必须是无 fragment 的 `<origin>/api/v1/auth/oidc/logout/callback`（由 `AUTH_OIDC_POST_LOGOUT_REDIRECT` 显式配置，缺省从固定回调或白名单入口同源推导；配置含 `#`/`\` 直接拒绝——zeus `ValidRedirect` 不接受 fragment，不能登记 `/#/manage/login`）。过渡期该地址同时加入 zeus 客户端 `redirect_uris`。
   - Zeus 销毁当前 SSO 会话并向所有参与客户端投递 back-channel logout token，然后回跳发起端。发起端验证按 state 派生的 HttpOnly Cookie（并发退出互不覆盖），迟到的回调不能删除随后签发的新会话。
   - 两个控制台在重新获得焦点和可见期间复核会话，Manage 的状态查询不续期。
