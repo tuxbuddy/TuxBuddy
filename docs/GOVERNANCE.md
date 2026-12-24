@@ -101,6 +101,7 @@
 3. PR 必须关联 issue；跨仓 PR 在描述中互链。
 4. 评审标准：正确性、与组织文档/契约一致性、安全边界（见 SECURITY.md）、不引入"重复建设"（见 ARCHITECTURE.md §6）。
 5. CI 绿（构建、单测、lint）方可合并；无 CI 的仓库由维护者手动验证并在 PR 说明验证方式。
+6. **oekit/oagentkit 版本矩阵**（TuxBuddy#45）：五个 Go 仓（manage-service、manage-agent、ai-service、ai-agent、ark）各持同口径 `scripts/oekit-version-matrix.txt`（钉版矩阵单一事实源）+ `scripts/check-oekit-drift.sh`（require/toolchain 三方对拍），CI `deps-drift` job 漂移即红。真相源以各仓矩阵文件为准（与 manage-service / 兄弟仓当前采用组合对齐）；升级 oekit 必须与矩阵文件同 PR，升级 PR 附 CI 绿 + 关键用例证据（判据同 manage-service#27）。
 
 ## 5. 发布流程
 
