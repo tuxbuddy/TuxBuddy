@@ -6,7 +6,7 @@
 > 本文保留 2026-12-13 的审计范围。扁鹊（`bianque`）项目已删除，历史条目仅用于追溯。当前仓库以[组织仓库地图](./GOVERNANCE.md)为准。
 
 > 2026-12-21 增补　原 `manage` 仓已改名为 `deploy`。`ai` 已私有只读归档，独立交付移入 `deploy/ai`。[Ark](https://github.com/tuxbuddy/ark) 已公开，默认分支 `b868863` 未包含 LICENSE 文件。本次可见性调整未选定许可证。
-> 2026-12-24 增补　新增公开仓 `manage-plugins`（自 `manage-agent/plugins` 拆出，代码同源）：当前同样**无 LICENSE**，与 manage 套件同桶，按 ADR-0001 决策 2 待溯源确认后随套件统一定许可（Apache-2.0 或 GPL-2.0），本次不单独补许可文件。
+> 2026-12-24 增补　新增公开仓 `manage-plugins`（自 `manage-agent/plugins` 拆出，代码同源）。同日完成 manage 套件溯源确认（见 ADR-0001 决策 2 与本文 §8）：旧系统为 `gitee.com/OpenCloudOS/ocmanager`（根 GPL-2.0）与其被管节点代理 `gitee.com/OpenCloudOS/ocm-agent`（GPL-2.0）；manage 套件（deploy / manage-service / manage-agent / manage-frontend / manage-plugins）统一采用 **GPL-2.0-only**，五仓 LICENSE/NOTICE 与上游残留清理已落地（明细见 §8）。
 
 ## 1. 审计结论速览
 
@@ -73,3 +73,41 @@
 
 - 本审计由 tuxbuddy/TuxBuddy#2 发起；整改动作落地后在本文件勾销，并在各仓 PR 中回链本文件与 ADR-0001。
 - 后续每次组织级评审（GOVERNANCE.md §6）复核一次全仓许可一致性。
+- 2026-12-24：manage 套件（5 仓）完成溯源结论、GPL-2.0-only 许可落地与 GPL-3.0-or-later 残留清理，闭环记录见 §8；`ai-service` 仍待定案。
+
+## 8. 2026-12-24 修订：manage 套件溯源结论与整改闭环
+
+### 8.1 溯源结论
+
+- **旧系统**：`gitee.com/OpenCloudOS/ocmanager`（根 LICENSE / README / NOTICE 均为 GPL-2.0）与 `gitee.com/OpenCloudOS/ocm-agent`（Gitee 元数据 GPL-2.0，根 LICENSE 为 GPLv2 全文）。
+- **manage-agent**：初始提交 `d06cd88` 即 `ocm-agent` 迁移版（初版 README「迁移说明（从 ocm-agent 到 manage-agent）」），初版 `go.mod` 直接依赖 `gitee.com/OpenCloudOS/ocmanager/tms/{pkg,proto}`。
+- **manage-frontend**：初始提交 `45d5181` 整体迁入 `manager/frontend`，初版 README 明示「第一方代码继承仓库根 GNU GPL v2.0（见 `../../LICENSE`）」；`cb86ea1` 删除该声明语句不消灭既有 GPL 义务。
+- **manage-service**：初始版本 `4e118a2` 为「旧系统重构后的控制面服务」，早期依赖 `ocmanager/tms/pkg`；`ec73557` 将帧协议移植为 `internal/protocol`，`78a146a` 下线 legacy 兼容面。
+- **manage-plugins**：由 `manage-agent/plugins` 经 `git subtree split` 拆出（保留同一历史），随套件采用 GPL-2.0-only。
+- **结论**：GPL 系派生且与 Apache-2.0 不兼容 → manage 套件统一 **GPL-2.0-only**（SPDX: `GPL-2.0-only`），与 `ai-agent` 同许可域。
+
+### 8.2 逐仓整改状态（2026-12-24）
+
+| 仓库 | 状态 | 落点 |
+| --- | --- | --- |
+| manage-agent | ✅ | 根 `LICENSE`（GPL-2.0 全文）+ `NOTICE` + README 许可证节；`PLUGINS_VERSION` 与 `protocol` 依赖升至 v0.2.0；GitHub 识别 GPL-2.0 |
+| manage-plugins | ✅ | 根 `LICENSE` + `NOTICE` + README 许可证节；移除未使用的 tms 来源旧协议包（仅保留 `protocol/agent`）并重生成 pb → 整仓 `v0.2.0` / `protocol/v0.2.0`；GitHub 识别 GPL-2.0 |
+| manage-service | ✅ | 根 `LICENSE` + `NOTICE` + README 许可证节；删除无引用的 `internal/protocol/`（原移植自 `tms/pkg/protocol` 的死代码） |
+| manage-frontend | ✅ | 根 `LICENSE` 换第一方 GPL-2.0 全文；原 TDesign MIT 迁移至 `THIRD-PARTY-NOTICES.md`；新增 `NOTICE`；README/README-zh_CN 许可节区分第一方 GPL-2.0-only 与第三方 TDesign MIT；`package.json` 增加 `"license": "GPL-2.0-only"` |
+| deploy | ✅ | 根 `LICENSE` + `NOTICE` + README 许可证节；`release.yaml` 登记 manage-plugins v0.2.0 |
+| ai-service | ⏳ | 「专有声明 vs Public 可见性」二选一仍未定案（不在本轮范围） |
+
+### 8.3 上游 GPL-3.0-or-later 文件头冲突与处理
+
+- **冲突事实**：ocmanager 根 LICENSE/README/NOTICE 声明 GPL-2.0，但 `tms/**`（`tms/pkg/protocol`、`tms/proto/*.proto` 等）与 `ocm-agent` 部分源码头写的是 `GPL-3.0-or-later`。
+- **已清理的套件内残留**：
+  - `manage-service/internal/protocol/{codec.go,protocol.go}`：自 `tms/pkg/protocol` 移植，legacy 下线后已无引用 → **已删除**。
+  - `manage-plugins/protocol/{asset,command,common,data,file,heartbeat,task}` 及其 `proto/` 源：来自 `tms/proto/*` 且全仓无引用 → **已移除**；`protocol/agent/*` 来自 `manager/backend/protocol/agent`（无 GPL-3.0-or-later 头，属根 GPL-2.0 管辖），保留并用 protoc 重新生成（raw descriptor 的 `go_package` 更新为 manage-plugins）。
+- **仍记录待澄清**：`ocm-agent` 部分源码头（如 `cmd/ocm-agent/main.go`）同样标 GPL-3.0-or-later，与上游根 LICENSE 的 GPL-2.0 不一致；按上游根许可声明采用 GPL-2.0-only 落定，建议后续与 OpenCloudOS 上游澄清文件头是否模板误写。
+
+### 8.4 §5 整改表闭环状态
+
+- #1（ai / manage / manage-service / manage-agent）：manage 套件三仓已补 LICENSE/NOTICE/README（2026-12-24）；`ai` 已归档不再处理。
+- #3（manage-frontend）：已闭环（TDesign MIT → `THIRD-PARTY-NOTICES.md`，第一方 GPL-2.0 全文已补）。
+- #2（ai-service）：仍开，待权利人二选一。
+- #6（README License 一致性检查进 CI）：仍开，待各仓 CI 接入。
