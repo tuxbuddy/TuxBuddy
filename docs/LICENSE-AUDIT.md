@@ -62,12 +62,14 @@
 
 对每个待整改仓，逐项确认并留档到本文件附录：
 
-- [ ] 来源项目与上游仓库（ocai-service / ocai-agent / tuxmanger / footstone / sysdiagnose 等）及其许可证；
-- [ ] 版权主体与贡献记录（CLAs/DCO 情况）；
-- [ ] 现有许可证义务：GPL-2.0 传染范围、NOTICE/attribution 要求、修改声明义务；
-- [ ] 第三方依赖的再分发授权（go.mod/go.sum、Cargo.lock、npm 依赖的许可证清单）；
-- [ ] 二进制分发物（镜像、安装包）的许可声明与源码提供义务（若 GPL）；
-- [ ] 结论：该仓采用 Apache-2.0 / GPL-2.0 / 其他，写入 §5 表格状态。
+- [x] 来源项目与上游仓库（ocai-service / ocai-agent / tuxmanger / footstone / sysdiagnose 等）及其许可证；
+- [x] 版权主体与贡献记录（CLAs/DCO 情况）；
+- [x] 现有许可证义务：GPL-2.0 传染范围、NOTICE/attribution 要求、修改声明义务；
+- [x] 第三方依赖的再分发授权（go.mod/go.sum、Cargo.lock、npm 依赖的许可证清单）；
+- [x] 二进制分发物（镜像、安装包）的许可声明与源码提供义务（若 GPL）；
+- [x] 结论：该仓采用 Apache-2.0 / GPL-2.0 / 其他，写入 §5 表格状态。
+
+> 2026-12-24 回填：manage 套件（5 仓）溯源审计与整改闭环完成，证据见 §8.1（来源与结论）、§8.2（逐仓状态）、§8.3（上游 GPL-3.0-or-later 文件头冲突处理）、§8.4（§5 闭环状态）；`ai-service` 仍待权利人定案，不在本次勾销范围。
 
 ## 7. 追踪
 
