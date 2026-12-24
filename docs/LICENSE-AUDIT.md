@@ -73,7 +73,7 @@
 
 - 本审计由 tuxbuddy/TuxBuddy#2 发起；整改动作落地后在本文件勾销，并在各仓 PR 中回链本文件与 ADR-0001。
 - 后续每次组织级评审（GOVERNANCE.md §6）复核一次全仓许可一致性。
-- 2026-12-24：manage 套件（5 仓）完成溯源结论、GPL-2.0-only 许可落地与 GPL-3.0-or-later 残留清理，闭环记录见 §8；`ai-service` 仍待定案。
+- 2026-12-24：manage 套件（5 仓）完成溯源结论、GPL-2.0-only 许可落地与 GPL-3.0-or-later 残留清理，闭环记录见 §8；#6 README License 一致性 CI 门禁已在五仓接入（见 §8.4）；`ai-service` 仍待定案。
 
 ## 8. 2026-12-24 修订：manage 套件溯源结论与整改闭环
 
@@ -110,4 +110,4 @@
 - #1（ai / manage / manage-service / manage-agent）：manage 套件三仓已补 LICENSE/NOTICE/README（2026-12-24）；`ai` 已归档不再处理。
 - #3（manage-frontend）：已闭环（TDesign MIT → `THIRD-PARTY-NOTICES.md`，第一方 GPL-2.0 全文已补）。
 - #2（ai-service）：仍开，待权利人二选一。
-- #6（README License 一致性检查进 CI）：仍开，待各仓 CI 接入。
+- #6（README License 一致性检查进 CI）：**已闭环（2026-12-24）**——manage 套件五仓（manage-agent、manage-plugins、manage-service、manage-frontend、deploy）CI 均新增 `license-check` job，运行逐仓自带的 `scripts/ci/check-license.sh`：校验根 `LICENSE`（GPL-2.0 全文）与 `NOTICE`（SPDX GPL-2.0-only 声明）、README（及存在时的 README-zh_CN）「许可证/许可/License」章节声明 GPL-2.0-only 且以相对链接指向 `./LICENSE` / `./NOTICE`（链接目标须存在、不得残留 Apache 声明）、存在 `THIRD-PARTY-NOTICES.md` 时校验 TDesign MIT 声明与引用、根 `package.json` 的 `license` 字段。
