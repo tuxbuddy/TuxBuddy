@@ -12,7 +12,7 @@ ADR 记录**已经做出**的架构/治理决策及其上下文，供后来者�
 
 | 编号 | 标题 | 状态 |
 | --- | --- | --- |
-| [ADR-0001](./ADR-0001-uniform-license.md) | 组织默认许可证采用 Apache-2.0（例外逐仓确认） | Proposed |
+| [ADR-0001](./ADR-0001-uniform-license.md) | 组织默认许可证采用 Apache-2.0（例外逐仓确认） | Accepted |
 | [ADR-0002](./ADR-0002-unified-system-telemetry-storage.md) | 系统遥测存储采用「关系库 + ClickHouse 双写分层」与「先合桶再算分位」的唯一口径 | Accepted |
 
 ## 流程
