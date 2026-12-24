@@ -1,12 +1,12 @@
 # TuxBuddy 组织治理（GOVERNANCE）
 
-> 状态：生效中（随组织演进滚动修订）· 最后核对：2026-12-21（核对交付仓、控制台、Ark 和 AI 归档，§1.1 拆仓判据 2026-12-15，TuxBuddy#7）
+> 状态：生效中（随组织演进滚动修订）· 最后核对：2026-12-24（增补拆出的 manage-plugins 插件仓）
 
 本文定义 TuxBuddy 组织（github.com/TuxBuddy）的决策机制、评审流程、贡献与发布规则。组织级架构见 [ARCHITECTURE.md](./ARCHITECTURE.md)，版本演进见 [ROADMAP.md](./ROADMAP.md)，跨仓兼容规则见 [COMPATIBILITY.md](./COMPATIBILITY.md)，安全问题见 [SECURITY.md](./SECURITY.md)。
 
 ## 1. 仓库地图与所有权
 
-下表列出 10 个活跃仓。原 `manage` 仓已改名为 `deploy`，保留原提交、标签和议题。旧 `ai` 私有仓已只读归档，仍可按原权限检出。新部署、备份和安装测试在 `deploy/ai` 维护。产品与页面分工见 [RFC-0003](./RFCs/RFC-0003-product-repositories-console.md)。
+下表列出 11 个活跃仓。原 `manage` 仓已改名为 `deploy`，保留原提交、标签和议题。旧 `ai` 私有仓已只读归档，仍可按原权限检出。新部署、备份和安装测试在 `deploy/ai` 维护。产品与页面分工见 [RFC-0003](./RFCs/RFC-0003-product-repositories-console.md)。
 
 | 仓库 | 定位 | 维护归属 |
 | --- | --- | --- |
@@ -14,6 +14,7 @@
 | [tuxbuddy.github.io](https://github.com/TuxBuddy/tuxbuddy.github.io) | 官网（纯静态，无构建） | 组织维护者 |
 | [manage-service](https://github.com/TuxBuddy/manage-service) | 分布式系统观测与健康管理服务（控制面，Go） | manage 套件维护者 |
 | [manage-agent](https://github.com/TuxBuddy/manage-agent) | 通用 Linux 系统观测 Agent（Go） | manage 套件维护者 |
+| [manage-plugins](https://github.com/TuxBuddy/manage-plugins) | Manage 插件仓：插件 SDK、协议契约、共享库（bpfevent/policy）与内置插件（2026-12-24 自 manage-agent/plugins 拆出，保留提交历史） | manage 套件维护者 |
 | [manage-frontend](https://github.com/TuxBuddy/manage-frontend) | TuxBuddy 控制台，负责部门工作台、资产归属、观测、安全和运维 | manage 套件维护者 |
 | [deploy](https://github.com/tuxbuddy/deploy) | Manage 组合发行、Ark 接入、[独立 AI](https://github.com/tuxbuddy/deploy/tree/main/ai)、[安装文档](https://tuxbuddy.github.io/deploy/) | Manage 与 AI 套件维护者 |
 | [ai-service](https://github.com/TuxBuddy/ai-service) | Linux 智能诊断服务（Go：会话/工具编排/诊断/MCP） | AI 套件维护者 |

@@ -32,7 +32,7 @@
 | ai-service ↔ manage-service | `MANAGER_BASE_URL` 业务工具（REST） | ✔ | ip→agent_id 解析等语义随 Resource Contract（manage-service#6）演进 |
 | ai-service ↔ ai-agent | OpenAI 兼容 `/chat/completions`、MCP stdio | ✔ | 双方共享 goagent-kernel/runtime 版本要求见各仓 README（收敛中：ai-service#3、ai-agent#1） |
 | AI 客户端 ↔ system-monitor | MCP stdio（33 工具 + 3 诊断 prompt） | ✔ | 工具清单三处同步不变量（mcp.rs / mcppolicy.rs / SKILL.md / README） |
-| manage-agent ↔ 插件 | 插件 SDK + protobuf（`plugins/protocol`） | ~ | 版本协商与能力声明落地后升级为带版本兼容（manage-agent#6）；未知 `DataType` 拒绝（manage-service#8） |
+| manage-agent ↔ 插件 | 插件 SDK + protobuf（`manage-plugins/protocol`，独立仓 [manage-plugins](https://github.com/tuxbuddy/manage-plugins)） | ~ | 版本协商与能力声明落地后升级为带版本兼容（manage-agent#6）；未知 `DataType` 拒绝（manage-service#8） |
 | manage-agent ↔ system-monitor | 深度诊断插件 / 共享探针产物与证据契约 | ? | 按共享证据契约对齐（system-monitor#43 已关闭，落地于 Evidence Contract） |
 
 ## 3. 时间与数据语义兼容
