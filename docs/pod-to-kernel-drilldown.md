@@ -17,7 +17,7 @@ Cluster UID / Node UID / Pod UID / Container ID / cgroup id / Host ID
 | --- | --- | --- | --- |
 | Pod/Container 元数据 → 节点 | manage-agent `internal/k8sreport` | 节点侧只读采集：本地 CRI socket（容器→Pod/namespace/QoS）+ 可选 Node API（只读 RBAC）；控制面零 kubeconfig（manage-service#40，已关闭） | 已落地 |
 | Container → cgroup | manage-agent ebpf-sensor CRI/CSS 富化 | cgroup CSS 缓存 + CRI 元数据，五探针（sched/blockio/fs/tcp/oom）事件带容器归属；私有 pid namespace 经 BPF pid→cgroup id 通路修复（#61、容器富化修复） | 已落地 |
-| procfs 指标 → 容器 | manage-agent plugins/os-monitor `collector/container` | cgroup/netns 归属，有界容器标签（manage-agent#69，已关闭） | 已落地 |
+| procfs 指标 → 容器 | manage-plugins os-monitor `collector/container` | cgroup/netns 归属，有界容器标签（manage-agent#69，已关闭） | 已落地 |
 | 节点 ↔ 控制面统一身份 | manage-service Resource Contract | 稳定 resource_id 贯通任务与证据（`k8s.node` / `container.instance` kinds） | 已落地 |
 
 凭据边界（组织不变量）：凭据只在节点侧读取；上报负载不含凭据字段；Provider 契约结构性只有 `List`/`Get`。
