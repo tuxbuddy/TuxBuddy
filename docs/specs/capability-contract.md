@@ -122,7 +122,7 @@ capability:
 | 能力名（登记键） | 提供方 | 形态 | read_only | risk_level | approval_required | 机器可读真相源 |
 | --- | --- | --- | --- | --- | --- | --- |
 | `linux.disk.health.read` | manage-agent | 插件 manifest | `true` | `low` | `false` | `plugins/disk-health/disk_health.yml` |
-| `linux.ebpf.sensor` | manage-agent | 插件 manifest（插件级聚合，取探针风险上界） | `true` | `high` | `true` | `plugins/ebpf-sensor/ebpf_sensor.yml` |
+| `linux.ebpf.sensor` | manage-agent | 插件 manifest（插件级聚合，取探针风险上界） | `true` | `high` | `true` | `manage-plugins/ebpf-sensor/ebpf_sensor.yml` |
 
 探针级能力（`ebpf.sched` / `ebpf.blockio` / `ebpf.net` / `ebpf.oom` / `ebpf.reclaim` /
 `ebpf.vfs` / `ebpf.irq` / …）逐条登记在 `ebpf_sensor.yml` 的 `probes[]`，字段与本表

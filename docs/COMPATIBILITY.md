@@ -104,7 +104,7 @@
 - **nightly（schedule）尚无绿跑**：cron `30 21 * * *` 与 arm64 job 的 `if: schedule || tier=arm64` 均已配置，但迄今**唯一一次 schedule 触发**（run 49256398161）两档都失败在构建步骤——上表 arm64 的成功证据来自 `workflow_dispatch`，nightly 双 job 并行首验仍待下一次调度；
 - **[deploy#11](https://github.com/tuxbuddy/deploy/issues/11) 判据 3 已由等价环境记录满足（2026-12-15）**：[system-monitor#73](https://github.com/TuxBuddy/system-monitor/issues/73) 已关——openEuler 24.03 aarch64（QEMU 虚拟机，完整 guest 内核）跑测 `verify-ebpf-kernel.sh` exit 0，16 kind 中 15 ok + `blockio.latency` 显式 unsupported+reason，CI run 49349396910 绿后关单；注意：虚拟机 ≠ 物理真机、矩阵本身仍无国产档（见上方「明确未覆盖」）。
 
-**最新运行状态**：[run 49301554016](https://github.com/tuxbuddy/deploy/actions/runs/49301554016)（2026-12-14）**成功**，x86 两档通过；arm64 档因 `default_run=false` 在该 dispatch 下 skipped（最近一次 arm64 成功见上表）。上一次 [run 49256398161](https://github.com/tuxbuddy/deploy/actions/runs/49256398161)（2026-12-14 09:38）两档均在「构建 ebpf-sensor 插件」步骤失败，根因是插件模块 go.mod 漂移（`go: updates to go.mod needed`），**不是内核回归**——manage-agent `plugins/ebpf-sensor/go.mod` 已 `go mod tidy` 干净，本次复跑成功即为确认。
+**最新运行状态**：[run 49301554016](https://github.com/tuxbuddy/deploy/actions/runs/49301554016)（2026-12-14）**成功**，x86 两档通过；arm64 档因 `default_run=false` 在该 dispatch 下 skipped（最近一次 arm64 成功见上表）。上一次 [run 49256398161](https://github.com/tuxbuddy/deploy/actions/runs/49256398161)（2026-12-14 09:38）两档均在「构建 ebpf-sensor 插件」步骤失败，根因是插件模块 go.mod 漂移（`go: updates to go.mod needed`），**不是内核回归**——manage-plugins `ebpf-sensor/go.mod` 已 `go mod tidy` 干净，本次复跑成功即为确认。
 
 ### 7.3 每档的期望降级语义
 
