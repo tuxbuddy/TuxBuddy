@@ -40,7 +40,7 @@
      - `manage-frontend` 初始提交 `45d5181` 整体迁入 `manager/frontend`，当时 README 明示第一方代码继承根 GPL-2.0（`cb86ea1` 删除该声明语句不消灭既有 GPL 义务）；
      - `manage-service` 初始版本为旧系统重构（早期依赖 `ocmanager/tms/pkg`，`ec73557` 将帧协议移植为 `internal/protocol`，`78a146a` 下线 legacy 兼容面后该目录已无引用）；
      - `manage-plugins` 由 `manage-agent/plugins` 经 `git subtree split` 拆出（保留同一历史），随套件采用 GPL-2.0-only。
-     - **落地进度（2026-12-24 完成）**：五仓均已补根 `LICENSE`（GPL-2.0 全文）+ `NOTICE`（SPDX: GPL-2.0-only）+ README 许可证节。`manage-frontend` 根 `LICENSE` 已换为第一方 GPL-2.0 全文，原 TDesign MIT 移至 `THIRD-PARTY-NOTICES.md`，`package.json` 增加 `license: GPL-2.0-only`；`manage-agent` 与 `manage-plugins` 的 GitHub 许可证检测为 GPL-2.0。
+     - **落地进度（2026-12-24 完成）**：五仓均已补根 `LICENSE`（GPL-2.0 全文）+ `NOTICE`（SPDX: GPL-2.0-only）+ README 许可证节。`manage-frontend` 根 `LICENSE` 已换为第一方 GPL-2.0 全文，原 TDesign MIT 移至 `THIRD-PARTY-NOTICES.md`，`package.json` 增加 `license: GPL-2.0-only`；`manage-agent` 与 `manage-plugins` 的 GitHub 许可证检测为 GPL-2.0。五仓 CI 均已新增 `license-check` job（运行逐仓 `scripts/ci/check-license.sh`），校验 README 许可声明与仓内 `LICENSE` / `NOTICE` 一致。
      - **上游 GPL-3.0-or-later 残留清理（2026-12-24 完成）**：上游 `ocmanager` 的 `tms/**`（以及 `ocm-agent` 部分源码头）文件头写 `GPL-3.0-or-later`，与根 LICENSE/NOTICE 的 GPL-2.0 不一致。套件内对应残留已清理：① `manage-service/internal/protocol/{codec.go,protocol.go}`（原移植自 `tms/pkg/protocol`，legacy 下线后已无引用）已删除；② `manage-plugins/protocol/{asset,command,common,data,file,heartbeat,task}` 及其 `proto/` 源（来自 `tms/proto/*`，全仓无引用）已移除，仅保留来自 `manager/backend/protocol/agent`（根 GPL-2.0）的 `protocol/agent` 并重新生成 pb.go；插件仓升 `v0.2.0` / `protocol/v0.2.0`，`manage-agent` 的 `PLUGINS_VERSION` 与 `protocol` 依赖升至 v0.2.0。上游 `ocm-agent` 文件头不一致仍记录在 [LICENSE-AUDIT.md](../LICENSE-AUDIT.md) §8，建议后续与 OpenCloudOS 澄清（不阻塞当前许可落定）。
    - `ai-service`：解决"专有声明 vs Public 可见性"矛盾（补 Apache-2.0 并删除专有声明，或转 Private），二选一后定案（尚未定案）。
 3. 除已确认的 manage 套件外，其余未完成溯源确认的仓库暂不批量改许可证（`ai-service` 等待权利人定案）。
@@ -57,4 +57,4 @@
   - [x] 清理上游 GPL-3.0-or-later 文件头冲突：删除 `manage-service/internal/protocol` 死代码；移除 `manage-plugins/protocol` 未使用的 tms 来源旧协议包，仅保留 `protocol/agent`（2026-12-24）
   - [ ] `ai-service` 二选一定案并留档
   - [ ] 审计通过后按 [docs/assets/LICENSE-Apache-2.0.txt](../assets/LICENSE-Apache-2.0.txt) 给其余仓库补 Apache-2.0 LICENSE 并同步 README
-  - [ ] 各仓 README 的 License 声明与仓内文件一致性检查进 CI/评审核对
+  - [x] 各仓 README 的 License 声明与仓内文件一致性检查进 CI（manage 套件五仓 CI 已新增 `license-check` job + `scripts/ci/check-license.sh`，2026-12-24）；评审核对仍按 GOVERNANCE §6 定期进行
