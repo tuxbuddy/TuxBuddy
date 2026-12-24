@@ -51,7 +51,8 @@ TuxBuddy 是 **AI-Native Linux 系统可观测与故障诊断生态**（AI-Nativ
 | 仓库 | 语言/技术 | 平面 | 职责 | 状态 |
 | --- | --- | --- | --- | --- |
 | manage-service | Go · Hertz + oekit | ③ 控制平面 | 控制面单二进制：节点注册/心跳/准入、用户/项目/角色、RPM+DEB 私有仓库（同步/发布/GPG 签名）、命令与运维任务、指标接入（关系库/ClickHouse）、审计 | 活跃开发 |
-| manage-agent | Go | ④ 节点平面 | 受管节点唯一进程：采集插件（os-monitor/sysinfo-collector）+ eBPF Sensor（内核能力探测 + 多内核探针 + 遥测管道）+ 运维任务执行 + 仓库配置应用 | 活跃开发 |
+| manage-agent | Go | ④ 节点平面 | 受管节点唯一进程：插件宿主（按清单拉起插件）+ 运维任务执行 + 仓库配置应用；采集插件实现见 manage-plugins | 活跃开发 |
+| [manage-plugins](https://github.com/tuxbuddy/manage-plugins) | Go（多 module） | ④ 节点平面 | 插件仓（2026-12-24 自 manage-agent/plugins 拆出）：插件 SDK、协议契约、共享库（bpfevent/policy）与内置插件（os-monitor/sysinfo-collector/kernel-monitor/kmsg-monitor/exporter-bridge/relay/vuln-scanner/baseline-scanner/disk-health/ebpf-sensor），独立迭代 | 活跃开发 |
 | manage-frontend | Vue 3 + Vite | ① 交互平面 | TuxBuddy 控制台，围绕工作台、主机与资产、观测与诊断、安全、运维和系统管理组织 `/manage/*` 页面 | 活跃开发 |
 | [deploy](https://github.com/tuxbuddy/deploy) | Compose / systemd / Helm / Kustomize | 跨平面交付 | Manage 组合安装、Ark 可选接入、独立 AI 安装与备份、[文档站](https://tuxbuddy.github.io/deploy/) | 活跃 |
 | ai-service | Go · Hertz + oekit | ② AI 平面 | AI 对话（OpenAI 兼容 SSE）、ReAct 工具编排、diaglite 诊断网关 + diagagent、MCP、记忆/技能/知识库 | 活跃开发 |
