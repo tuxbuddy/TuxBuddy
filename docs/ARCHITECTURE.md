@@ -1,6 +1,6 @@
 # TuxBuddy 组织架构（ARCHITECTURE）
 
-> 状态：生效中 · 2026-12-21 核对 Deploy 交付、控制台导航、Ark 定位、告警职责与 Agent 通道。2026-12-22 按 RFC-0002 完成两部门权限切换及双向退出验收，其余组件沿用 2026-12-13 的核对结果。
+> 状态：生效中 · 2026-12-21 核对 Deploy 交付、控制台导航、Ark 定位、告警职责与 Agent 通道。2026-12-22 按 RFC-0002 完成两部门权限切换及双向退出验收。2026-12-27 更新 KuBuddy 分工与文档站。其余组件沿用 2026-12-13 的核对结果。
 
 TuxBuddy 是 **AI-Native Linux 系统可观测与故障诊断生态**（AI-Native Linux System Observability & Diagnostics Ecosystem）。Linux 是核心 · eBPF 是技术壁垒 · Kubernetes 在 Manage 中是观测场景 · AI 是诊断与分析能力的放大器。本文给出组织级架构：五平面职责边界、组件地图、产品边界、关键不变量与"不重复建设"清单。端到端业务视角见 [closed-loop.md](./closed-loop.md)，契约规范见 [specs/](./specs/)。
 
@@ -61,9 +61,10 @@ TuxBuddy 是 **AI-Native Linux 系统可观测与故障诊断生态**（AI-Nativ
 | ai-agent | Go（TUI） | ① 交互 + ② AI | 终端原生 Agent（沙箱执行/MCP/技能/多子代理）；规划收敛到 goagent-kernel/goagent-runtime（#1） | 活跃开发 |
 | system-monitor | Rust + egui/TUI | ④ 节点平面 | Linux 主机观测/调度/探针/诊断会话；MCP 暴露 33 个工具；Evidence Contract 首个实现（#39） | 活跃开发 |
 | [tuxbuddy/ark](https://github.com/tuxbuddy/ark) | Go · Hertz + oekit · GORM | 五平面外，独立部署 | 同步 Manage 主机与环境，维护业务归属与变更历史，使用 Zeus 登录 | v0.3.0 |
-| [kubuddy-service](https://github.com/tuxbuddy/kubuddy-service) | Go | 独立服务 | 集群身份、资源、权限、变更计划与审批 | 独立发布 |
-| [kubuddy-frontend](https://github.com/tuxbuddy/kubuddy-frontend) | Vue | 独立控制台 | 工作负载查询和变更交互 | 与服务端同版 |
-| [kubuddy-sdk](https://github.com/tuxbuddy/kubuddy-sdk) | 契约与客户端 | 集成 | 按服务端版本和授权范围访问资源 | 按客户端版本验证 |
+| [ku-service](https://github.com/tuxbuddy/ku-service) | Go | 独立服务 | 集群身份、资源、权限、变更计划与审批 | 独立发布 |
+| [ku-frontend](https://github.com/tuxbuddy/ku-frontend) | Vue | 独立控制台 | 工作负载查询和变更交互 | 与服务端同版 |
+| [ku-sdk](https://github.com/tuxbuddy/ku-sdk) | 契约与客户端 | 集成 | 按服务端版本和授权范围访问资源 | 按客户端版本验证 |
+| [ku](https://github.com/tuxbuddy/ku) | VuePress | 文档站 | 安装、版本与回切指南 | [独立站点](https://tuxbuddy.github.io/ku/) |
 | TuxBuddy（本仓） | — | 治理 | 品牌、治理文档、契约规范、ADR/RFC | 活跃 |
 | tuxbuddy.github.io | HTML/CSS | 门户 | 官网（定位/生态地图/使用路径） | 活跃 |
 

@@ -8,6 +8,8 @@
 
 ## 总览
 
+[第一阶段 P0 验收](plans/2027/p0-results.md) 列出已测版本、发布限制和复跑记录。
+
 2027 年的滚动排期见 [项目家族规划](plans/2027/README.md) 和 [执行清单](plans/2027/execution.md)。由 [#36](https://github.com/tuxbuddy/TuxBuddy/issues/36) 汇总各仓证据。本轮排期不涉及 Rust 项目，现行阶段和 v1.0 门槛保持不变。
 
 | 阶段 | 窗口 | 主题 | 主线 |

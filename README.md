@@ -34,10 +34,10 @@ TuxBuddy 是 AI 原生的 **Linux 系统可观测与故障诊断生态**：eBPF 
 
 | 使用场景 | 入口 |
 | --- | --- |
-| 管理多台主机 | [安装 Manage](https://tuxbuddy.github.io/deploy/guide/quickstart.html) · [控制台使用指南](https://tuxbuddy.github.io/deploy/user-guide/) |
-| 管理集群和工作负载 | [KuBuddy 0.6.0 新装要求](https://github.com/tuxbuddy/kubuddy-service/blob/v0.6.0/README.md) · [同版控制台](https://github.com/tuxbuddy/kubuddy-frontend/releases/tag/v0.6.0) · [切换验收](https://github.com/tuxbuddy/kubuddy-service/issues/149) |
-| 查看应用、负责人和变更 | [Ark CMDB](https://github.com/tuxbuddy/ark) · [接入 Manage](https://tuxbuddy.github.io/deploy/guide/architecture.html) |
-| 独立运行 AI 或终端助手 | [TuxBuddy AI](https://github.com/tuxbuddy/deploy/tree/main/ai) · [AI 终端助手](https://github.com/tuxbuddy/ai-agent) |
+| 管理多台主机 | [无 AI 单机面板演练](https://tuxbuddy.github.io/deploy/guide/panel-recovery.html) · [常规安装](https://tuxbuddy.github.io/deploy/guide/quickstart.html) · [控制台指南](https://tuxbuddy.github.io/deploy/user-guide/) |
+| 管理集群和工作负载 | [KuBuddy 0.6.1 隔离试用](https://tuxbuddy.github.io/ku/guide/quickstart.html) · [同版安装限制](https://tuxbuddy.github.io/ku/guide/versions.html) · [切换验收](https://github.com/tuxbuddy/ku-service/issues/149) |
+| 查看应用、负责人和变更 | [Ark 内存示例](https://tuxbuddy.github.io/try/#ark) · [Ark CMDB](https://github.com/tuxbuddy/ark) · [接入 Manage](https://tuxbuddy.github.io/deploy/guide/architecture.html) |
+| 独立运行 AI 或终端助手 | [验证 AI 服务启动](https://tuxbuddy.github.io/try/#ai) · [部署 AI 服务](https://github.com/tuxbuddy/deploy/tree/main/ai) · [AI 终端助手](https://github.com/tuxbuddy/ai-agent) |
 | 排查单机性能 | [System Monitor](https://github.com/tuxbuddy/system-monitor) |
 
 [仓库地图](docs/GOVERNANCE.md) · [组合发行清单](https://github.com/tuxbuddy/deploy/blob/main/release.yaml) · [交付与控制台分工](docs/RFCs/RFC-0003-product-repositories-console.md)
@@ -50,7 +50,7 @@ Manage 负责主机管理、告警通知与处置。[Ark](docs/specs/2026-12-19-
 
 ## Roadmap
 
-[2027 项目家族规划](docs/plans/2027/README.md) · [90 天执行清单](docs/plans/2027/execution.md) · [年度总议题 #36](https://github.com/tuxbuddy/TuxBuddy/issues/36)
+[2027 项目家族规划](docs/plans/2027/README.md) · [90 天执行清单](docs/plans/2027/execution.md) · [第一阶段 P0 验收与试用限制](docs/plans/2027/p0-results.md) · [年度总议题 #36](https://github.com/tuxbuddy/TuxBuddy/issues/36)
 
 | Phase | Scope | Status |
 |---|---|---|

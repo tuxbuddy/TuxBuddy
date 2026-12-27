@@ -2,7 +2,7 @@
 
 [回到整体规划](README.md)　·　[查看验证任务](execution.md)　·　[查阅证据](evidence.md)
 
-**状态为提案。** 下文的字段、交互、接口和开关是评审输入。现有实现另列出处。组织尚未采纳新边界，本文不预占正式 ADR 或 RFC 编号。
+**范围决策与接口提案**　[ADR-0003](../../ADRs/ADR-0003-product-scope.md) 已明确产品归属、写权限和独立交付。第 1 节保留最初的 L3 提议及其背景。下文接口、字段、交互和开关仍为 L2 评审输入，尚未启用。版本与回退实测见[第一阶段报告](p0-results.md)。
 
 组织范围由 [TuxBuddy#36](https://github.com/tuxbuddy/TuxBuddy/issues/36) 记录。只读跳转在 [TuxBuddy#47](https://github.com/tuxbuddy/TuxBuddy/issues/47) 评审，单告警建议沿 [TuxBuddy#37](https://github.com/tuxbuddy/TuxBuddy/issues/37)，资产归属沿 [TuxBuddy#38](https://github.com/tuxbuddy/TuxBuddy/issues/38)。正式接口与状态以[组织 RFC 目录](../../RFCs/README.md)及通过评审的规范为准。
 
@@ -23,16 +23,16 @@ TuxBuddy 面向 Linux 和 Kubernetes 运维团队。Manage 负责 Linux 主机�
 
 ## 2. KuBuddy 与 Manage 的只读关联　L2 草案
 
-交付分工　[绑定与受限引用](https://github.com/tuxbuddy/kubuddy-service/issues/150) · [Go 消费与双集群样例](https://github.com/tuxbuddy/kubuddy-sdk/issues/21) · [Manage 端重验](https://github.com/tuxbuddy/manage-service/issues/162) · [控制台往返](https://github.com/tuxbuddy/kubuddy-frontend/issues/120) · [十集群验证](https://github.com/tuxbuddy/deploy/issues/34)
+交付分工　[绑定与受限引用](https://github.com/tuxbuddy/ku-service/issues/150) · [Go 消费与双集群样例](https://github.com/tuxbuddy/ku-sdk/issues/21) · [Manage 端重验](https://github.com/tuxbuddy/manage-service/issues/162) · [控制台往返](https://github.com/tuxbuddy/ku-frontend/issues/120) · [十集群验证](https://github.com/tuxbuddy/deploy/issues/34)
 
 ### 2.1 能先复用什么
 
 - Manage 现有资源类型包括 `linux.host`、`k8s.node`、`container.instance`。将授权项目内的 Agent UUID 用作稳定主机 ID。节点侧上报容器 ID 与可选 Pod UID，控制面记录 `pod.uid` 等字段。现有 `cluster_id` 指 Manage 环境，不能从这个数字推出 KuBuddy 集群 UID。[资源约定](https://github.com/tuxbuddy/manage-service/blob/5955289c521a869737aef60075b13b90aabf45c6/docs/RESOURCE_CONTRACT.md) · [上报结构](https://github.com/tuxbuddy/manage-service/blob/5955289c521a869737aef60075b13b90aabf45c6/internal/app/k8s/service.go) · [资源投影](https://github.com/tuxbuddy/manage-service/blob/5955289c521a869737aef60075b13b90aabf45c6/internal/app/resource/provider_k8s.go)
-- KuBuddy Go SDK 的通用 `NewReader` 可读集群缓存，通用对象读取接口没有命名空间授权参数。限定工作负载时使用 `NewDeploymentObserver`。0.5.5 服务端按项查询，0.6.0 与 Go 0.10.0 的目标组合支持工作负载树、健康和事件查询。新版本缺少 UID 或根身份变化时应丢弃本次结果并重读。授权失败后不切换到普通机器身份。[旧接入指南](https://github.com/tuxbuddy/kubuddy-sdk/blob/4a536a1eccee65416d2ed9034261ade4f7b7df49/go/SERVICE_INTEGRATION.md) · [新接入指南](https://github.com/tuxbuddy/kubuddy-sdk/blob/a0ea9886f14705e0a98a2d6127b101b45c9b718f/go/SERVICE_INTEGRATION.md)
-- `DeploymentObservation.Rollout.Pods` 的简表只有名称、就绪、镜像、重启等字段。需要 Pod UID 时使用独立的 `PodObservation` 等经授权的明细。这里的 `NodeName` 仅供显示，不能还原唯一的节点实例。观察结果并不提供运行时容器 ID，精确到容器的证据必须来自同一时段的节点采集。[简表](https://github.com/tuxbuddy/kubuddy-sdk/blob/a0ea9886f14705e0a98a2d6127b101b45c9b718f/go/rpc/observations.go) · [明细](https://github.com/tuxbuddy/kubuddy-sdk/blob/a0ea9886f14705e0a98a2d6127b101b45c9b718f/go/rpc/observer_resources.go)
+- KuBuddy Go SDK 的通用 `NewReader` 可读集群缓存，通用对象读取接口没有命名空间授权参数。限定工作负载时使用 `NewDeploymentObserver`。0.5.5 服务端按项查询，0.6.0 与 Go 0.10.0 的目标组合支持工作负载树、健康和事件查询。新版本缺少 UID 或根身份变化时应丢弃本次结果并重读。授权失败后不切换到普通机器身份。[旧接入指南](https://github.com/tuxbuddy/ku-sdk/blob/4a536a1eccee65416d2ed9034261ade4f7b7df49/go/SERVICE_INTEGRATION.md) · [新接入指南](https://github.com/tuxbuddy/ku-sdk/blob/a0ea9886f14705e0a98a2d6127b101b45c9b718f/go/SERVICE_INTEGRATION.md)
+- `DeploymentObservation.Rollout.Pods` 的简表只有名称、就绪、镜像、重启等字段。需要 Pod UID 时使用独立的 `PodObservation` 等经授权的明细。这里的 `NodeName` 仅供显示，不能还原唯一的节点实例。观察结果并不提供运行时容器 ID，精确到容器的证据必须来自同一时段的节点采集。[简表](https://github.com/tuxbuddy/ku-sdk/blob/a0ea9886f14705e0a98a2d6127b101b45c9b718f/go/rpc/observations.go) · [明细](https://github.com/tuxbuddy/ku-sdk/blob/a0ea9886f14705e0a98a2d6127b101b45c9b718f/go/rpc/observer_resources.go)
 - Kubernetes 允许对象删除后复用名称。按 UID 区分实例，沿 `ownerReferences` 核验 Deployment、ReplicaSet、Pod 归属。服务标签只能用于候选筛选。[对象身份](https://kubernetes.io/docs/concepts/overview/working-with-objects/names/) · [所有者引用](https://kubernetes.io/docs/concepts/overview/working-with-objects/owners-dependents/)
 
-**切换 0.6.0 时的额外约束。** 按[控制台变更](https://github.com/tuxbuddy/kubuddy-frontend/pull/118)和[服务端安装设计](https://github.com/tuxbuddy/kubuddy-service/pull/147)验收同版本的新实例。重新导入的集群即使显示名称和 API 地址相同，也要按新来源和登记 UID 重新绑定。旧端生成的引用不得跨实例兑换，旧数据仍按当时的绑定检索并执行当前授权。新版[观察策略](https://github.com/tuxbuddy/kubuddy-service/blob/6459fe177c45d09d40652d82c8c74e4177e5ba1b/docs/deployment-observer.md)要求显式数组和资源范围。只查 Deployment 的授权无法同时证明某个 Pod 的身份。受限调用应先确认目标、允许资源种类、归属关系与数据时效，禁止扩大通用读权限弥补缺项。
+**切换 0.6.0 时的额外约束。** 按[控制台变更](https://github.com/tuxbuddy/ku-frontend/pull/118)和[服务端安装设计](https://github.com/tuxbuddy/ku-service/pull/147)验收同版本的新实例。重新导入的集群即使显示名称和 API 地址相同，也要按新来源和登记 UID 重新绑定。旧端生成的引用不得跨实例兑换，旧数据仍按当时的绑定检索并执行当前授权。新版[观察策略](https://github.com/tuxbuddy/ku-service/blob/6459fe177c45d09d40652d82c8c74e4177e5ba1b/docs/deployment-observer.md)要求显式数组和资源范围。只查 Deployment 的授权无法同时证明某个 Pod 的身份。受限调用应先确认目标、允许资源种类、归属关系与数据时效，禁止扩大通用读权限弥补缺项。
 
 ### 2.2 只维护两种最小记录
 
