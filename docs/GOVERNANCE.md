@@ -1,12 +1,12 @@
 # TuxBuddy 组织治理（GOVERNANCE）
 
-> 状态：生效中（随组织演进滚动修订）· 最后核对：2026-12-24（增补拆出的 manage-plugins 插件仓）
+> 状态：生效中（随组织演进滚动修订）· 最后核对：2026-12-27（产品范围与写权限）
 
 本文定义 TuxBuddy 组织（github.com/TuxBuddy）的决策机制、评审流程、贡献与发布规则。组织级架构见 [ARCHITECTURE.md](./ARCHITECTURE.md)，版本演进见 [ROADMAP.md](./ROADMAP.md)，跨仓兼容规则见 [COMPATIBILITY.md](./COMPATIBILITY.md)，安全问题见 [SECURITY.md](./SECURITY.md)。
 
 ## 1. 仓库地图与所有权
 
-下表列出 11 个活跃仓。原 `manage` 仓已改名为 `deploy`，保留原提交、标签和议题。旧 `ai` 私有仓已只读归档，仍可按原权限检出。新部署、备份和安装测试在 `deploy/ai` 维护。产品与页面分工见 [RFC-0003](./RFCs/RFC-0003-product-repositories-console.md)。
+下表列出 14 个活跃仓。2026-12-27 按 [ADR-0003](./ADRs/ADR-0003-product-scope.md) 补入 KuBuddy 三仓。原 `manage` 仓已改名为 `deploy`，保留原提交、标签和议题。旧 `ai` 私有仓已只读归档，仍可按原权限检出。新部署、备份和安装测试在 `deploy/ai` 维护。产品与页面分工见 [RFC-0003](./RFCs/RFC-0003-product-repositories-console.md)。
 
 | 仓库 | 定位 | 维护归属 |
 | --- | --- | --- |
@@ -21,6 +21,9 @@
 | [ai-agent](https://github.com/TuxBuddy/ai-agent) | AI 原生 Linux 终端助手（TUI，Go） | AI 套件维护者 |
 | [system-monitor](https://github.com/TuxBuddy/system-monitor) | 专业系统性能诊断工具（Rust + MCP） | system-monitor 维护者 |
 | [tuxbuddy/ark](https://github.com/tuxbuddy/ark) | 独立维护和发布的轻量 CMDB，仓库公开，管理业务归属、关系和变更。详见 [Ark 实施基线](./specs/2026-12-19-cmdb-ark-design.md) | 组织维护者 |
+| [kubuddy-service](https://github.com/tuxbuddy/kubuddy-service) | 独立集群接入、权限、变更计划、审批与审计 | KuBuddy 服务端维护者 |
+| [kubuddy-frontend](https://github.com/tuxbuddy/kubuddy-frontend) | 集群控制台、工作负载视图及授权交互 | KuBuddy 控制台维护者 |
+| [kubuddy-sdk](https://github.com/tuxbuddy/kubuddy-sdk) | 对外契约、受限观察客户端与兼容样例 | KuBuddy SDK 维护者 |
 
 规则：
 
@@ -79,14 +82,15 @@
 | Linux / eBPF 系统观测、系统性能分析（CPU/内存/IO/磁盘/网络诊断）、硬件健康与故障预测、进程/线程/Cgroup、容器系统观测、AI 系统故障诊断 | 核心 |
 | 操作系统资产管理、系统配置与巡检、补丁管理、Kubernetes Node / Pod 观测 | 重要 |
 | RPM / DEB 软件仓库 | 可选模块 |
-| Kubernetes 集群生命周期管理 / 应用发布 / Helm / Ingress / RBAC 管理、通用 DevOps / CI/CD、公有云资源生命周期、通用 CMDB、通用 AI Agent 平台 | **不做** |
-| 轻量 CMDB（[Ark](./specs/2026-12-19-cmdb-ark-design.md)） | TuxBuddy 组织内的独立协作服务，按需接入 Manage，位于三条产品线之外 |
+| 集群、工作负载、Helm、Ingress 与 RBAC 管理 | 独立产品 KuBuddy 负责集群内的变更与审批。Manage 仅做只读观测，见 [ADR-0003](./ADRs/ADR-0003-product-scope.md) |
+| 通用 DevOps / CI/CD、公有云资源生命周期、通用 CMDB、通用 AI Agent 平台 | **不做** |
+| 轻量 CMDB（[Ark](./specs/2026-12-19-cmdb-ark-design.md)） | TuxBuddy 组织内的独立协作服务，按需接入 Manage，保持独立台账与权限范围 |
 | 全链路 APM、通用告警平台 | 对接外部平台 / 轻量规则集成 |
 
-- **Kubernetes 边界**：只做系统观测（Pod → Cgroup → Process → Linux Kernel 资源关联），接入一律只读；「部署在 K8s 中」（交付方式）≠「观测 K8s」（观测场景）。详见 [ARCHITECTURE.md](./ARCHITECTURE.md) §4。
+- **Manage 的 Kubernetes 边界**　只做系统观测（Pod → Cgroup → Process → Linux Kernel 资源关联），接入一律只读；「部署在 K8s 中」（交付方式）≠「观测 K8s」（观测场景）。详见 [ARCHITECTURE.md](./ARCHITECTURE.md) §4。
 - **CMDB 边界**　Ark 独立存储和发布，只读同步 Manage 主机与环境。[RFC-0002](./RFCs/RFC-0002-manage-ark.md) 在单部门试运行归属查询，跨仓接口按 L2 评审。告警规则、通知与处置归 Manage。
 - 本表与 ARCHITECTURE.md §4 边界表互为镜像，一致性纳入 §6 文档核对；偏离本表的需求须经 L3 组织评审并落 ADR。
-- 三条产品线与各仓终局定位见 §1 仓库地图。
+- 各产品的责任仓见 §1。KuBuddy 可独立使用，未获 L2 采纳的联动保持关闭。
 
 ## 3. RFC 与 ADR 流程
 
