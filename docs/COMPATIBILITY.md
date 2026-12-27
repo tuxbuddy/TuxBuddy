@@ -47,6 +47,10 @@
 - 仓库数据迁移：旧 revision/分发以 `legacy` 状态保留元数据，不被 agent 拉取（manage-service 迁移语义）。
 - 插件兼容：宿主升级后旧插件经版本协商，不兼容时明确拒绝加载，禁止"尽力而为"（manage-agent#6）。
 
+### KuBuddy 独立部署
+
+按 [ADR-0003](./ADRs/ADR-0003-product-scope.md)，0.6.0 的服务端与控制台配套新装，单独建库并重新登记集群和授权。旧服务、旧 Web、旧 SDK 保持原版本。新 Go 模块按 [SDK 验证](https://github.com/tuxbuddy/kubuddy-sdk/issues/21)独立核对。配套要求不代表已完成[新旧切换](https://github.com/tuxbuddy/kubuddy-service/issues/149)或批准跨代兼容例外。旧实例下线及后续破坏性变更均执行 §5。
+
 ## 5. 破坏性变更流程
 
 1. 提 RFC（本仓 `RFCs/`），包含：动机、受影响配对、迁移路径、Legacy Adapter 方案、下线时间表。

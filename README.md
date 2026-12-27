@@ -16,9 +16,9 @@
 
 ## What is TuxBuddy?
 
-TuxBuddy is an AI-native **Linux system observability & diagnostics ecosystem**: eBPF kernel observability, performance diagnosis, hardware health, and AI-driven root-cause analysis — across bare metal, VMs, Kubernetes nodes and edge devices. Kubernetes is an observation scenario, not the center: TuxBuddy drills from Pod and Cgroup all the way down to the Linux kernel.
+TuxBuddy is an AI-native **Linux system observability & diagnostics ecosystem**: eBPF kernel observability, performance diagnosis, hardware health, and AI-driven root-cause analysis — across bare metal, VMs, Kubernetes nodes and edge devices. Manage traces Pods and cgroups to the Linux kernel with read-only access. KuBuddy handles cluster changes in its own console and approval flow.
 
-TuxBuddy 是 AI 原生的 **Linux 系统可观测与故障诊断生态**：eBPF 内核观测、性能诊断、硬件健康与 AI 根因分析，横向覆盖裸金属 / 虚拟机 / Kubernetes / 边缘设备，纵向深入硬件、内核、进程、线程与容器。Linux 是核心，Kubernetes 是观测场景而非管理对象。
+TuxBuddy 是 AI 原生的 **Linux 系统可观测与故障诊断生态**：eBPF 内核观测、性能诊断、硬件健康与 AI 根因分析，横向覆盖裸金属 / 虚拟机 / Kubernetes / 边缘设备，纵向深入硬件、内核、进程、线程与容器。Manage 只读观测 Kubernetes。KuBuddy 独立管理集群及变更审批，双方不共享会话或操作权限。详见[产品分工](docs/ADRs/ADR-0003-product-scope.md)。
 
 ## Capability Map
 
@@ -35,6 +35,7 @@ TuxBuddy 是 AI 原生的 **Linux 系统可观测与故障诊断生态**：eBPF 
 | 使用场景 | 入口 |
 | --- | --- |
 | 管理多台主机 | [安装 Manage](https://tuxbuddy.github.io/deploy/guide/quickstart.html) · [控制台使用指南](https://tuxbuddy.github.io/deploy/user-guide/) |
+| 管理集群和工作负载 | [KuBuddy 0.6.0 新装要求](https://github.com/tuxbuddy/kubuddy-service/blob/v0.6.0/README.md) · [同版控制台](https://github.com/tuxbuddy/kubuddy-frontend/releases/tag/v0.6.0) · [切换验收](https://github.com/tuxbuddy/kubuddy-service/issues/149) |
 | 查看应用、负责人和变更 | [Ark CMDB](https://github.com/tuxbuddy/ark) · [接入 Manage](https://tuxbuddy.github.io/deploy/guide/architecture.html) |
 | 独立运行 AI 或终端助手 | [TuxBuddy AI](https://github.com/tuxbuddy/deploy/tree/main/ai) · [AI 终端助手](https://github.com/tuxbuddy/ai-agent) |
 | 排查单机性能 | [System Monitor](https://github.com/tuxbuddy/system-monitor) |

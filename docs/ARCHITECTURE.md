@@ -2,9 +2,11 @@
 
 > 状态：生效中 · 2026-12-21 核对 Deploy 交付、控制台导航、Ark 定位、告警职责与 Agent 通道。2026-12-22 按 RFC-0002 完成两部门权限切换及双向退出验收，其余组件沿用 2026-12-13 的核对结果。
 
-TuxBuddy 是 **AI-Native Linux 系统可观测与故障诊断生态**（AI-Native Linux System Observability & Diagnostics Ecosystem）。Linux 是核心 · eBPF 是技术壁垒 · Kubernetes 是观测场景 · AI 是诊断与分析能力的放大器。本文给出组织级架构：五平面职责边界、组件地图、产品边界、关键不变量与"不重复建设"清单。端到端业务视角见 [closed-loop.md](./closed-loop.md)，契约规范见 [specs/](./specs/)。
+TuxBuddy 是 **AI-Native Linux 系统可观测与故障诊断生态**（AI-Native Linux System Observability & Diagnostics Ecosystem）。Linux 是核心 · eBPF 是技术壁垒 · Kubernetes 在 Manage 中是观测场景 · AI 是诊断与分析能力的放大器。本文给出组织级架构：五平面职责边界、组件地图、产品边界、关键不变量与"不重复建设"清单。端到端业务视角见 [closed-loop.md](./closed-loop.md)，契约规范见 [specs/](./specs/)。
 
 ## 1. 五平面总览
+
+下图描述 Linux 观测与处置路径。KuBuddy 独立管理集群，Manage 不持有集群写凭据。跨产品只读关联见 [#47](https://github.com/tuxbuddy/TuxBuddy/issues/47)，该接口尚未启用。
 
 ```
    用户 / AI 客户端
@@ -59,6 +61,9 @@ TuxBuddy 是 **AI-Native Linux 系统可观测与故障诊断生态**（AI-Nativ
 | ai-agent | Go（TUI） | ① 交互 + ② AI | 终端原生 Agent（沙箱执行/MCP/技能/多子代理）；规划收敛到 goagent-kernel/goagent-runtime（#1） | 活跃开发 |
 | system-monitor | Rust + egui/TUI | ④ 节点平面 | Linux 主机观测/调度/探针/诊断会话；MCP 暴露 33 个工具；Evidence Contract 首个实现（#39） | 活跃开发 |
 | [tuxbuddy/ark](https://github.com/tuxbuddy/ark) | Go · Hertz + oekit · GORM | 五平面外，独立部署 | 同步 Manage 主机与环境，维护业务归属与变更历史，使用 Zeus 登录 | v0.3.0 |
+| [kubuddy-service](https://github.com/tuxbuddy/kubuddy-service) | Go | 独立服务 | 集群身份、资源、权限、变更计划与审批 | 独立发布 |
+| [kubuddy-frontend](https://github.com/tuxbuddy/kubuddy-frontend) | Vue | 独立控制台 | 工作负载查询和变更交互 | 与服务端同版 |
+| [kubuddy-sdk](https://github.com/tuxbuddy/kubuddy-sdk) | 契约与客户端 | 集成 | 按服务端版本和授权范围访问资源 | 按客户端版本验证 |
 | TuxBuddy（本仓） | — | 治理 | 品牌、治理文档、契约规范、ADR/RFC | 活跃 |
 | tuxbuddy.github.io | HTML/CSS | 门户 | 官网（定位/生态地图/使用路径） | 活跃 |
 
@@ -85,13 +90,14 @@ TuxBuddy 是 **AI-Native Linux 系统可观测与故障诊断生态**（AI-Nativ
 | Linux / eBPF 系统观测、系统性能分析（CPU/内存/IO/磁盘/网络诊断）、硬件健康与故障预测、进程/线程/Cgroup、容器系统观测、AI 系统故障诊断 | 核心 |
 | 操作系统资产管理、系统配置与巡检、补丁管理、Kubernetes Node / Pod 观测 | 重要 |
 | RPM / DEB 软件仓库 | 可选模块 |
-| Kubernetes 集群生命周期管理 / 应用发布 / Helm / Ingress / RBAC 管理、通用 DevOps / CI/CD、公有云资源生命周期、通用 CMDB、通用 AI Agent 平台 | **不做** |
-| 轻量 CMDB（[Ark](./specs/2026-12-19-cmdb-ark-design.md)） | TuxBuddy 组织内的独立协作服务，按需接入 Manage，位于三条产品线之外 |
+| 集群、工作负载、Helm、Ingress 与 RBAC 管理 | 独立产品 KuBuddy 负责集群内的变更与审批。Manage 仅做只读观测，见 [ADR-0003](./ADRs/ADR-0003-product-scope.md) |
+| 通用 DevOps / CI/CD、公有云资源生命周期、通用 CMDB、通用 AI Agent 平台 | **不做** |
+| 轻量 CMDB（[Ark](./specs/2026-12-19-cmdb-ark-design.md)） | TuxBuddy 组织内的独立协作服务，按需接入 Manage，保持独立台账与权限范围 |
 | 全链路 APM、通用告警平台 | 对接外部平台 / 轻量规则集成 |
 
-- **Kubernetes 观测边界**：K8s 只做系统观测（Pod → Container/Cgroup → Process/Thread → Linux Kernel 资源关联），接入一律只读（Metadata Collector + 只读 RBAC），不做写操作面；下钻判据链见 [pod-to-kernel-drilldown.md](./pod-to-kernel-drilldown.md)，详见 [TuxBuddy#9](https://github.com/TuxBuddy/TuxBuddy/issues/9)。"部署在 K8s 中"（交付方式）与"观测 K8s"（观测场景）是两个独立能力。
+- **Manage 的 Kubernetes 边界**　只做系统观测（Pod → Container/Cgroup → Process/Thread → Linux Kernel 资源关联），接入一律只读（Metadata Collector + 只读 RBAC），不做写操作面；下钻判据链见 [pod-to-kernel-drilldown.md](./pod-to-kernel-drilldown.md)，详见 [TuxBuddy#9](https://github.com/TuxBuddy/TuxBuddy/issues/9)。"部署在 K8s 中"（交付方式）与"观测 K8s"（观测场景）是两个独立能力。
 - **CMDB 边界**　Ark v0.3.0 用只读服务账号拉取主机清单，默认每 5 分钟同步一次。指定来源后同步部门和环境。反向查询使用单独服务凭据和部门白名单。业务关系在 Ark 维护，在线状态、任务和告警由 Manage 管理。两者独立发布，详见 [Ark 实施基线](./specs/2026-12-19-cmdb-ark-design.md)。
-- **三条产品线**：Manage（集中式系统观测与运维）· System Monitor（独立深度诊断工具）· TuxBuddy AI（智能诊断助手），可独立或组合使用。
+- **独立产品**　KuBuddy（集群与工作负载管理）· Manage（集中式系统观测与运维）· System Monitor（独立深度诊断工具）· TuxBuddy AI（智能诊断助手），分别交付。联动需通过对应接口评审。
 - **资源分配**：前期约 75% 研发资源投入 manage-agent / manage-service / system-monitor——系统观测先做专业，AI 才有技术壁垒。
 
 ## 5. 关键不变量

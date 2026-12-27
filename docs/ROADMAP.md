@@ -18,7 +18,9 @@
 | [v0.8](#v08-智能系统诊断) | 2027 Q3–Q4 | 深度诊断与 AI | 专业 Agent · 诊断模板 · 性能剖析 · 证据关联 · 异常自动取证 · 修复效果验证 |
 | [v1.0](#v10-生产级与发布门槛) | 2027 Q4 | 生产级交付 | 采集准确率 · 系统开销 · 真实内核兼容性 · 长稳 · 大规模接入 · 诊断准确率 |
 
-三条产品线：**Manage**（集中式系统观测与运维，manage / manage-service / manage-agent / manage-frontend）· **System Monitor**（独立深度系统诊断工具）· **TuxBuddy AI**（智能系统诊断助手）。三者可独立使用，也可组合使用。
+Linux 产品线包括 **Manage**（集中式系统观测与运维，manage / manage-service / manage-agent / manage-frontend）· **System Monitor**（独立深度系统诊断工具）· **TuxBuddy AI**（智能系统诊断助手）。三者可独立使用，也可组合使用。
+
+**独立集群产品**　KuBuddy 单独维护控制台、服务端和 SDK。下表的容器观测阶段与十集群只读门槛适用于 Manage。集群管理权限、版本切换及互操作范围见 [ADR-0003](./ADRs/ADR-0003-product-scope.md) 和 [#47](https://github.com/tuxbuddy/TuxBuddy/issues/47)。
 
 **可选协作服务**　[Ark](https://github.com/tuxbuddy/ark) 独立发布。已验证环境同步、主机归属查询、批次撤回、普通成员权限和跨部门移动。告警通知和处置由 Manage 负责。已验证 Ark 按 Manage 部门授权和两个发起方向的统一退出。真实模型调用及直接在 Zeus 退出后的后端通知仍待验证，见 [RFC-0002](./RFCs/RFC-0002-manage-ark.md)。
 
