@@ -49,6 +49,8 @@ Manage 负责主机管理、告警通知与处置。[Ark](docs/specs/2026-12-19-
 
 ## Roadmap
 
+[2027 项目家族规划](docs/plans/2027/README.md) · [90 天执行清单](docs/plans/2027/execution.md) · [年度总议题 #36](https://github.com/tuxbuddy/TuxBuddy/issues/36)
+
 | Phase | Scope | Status |
 |---|---|---|
 | **v0.2** | Kernel observability foundations — correctness, compatibility matrix, telemetry storage | 🟢 Now |
