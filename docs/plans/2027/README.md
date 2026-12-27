@@ -1,6 +1,6 @@
 # TuxBuddy 项目家族 2027 整体规划
 
-**2026 年 12 月 27 日 · 13 个仓库 · 30 项任务 · 90 天滚动计划**
+**2026 年 12 月 27 日 · 14 个仓库 · 30 项任务 · 90 天滚动计划**
 
 [年度总议题 #36](https://github.com/tuxbuddy/TuxBuddy/issues/36) · [执行清单与负责人分工](execution.md) · [跨产品设计](contracts.md) · [代码与发布证据](evidence.md) · [现行路线图](../../ROADMAP.md)
 
@@ -8,26 +8,28 @@
 
 > **建议把第一季度交付目标定为一次能复盘的故障处理。** 值班人从一条 Linux 告警找到具体对象，判断影响，联系负责人，处理后用新样本验证效果。在 Kubernetes 场景，平台工程师还能从同一工作负载转到对应的主机证据。即使没有 Ark、AI 或 KuBuddy，第一条流程也能走完。
 
-**先从这里开始**　[交付组固定稳定版与候选清单](https://github.com/tuxbuddy/deploy/issues/57)。[平台组验证 KuBuddy 新旧实例](https://github.com/tuxbuddy/kubuddy-service/issues/149)。[集成组登记三仓分发范围](https://github.com/tuxbuddy/TuxBuddy/issues/36)。基线确定后，优先复验 [告警的四类结果](https://github.com/tuxbuddy/manage-service/issues/159)。
+**第一阶段进展**　[9 项 P0 已完成验收](p0-results.md)。本轮 Manage 只验证无 AI 单机候选与历史重建，KuBuddy 限隔离可信试用。修复进入主分支后还需新制品复验。第一阶段剩余 P1 为 A08 归属与个人终端、A09 首次诊断体验，沿用[原议题](execution.md#repos)。
 
 ## 一、先定四件事
 
 | 现在要决定什么 | 建议 | 直接影响 |
 |---|---|---|
 | TuxBuddy 对外主打什么 | 给同时维护 Linux 和 Kubernetes 的团队提供可核对的故障诊断与受控运维。第一入口是 Manage 的告警与复测 | 官网用一个可复现的故障带用户入门，介绍独立产品时再分流 |
-| KuBuddy 放在哪里 | 作为独立 Kubernetes 产品线保留自己的控制台、权限、发布和变更审批。与 Manage 先做只读关联 | 组织要评审原有 Kubernetes 边界。两个产品均可单独部署，Manage 不接收集群管理凭据 |
+| KuBuddy 放在哪里 | 作为独立 Kubernetes 产品线保留自己的控制台、权限、发布和变更审批。与 Manage 的关联仅评审只读方案 | [ADR-0003](../../ADRs/ADR-0003-product-scope.md) 已明确写权限，联动需另行评审。两个产品均可单独部署，Manage 不接收集群管理凭据 |
 | 什么需要共用 | 资源引用、采样时间、诊断证据、能力声明、变更关联编号和兼容性报告 | 复用已有契约。保留各自数据库、会话和执行通道，不建统一网关或新平台仓 |
 | 下一个组合版本何时发 | 稳定版清单能重建，升级失败能恢复，范围内每个组件有可分发依据，再给新组合版本号 | 不改历史标签。可选组件的阻塞单独处理。单机版、集群版、跨产品试点分别声明支持范围 |
 
 **如果接下来只能完成一件事，先让另一位工程师从公开入口独立装出同一套 Manage，并用同一条告警解释为什么它恢复了，或为什么现在还不能判断。** 这一步同时检验交付、观测、授权、诊断和用户体验。它比单独增加菜单更能暴露系统之间的断点。
 
-### 现状如何改变优先级
+### 制订计划时的基线
+
+以下保留最初排期的依据。[原始快照](evidence.md) 覆盖 13 个仓。执行中 KuBuddy 三个组件仓更名，新增 [ku 文档站](https://github.com/tuxbuddy/ku) 参与原有 A11，任务总数和预算不变。后续结果见[第一阶段报告](p0-results.md)。
 
 1. **版本存在三个口径。** [已发布的 0.4.2](https://github.com/tuxbuddy/deploy/releases/tag/release-v0.4.2) 包含 Manage 服务端 0.4.2、前端 0.6.0。[主分支清单](https://github.com/tuxbuddy/deploy/blob/744ee28e35e39a1cab955609bb5b703f7e6b5119/release.yaml) 仍用同一组合号，已登记 0.9.0、0.7.0。两个环境有新组件的升级记录，不能据此推断公开组合包已更新。先分清稳定版、候选版和环境实装。
 2. **原有阶段目标已有进展。** [年度提案 #36](https://github.com/tuxbuddy/TuxBuddy/issues/36) 中的采样窗口修正、告警详情、评分修正、升级演练、首次诊断示例等 5 项已关单。下一轮应测新用户能否独立完成、同版本能否复跑、异常能否恢复。已有演练由熟悉系统的人完成。[首次诊断记录](https://github.com/tuxbuddy/deploy/blob/744ee28e35e39a1cab955609bb5b703f7e6b5119/website/docs/user-guide/first-diagnosis.md)
 3. **产品地图已经变化。** [治理文档](https://github.com/tuxbuddy/TuxBuddy/blob/5bf845532ad2261755c21a693d9c5b3543547b27/docs/GOVERNANCE.md) 记录 11 个活跃仓，并将集群管理列在边界外。[组织仓库页](https://github.com/orgs/tuxbuddy/repositories) 已有 14 个公开仓库，新增 KuBuddy 三仓。本计划排除 Rust 项目，混合语言 SDK 只覆盖 Go 与公共契约。旧 `manage` 已改名为 `deploy`。
 4. **现有验证还不足以承诺生产支持。** 主分支 AI 评测覆盖 30 类、50 个样本，实际模型和环境演练仍有缺口。千节点已跑过 90 秒的 Linux 双副本短测，仍缺持续混合负载和三副本接管。Agent 已补 25 小时记录，应转向活跃中继、故障压力和过载恢复。[AI 评测](https://github.com/tuxbuddy/ai-service/issues/20#issuecomment-8049951542) · [控制面](https://github.com/tuxbuddy/manage-service/issues/118#issuecomment-8051978949) · [节点端](https://github.com/tuxbuddy/manage-agent/issues/127#issuecomment-8109064703)
-5. **KuBuddy 三仓已合入不兼容变更。** [控制台 0.6.0](https://github.com/tuxbuddy/kubuddy-frontend/releases/tag/v0.6.0) 和[服务端 0.6.0](https://github.com/tuxbuddy/kubuddy-service/releases/tag/v0.6.0) 均已发布，配套使用时需要独立空库并重新登记。Go 消费者需单独适配 0.10.0。应把“旧实例如何保留、新实例如何验收、发生问题怎么回去”写进升级决策。先检查新库首次登录和未发生事件的时间字段，再确认新集群身份与授权。[数据库回归 #148](https://github.com/tuxbuddy/kubuddy-service/pull/148) · [控制台变更](https://github.com/tuxbuddy/kubuddy-frontend/pull/118) · [服务端变更](https://github.com/tuxbuddy/kubuddy-service/pull/147) · [Go SDK 变更](https://github.com/tuxbuddy/kubuddy-sdk/pull/19)
+5. **KuBuddy 三仓已合入不兼容变更。** [控制台 0.6.0](https://github.com/tuxbuddy/ku-frontend/releases/tag/v0.6.0) 和[服务端 0.6.0](https://github.com/tuxbuddy/ku-service/releases/tag/v0.6.0) 均已发布，配套使用时需要独立空库并重新登记。Go 消费者需单独适配 0.10.0。应把“旧实例如何保留、新实例如何验收、发生问题怎么回去”写进升级决策。先检查新库首次登录和未发生事件的时间字段，再确认新集群身份与授权。[数据库回归 #148](https://github.com/tuxbuddy/ku-service/pull/148) · [控制台变更](https://github.com/tuxbuddy/ku-frontend/pull/118) · [服务端变更](https://github.com/tuxbuddy/ku-service/pull/147) · [Go SDK 变更](https://github.com/tuxbuddy/ku-sdk/pull/19)
 
 ## 二、产品组合与目标用户
 
@@ -46,13 +48,13 @@ Manage 关注的是部门、主机、告警和运维任务。KuBuddy 关注的�
 
 | 选择 | 对值班流程的影响 | 维护与回退代价 | 决定 |
 |---|---|---|---|
-| 仅维护独立产品、互放首页链接 | 保留现有能力，仍要手工按名称和时间查找 | 最小。无法证明对象关联 | L3 未通过时的保底方案 |
+| 仅维护独立产品、互放首页链接 | 保留现有能力，仍要手工按名称和时间查找 | 最小。无法证明对象关联 | 当前默认方式，跨产品关联待 L2 评审 |
 | 两个控制台，按对象跳转并分别验权 | 保留专业工作台，减少查找和复制粘贴 | 必须维护身份绑定、授权、降级测试。关闭链接即可回退 | **推荐先试点** |
 | 合并前后端、权限和数据库 | 入口减少，仍需保留两套资源语义与最小权限边界 | 迁移和回退耦合面最大，独立用户也要承担成本 | 至少两个发行周期内不做 |
 
 建议在 2 个试点团队累计 20 次符合条件的跨域排障后再评估共用导航。若没有足够真实案例，保留独立入口。若主要损耗出在反复登录，优先评审统一登录。若损耗出在查不到同一对象，优先修身份映射。**任何串项目或串集群问题都应立即停用联动。**
 
-## 三、13 仓分工与投资顺序
+## 三、14 仓分工与投资顺序
 
 按仓查找具体议题见[执行清单](execution.md#repos)。跨仓工作按实际交付物分工，工时按任务编号计算一次。
 
@@ -62,9 +64,10 @@ Manage 关注的是部门、主机、告警和运维任务。KuBuddy 关注的�
 | [manage-agent](https://github.com/tuxbuddy/manage-agent) | 注册、采集通道、插件生命周期、本地策略、执行与回执 | 拆仓前后版本互验，断报和中继活跃态压力测试 | 节点有最终拒绝权。不上另一条远程执行通道 |
 | [manage-plugins](https://github.com/tuxbuddy/manage-plugins) | 插件 SDK、协议、策略库和具体探针 | 给出默认开关、开销与内核降级矩阵。承接安全传感器样例 | 宿主管生命周期，插件提供能力和证据，避免两份采集实现 |
 | [manage-frontend](https://github.com/tuxbuddy/manage-frontend) | 值班工作台和主机处置入口 | 让同一条告警容纳证据、归属、建议和复测。测两轮新用户 | 保留深链与部门上下文，禁止前端自行推导权限 |
-| [kubuddy-service](https://github.com/tuxbuddy/kubuddy-service) | 集群接入、资源、变更计划和集群侧审计 | 0.6.0 独立安装与回切验证，受限观察与集群身份绑定试点 | 集群写权限留在 KuBuddy，Manage 不能替用户批准变更 |
-| [kubuddy-frontend](https://github.com/tuxbuddy/kubuddy-frontend) | 集群与工作负载控制台 | 验收同版静态包、重新登录和权限，给 Pod 增加受限的主机证据入口 | 跳转失败可回到原工作负载。主版本升级独立排期 |
-| [kubuddy-sdk](https://github.com/tuxbuddy/kubuddy-sdk) | 机器集成与语言无关契约 | 分别验旧 Go 路径和新版本接入，复测受限观察与聚合能力。保留 Go 样例 | 先让一个真实消费方稳定接入，再扩其他语言 |
+| [ku-service](https://github.com/tuxbuddy/ku-service) | 集群接入、资源、变更计划和集群侧审计 | 0.6.0、0.6.1 独立安装与回切验证，受限观察与集群身份绑定试点 | 集群写权限留在 KuBuddy，Manage 不能替用户批准变更 |
+| [ku-frontend](https://github.com/tuxbuddy/ku-frontend) | 集群与工作负载控制台 | 验收同版静态包、重新登录和权限，给 Pod 增加受限的主机证据入口 | 跳转失败可回到原工作负载。主版本升级独立排期 |
+| [ku-sdk](https://github.com/tuxbuddy/ku-sdk) | 机器集成与语言无关契约 | 分别验旧 Go 路径和新版本接入，复测受限观察与聚合能力。保留 Go 样例 | 先让一个真实消费方稳定接入，再扩其他语言 |
+| [ku](https://github.com/tuxbuddy/ku) | KuBuddy 安装与版本文档 | 在 A11 维护快速开始、同版配对、回切说明和旧地址 | 发布记录与站点文档分开，旧入口保留可追溯的版本 |
 | [ark](https://github.com/tuxbuddy/ark) | 应用、负责人、人工确认的关系和变更 | 完成 RFC-0002 剩余评审，区分未归属、冲突、过期 | 不重建主机库、监控、告警、通用模型设计器 |
 | [ai-service](https://github.com/tuxbuddy/ai-service) | 诊断推理、工具编排、案例和评测 | 3 类真实模型校准，提交单告警建议的输入与输出契约 | 只在获准数据范围内推理，不能自己宣告恢复或发起受管写操作 |
 | [ai-agent](https://github.com/tuxbuddy/ai-agent) | 个人终端助手、会话和本地工具 | 核对个人 Manage 会话、SDK、打包版本和退出清理 | 与常驻主机 Agent 明确区分。不用共享管理账号替代个人授权 |
@@ -74,9 +77,9 @@ Manage 关注的是部门、主机、告警和运维任务。KuBuddy 关注的�
 
 ### 先把用户带到能成功的起点
 
-**新用户先试一台主机。** 建议把[单机面板](https://github.com/tuxbuddy/deploy/blob/744ee28e35e39a1cab955609bb5b703f7e6b5119/docker/compose.panel.yaml)作为无 AI 试用候选。它包含服务端、控制台和本机 Agent。当前[快速开始](https://tuxbuddy.github.io/deploy/guide/quickstart.html)走另一条多仓构建路径，默认包含 AI 服务，本机 Agent 需另接。先在全新环境验证按组件固定镜像、无 AI 登录、本机注册、一次演示告警、一次缺测与一次恢复，再把通过的步骤放到首页。按“开始安装、首次登录、首台主机在线、首条证据、首次复测”分别计时，定位流失步骤。
+**新用户先试一台主机。** [无 AI 单机面板](https://tuxbuddy.github.io/deploy/guide/panel-recovery.html)已验证 Linux arm64、SQLite 的隔离安装与恢复。服务端和控制台通过 Compose 运行，Agent 使用同一 Docker 主机的独立容器。[常规快速开始](https://tuxbuddy.github.io/deploy/guide/quickstart.html)沿用多仓构建路径，默认包含 AI 服务，本机 Agent 需另接。A09 将另测首次登录、找到证据和解释复测的耗时。
 
-**已管理集群的用户从 KuBuddy 独立入口开始。** 给新用户一份同版安装指南，给已有实例单列切换前检查、数据边界、重新登记清单和回切办法。第一项任务是只读核对一个 Deployment 的实际运行状态。能查到有效对象后再提示可选的 Manage 主机证据。只使用 Kubernetes 的团队无需先搭建 Manage。
+**已管理集群的用户从 [KuBuddy 独立入口](https://tuxbuddy.github.io/ku/guide/quickstart.html) 开始。** 先读[版本限制](https://tuxbuddy.github.io/ku/guide/versions.html)。使用独立空库和同版制品，重新登记，按[回切步骤](https://github.com/tuxbuddy/ku-service/issues/149)保留旧实例。首项任务是只读核对一个 Deployment 的实际状态。暂缓共享控制台和跨产品跳转。
 
 **从某个组件来的人保留直达路径。** 官网保留面向开发者的 SDK、插件、API 与贡献入口。Ark 和 AI 既有各自的安装说明，也应在告警示例旁展示启用前后的效果差异、所需权限和关闭方式。每个入口展示适用版本、最后验证日和受限条件，发版时一起检查链接。
 
@@ -150,7 +153,9 @@ Manage 关注的是部门、主机、告警和运维任务。KuBuddy 关注的�
 
 发布门槛与产品试点指标分列。高可用、负载、审计、兼容与容灾都沿用[年度路线图](https://github.com/tuxbuddy/TuxBuddy/blob/5bf845532ad2261755c21a693d9c5b3543547b27/docs/ROADMAP.md)的判定规则。[证据台账](evidence.md)列出 12 项的已知证据和下一步。
 
-## 七、第一周的实际工作
+## 七、第一周原定工作
+
+前三项执行结论见[第一阶段 P0 验收](p0-results.md)。新手试用、双集群和真实模型仍按 A09、B08、B09 各自验收。
 
 1. **维护者评审产品范围。** 把“Manage 保持 Kubernetes 只读观测，KuBuddy 独立负责集群管理”的提案放入 L3 评审，明确采纳、退回或暂缓。采纳后更新 README、治理、架构、路线图和官网，跨仓契约另走 L2。
 2. **交付负责人重建稳定版。** 从 `release-v0.4.2` 读取旧清单，与主分支生成差异。把组件标签、镜像摘要、插件来源、数据库迁移和可回退范围放到一张候选表，先验证差异是否能被 CI 拦住。

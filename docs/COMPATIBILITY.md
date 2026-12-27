@@ -1,6 +1,6 @@
 # TuxBuddy 跨仓兼容策略（COMPATIBILITY）
 
-> 状态：生效中 · 2026-12-21 核对 Manage 组合发行、Agent 通道及 Ark 接入范围。其余行保留原核对记录。
+> 状态：生效中 · 2026-12-21 核对 Manage 组合发行、Agent 通道及 Ark 接入范围。2026-12-27 补充单机演练和 KuBuddy 独立安装范围。
 
 本文定义 TuxBuddy 组件间的版本兼容规则与配对矩阵。原则：**协议类契约带版本号；新增字段向后兼容；破坏性变更走 RFC + Legacy Adapter + 兼容窗口。**
 
@@ -47,9 +47,15 @@
 - 仓库数据迁移：旧 revision/分发以 `legacy` 状态保留元数据，不被 agent 拉取（manage-service 迁移语义）。
 - 插件兼容：宿主升级后旧插件经版本协商，不兼容时明确拒绝加载，禁止"尽力而为"（manage-agent#6）。
 
+### Manage 单机面板
+
+[稳定来源与候选](https://github.com/tuxbuddy/deploy/blob/main/docs/release.md) 分开核验。Linux arm64、SQLite、无 AI 的[单机演练](https://github.com/tuxbuddy/deploy/blob/main/docs/panel-recovery.md)在备份副本验证了服务端 0.4.2 → 0.9.0、控制台 0.6.0 → 0.7.0、节点身份保留及两种恢复。历史重建和候选均限演练。0.9.0 尚缺[复测修复](https://github.com/tuxbuddy/manage-service/pull/163)，扩大试用前须重新出包验证。
+
 ### KuBuddy 独立部署
 
-按 [ADR-0003](./ADRs/ADR-0003-product-scope.md)，0.6.0 的服务端与控制台配套新装，单独建库并重新登记集群和授权。旧服务、旧 Web、旧 SDK 保持原版本。新 Go 模块按 [SDK 验证](https://github.com/tuxbuddy/kubuddy-sdk/issues/21)独立核对。配套要求不代表已完成[新旧切换](https://github.com/tuxbuddy/kubuddy-service/issues/149)或批准跨代兼容例外。旧实例下线及后续破坏性变更均执行 §5。
+[服务端 0.6.0、0.6.1](https://github.com/tuxbuddy/ku-service/issues/149) 与[同版控制台](https://github.com/tuxbuddy/ku-frontend/issues/119)配对测试通过。两版服务端分别使用 MySQL 和 PostgreSQL 独立空库，均需重新登记集群和授权。两版暂限隔离可信试用。先以新的同版制品复验命名空间隔离和撤权后的页面清理，再评估共享使用。
+
+按 [ADR-0003](./ADRs/ADR-0003-product-scope.md) 保留原实例、原 Web 和原 SDK，禁止混库或就地替换。[Go 配对记录](https://github.com/tuxbuddy/ku-sdk/blob/a6b8abbb84dd5bdbc84d9fc24916e0e7d87fdd52/go/examples/release-pair/README.md) 分别验证 v0.9.0、v0.10.0 和更名后的 v0.10.1。[当前样例](https://github.com/tuxbuddy/ku-sdk/blob/d037a50bef5e22974c4b988f66713e191c9ce945/go/examples/release-pair/README.md)只构建 v0.10.1。回切需预留原制品和消费方，保留各版本声明的模块路径。旧实例下线及后续破坏性变更均执行 §5。
 
 ## 5. 破坏性变更流程
 
