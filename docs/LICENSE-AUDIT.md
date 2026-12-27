@@ -113,3 +113,17 @@
 - #3（manage-frontend）：已闭环（TDesign MIT → `THIRD-PARTY-NOTICES.md`，第一方 GPL-2.0 全文已补）。
 - #2（ai-service）：仍开，待权利人二选一。
 - #6（README License 一致性检查进 CI）：**已闭环（2026-12-24）**——manage 套件五仓（manage-agent、manage-plugins、manage-service、manage-frontend、deploy）CI 均新增 `license-check` job，运行逐仓自带的 `scripts/ci/check-license.sh`：校验根 `LICENSE`（GPL-2.0 全文）与 `NOTICE`（SPDX GPL-2.0-only 声明）、README（及存在时的 README-zh_CN）「许可证/许可/License」章节声明 GPL-2.0-only 且以相对链接指向 `./LICENSE` / `./NOTICE`（链接目标须存在、不得残留 Apache 声明）、存在 `THIRD-PARTY-NOTICES.md` 时校验 TDesign MIT 声明与引用、根 `package.json` 的 `license` 字段。
+
+## 9. 2026-12-27　新增公开组合包的三仓分发登记
+
+范围是 [A03](https://github.com/tuxbuddy/TuxBuddy/issues/36) 的新增组合包与镜像再分发。已发布的标签和各产品仓独立发布记录保留。下表仅登记当前可核对的材料、确认责任和本次打包选择。没有签发、替换或推断任何许可证。
+
+| 仓库与核对版本 | 来源与待核实内容 | 授权依据和确认责任 | 本次新增公开组合包 |
+|---|---|---|---|
+| [ai-service v0.3.0](https://github.com/tuxbuddy/ai-service/tree/v0.3.0) | 核对服务程序、diagagent、diaglite、镜像、配置与第三方依赖。沿用 §8.4 的待决记录 | [README 的 License 声明](https://github.com/tuxbuddy/ai-service/blob/v0.3.0/README.md#license) 限制未经授权的分发。AI 维护者负责向权利人取得对应版本、制品和渠道的书面决定。未登记授权人及授权文件 | 不纳入上述制品。仅保留上游说明链接，独立部署由对应维护者确认 |
+| [ark 0.3.0 源码快照](https://github.com/tuxbuddy/ark/tree/b46690fe7ed868d5b0d84c9f6569da1df84d9f42) | 核对 [内嵌管理页](https://github.com/tuxbuddy/ark/blob/b46690fe7ed868d5b0d84c9f6569da1df84d9f42/internal/web/api.go)、静态依赖、[生成的接口文档](https://github.com/tuxbuddy/ark/blob/b46690fe7ed868d5b0d84c9f6569da1df84d9f42/docs/embed.go)、服务二进制和镜像 | 快照根目录未见 LICENSE。资产维护者负责逐项核实第一方授权人和第三方声明。未登记可覆盖这些制品的授权 | 不捆绑程序、静态副本或镜像。保留按需外部接入说明 |
+| [kubuddy-service v0.6.0](https://github.com/tuxbuddy/kubuddy-service/tree/v0.6.0) | 对照 [旧版来源说明](https://github.com/tuxbuddy/kubuddy-service/blob/v0.5.5/README.md)、[IDL](https://github.com/tuxbuddy/kubuddy-service/tree/v0.6.0/idl)、[生成代码](https://github.com/tuxbuddy/kubuddy-service/tree/v0.6.0/kitex_gen)、[数据库定义](https://github.com/tuxbuddy/kubuddy-service/tree/v0.6.0/pkg/ddl)、同版控制台和镜像逐项核对 | 标签根目录未见 LICENSE。KuBuddy 维护者负责向权利人确认来源及生成物的分发范围，记录复核人和许可文件。未登记针对服务端的分发授权 | 不捆绑接口生成物、服务端、数据库副本或合并镜像。控制台和 SDK 的单独许可不代替此项决定 |
+
+**复核办法**　核对相应提交的根文件、README、实际交付物和内嵌来源。各仓维护者补齐授权主体、可公开引用的依据、适用版本与摘要、可分发渠道、必要声明、有效期与撤回条件。涉及非公开文件时仅登记受控索引。由组织维护者复核并在 A03 留痕，交付维护者再通过 PR 修改组合包清单和测试。版本、来源、授权或渠道变化后重新核对。
+
+**交付检查**　组合发行的实际制品清单、离线包内镜像和安装默认服务必须一致。未决组件不得借由旧输出目录、镜像自动拉取或默认安装重新进入。现有产品独立运行方式与本条的打包范围分开，见 [deploy #57](https://github.com/tuxbuddy/deploy/issues/57)。
