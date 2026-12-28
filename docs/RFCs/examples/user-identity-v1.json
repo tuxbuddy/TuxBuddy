@@ -118,6 +118,41 @@
       "expect": "restricted"
     },
     {
+      "name": "empty-client-and-audience",
+      "set": {
+        "target.expected_client": "",
+        "target.aud": ""
+      },
+      "expect": "restricted"
+    },
+    {
+      "name": "two-products-share-registration",
+      "set": {
+        "target.expected_client": "ku",
+        "target.aud": "ku"
+      },
+      "expect": "restricted"
+    },
+    {
+      "name": "same-client-name-on-another-issuer-reviewed",
+      "set": {
+        "target.iss": "https://second.example.invalid",
+        "target.sub": "another-subject",
+        "target.expected_client": "ku",
+        "target.aud": "ku",
+        "approved_link": true
+      },
+      "expect": "identity_matched"
+    },
+    {
+      "name": "blank-person-on-both-sides",
+      "set": {
+        "source.person": " ",
+        "target.person": " "
+      },
+      "expect": "restricted"
+    },
+    {
       "name": "local-admin-no-link",
       "set": {
         "target.binding": "pending"
@@ -243,6 +278,14 @@
       "set": {
         "operation": "review",
         "reviewer_person": ""
+      },
+      "expect": "restricted"
+    },
+    {
+      "name": "blank-reviewer",
+      "set": {
+        "operation": "review",
+        "reviewer_person": " "
       },
       "expect": "restricted"
     },

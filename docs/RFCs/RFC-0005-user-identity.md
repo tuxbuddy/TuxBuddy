@@ -78,6 +78,8 @@
 
 ## 可复用的验收输入
 
-[31 个脱敏示例](examples/user-identity-v1.json)采用一组虚构的基线和每例覆盖字段。运行 `python3 scripts/check-identity-examples.py` 检查样例与判定表是否一致。客户端、签发方和绑定已核实等输入均假定来自受信服务端，不能从浏览器提交。每个产品的适配测试应自行生成这些判定输入，再逐项对比预期。
+[36 个合成示例](examples/user-identity-v1.json)采用一组虚构的基线和每例覆盖字段。运行 `python3 scripts/check-identity-examples.py` 检查样例与判定表是否一致，并逐项移除 37 处必需输入，核对缺失时均停止联动或复核。客户端、签发方和绑定已核实等输入均假定来自受信服务端，不能从浏览器提交。每个产品的适配测试应自行生成这些判定输入，再逐项对比预期。
+
+示例中的 `aud` 是适配器校验通过的本客户端标识。实际 ID Token 可有多个受众，适配器先按 [OpenID Connect Core §3.1.3.7](https://openid.net/specs/openid-connect-core-1_0.html#IDTokenValidation) 校验完整受众和适用的授权方。空值、纯空白或缺少登记信息时停止，比较时保持标识原值。客户端编号的唯一性以授权服务器为范围，见 [RFC 6749 §2.2](https://www.rfc-editor.org/rfc/rfc6749.html#section-2.2)。本提案要求两个产品分别登记，同一签发方下复用一个客户端的样例应拒绝。不同签发方恰好使用相同的客户端编号时，各自仍须通过验证，且须有独立复核的有效绑定。
 
 `identity_matched` 仅表示可以继续核对对象，`reviewer_distinct` 只表示候选复核人有资格且与申请人不同。两者均不签发票据、不授予资源权限。示例没有访问真实身份系统，不代替协议测试、生产通知投递或跨站授权验收。

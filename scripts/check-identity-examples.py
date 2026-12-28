@@ -7,34 +7,69 @@ from pathlib import Path
 SOURCE = Path(__file__).resolve().parents[1] / "docs/RFCs/examples/user-identity-v1.json"
 
 
+IDENTIFIERS = ("iss", "sub", "expected_client", "aud", "instance", "account", "tenant", "person")
+
+
+def present(value):
+    # Check for blanks without changing the identifiers used for comparisons.
+    return isinstance(value, str) and bool(value.strip())
+
+
 def decision(data):
-    left, right = data["source"], data["target"]
-    if not data["enabled"] or data["version"] != 1:
+    if data.get("enabled") is not True or type(data.get("version")) is not int or data["version"] != 1:
         return "disabled"
-    if not data["directory_available"]:
+    if data.get("directory_available") is not True:
         return "unavailable"
+    left, right = data.get("source"), data.get("target")
     for actor in (left, right):
-        if actor["kind"] != "user" or not actor["verified"] or not actor["session_live"]:
+        if not isinstance(actor, dict) or actor.get("kind") != "user":
             return "restricted"
-        if not actor["iss"] or not actor["sub"] or actor["aud"] != actor["expected_client"]:
+        if actor.get("verified") is not True or actor.get("session_live") is not True:
             return "restricted"
-        if not actor["tenant"] or not actor["account"] or not actor["instance"]:
+        if not all(present(actor.get(key)) for key in IDENTIFIERS):
             return "restricted"
-        if actor["binding"] != "active" or not actor["person"] or not actor["scope_ok"]:
+        if actor["aud"] != actor["expected_client"]:
             return "restricted"
+        if actor.get("binding") != "active" or actor.get("scope_ok") is not True:
+            return "restricted"
+    # RFC-0005 models two different products with separate client registrations.
+    if (left["iss"], left["expected_client"]) == (right["iss"], right["expected_client"]):
+        return "restricted"
     if left["tenant"] != right["tenant"] or left["person"] != right["person"]:
         return "restricted"
     identical = (left["iss"], left["sub"]) == (right["iss"], right["sub"])
-    if not identical and not data["approved_link"]:
+    if not identical and data.get("approved_link") is not True:
         return "restricted"
-    if not data["current_generation"] or not data["same_evidence"]:
+    if data.get("current_generation") is not True or data.get("same_evidence") is not True:
         return "restricted"
-    if data["operation"] == "review":
-        other = data["reviewer_person"]
-        if not other or other == right["person"] or not data["reviewer_authorized"]:
+    if data.get("operation") == "review":
+        other = data.get("reviewer_person")
+        if not present(other) or other == right["person"] or data.get("reviewer_authorized") is not True:
             return "restricted"
         return "reviewer_distinct"
-    return "identity_matched" if data["operation"] == "read" else "restricted"
+    return "identity_matched" if data.get("operation") == "read" else "restricted"
+
+
+def missing_fields(baseline):
+    for key in ("version", "enabled", "directory_available", "operation", "source", "target",
+                "current_generation", "same_evidence"):
+        data = deepcopy(baseline)
+        del data[key]
+        yield key, data
+    for side in ("source", "target"):
+        for key in (*IDENTIFIERS, "kind", "verified", "session_live", "binding", "scope_ok"):
+            data = deepcopy(baseline)
+            del data[side][key]
+            yield f"{side}.{key}", data
+    for key in ("reviewer_person", "reviewer_authorized"):
+        data = deepcopy(baseline)
+        data["operation"] = "review"
+        del data[key]
+        yield key, data
+    data = deepcopy(baseline)
+    data["target"]["sub"] = "other-subject"
+    del data["approved_link"]
+    yield "approved_link", data
 
 
 def check():
@@ -59,7 +94,11 @@ def check():
             raise ValueError(f"{name}: got {result}, expected {case['expect']}")
     if not seen:
         raise ValueError("empty fixture")
-    print(f"RFC-0005 examples: {len(seen)} consistent")
+    omitted = list(missing_fields(fixture["baseline"]))
+    for key, data in omitted:
+        if decision(data) not in {"disabled", "unavailable", "restricted"}:
+            raise ValueError(f"missing field allowed: {key}")
+    print(f"RFC-0005 examples: {len(seen)} consistent, {len(omitted)} omissions denied")
 
 
 if __name__ == "__main__":
