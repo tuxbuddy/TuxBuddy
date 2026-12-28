@@ -1,0 +1,272 @@
+{
+  "baseline": {
+    "version": 1,
+    "enabled": true,
+    "directory_available": true,
+    "operation": "read",
+    "source": {
+      "kind": "user",
+      "verified": true,
+      "session_live": true,
+      "iss": "https://id.example.invalid",
+      "sub": "subject-1",
+      "expected_client": "ku",
+      "aud": "ku",
+      "instance": "ku-1",
+      "account": "42",
+      "tenant": "team-a",
+      "person": "person-a",
+      "binding": "active",
+      "scope_ok": true,
+      "display": "Lee",
+      "email": "lee@example.invalid"
+    },
+    "target": {
+      "kind": "user",
+      "verified": true,
+      "session_live": true,
+      "iss": "https://id.example.invalid",
+      "sub": "subject-1",
+      "expected_client": "manage",
+      "aud": "manage",
+      "instance": "manage-1",
+      "account": "9",
+      "tenant": "team-a",
+      "person": "person-a",
+      "binding": "active",
+      "scope_ok": true,
+      "display": "Lee",
+      "email": "lee@example.invalid"
+    },
+    "approved_link": false,
+    "current_generation": true,
+    "same_evidence": true,
+    "reviewer_person": "person-b",
+    "reviewer_authorized": true
+  },
+  "cases": [
+    {
+      "name": "same-subject",
+      "set": {},
+      "expect": "identity_matched"
+    },
+    {
+      "name": "changed-email-and-name",
+      "set": {
+        "target.display": "Another",
+        "target.email": "new@example.invalid"
+      },
+      "expect": "identity_matched"
+    },
+    {
+      "name": "pairwise-reviewed",
+      "set": {
+        "target.sub": "pairwise-2",
+        "approved_link": true
+      },
+      "expect": "identity_matched"
+    },
+    {
+      "name": "pairwise-unreviewed",
+      "set": {
+        "target.sub": "pairwise-2"
+      },
+      "expect": "restricted"
+    },
+    {
+      "name": "same-name-different-person",
+      "set": {
+        "target.sub": "subject-2",
+        "target.person": "person-b"
+      },
+      "expect": "restricted"
+    },
+    {
+      "name": "same-sub-another-issuer",
+      "set": {
+        "target.iss": "https://other.example.invalid"
+      },
+      "expect": "restricted"
+    },
+    {
+      "name": "issuer-spelling-mismatch",
+      "set": {
+        "target.iss": "https://id.example.invalid/"
+      },
+      "expect": "restricted"
+    },
+    {
+      "name": "subject-case-mismatch",
+      "set": {
+        "target.sub": "Subject-1"
+      },
+      "expect": "restricted"
+    },
+    {
+      "name": "same-sub-unrelated-tenant",
+      "set": {
+        "target.tenant": "team-b",
+        "approved_link": true
+      },
+      "expect": "restricted"
+    },
+    {
+      "name": "wrong-audience",
+      "set": {
+        "target.aud": "ku"
+      },
+      "expect": "restricted"
+    },
+    {
+      "name": "local-admin-no-link",
+      "set": {
+        "target.binding": "pending"
+      },
+      "expect": "restricted"
+    },
+    {
+      "name": "ambiguous-mapping",
+      "set": {
+        "source.binding": "conflict"
+      },
+      "expect": "restricted"
+    },
+    {
+      "name": "revoked-target",
+      "set": {
+        "target.binding": "revoked",
+        "approved_link": true
+      },
+      "expect": "restricted"
+    },
+    {
+      "name": "source-logout",
+      "set": {
+        "source.session_live": false
+      },
+      "expect": "restricted"
+    },
+    {
+      "name": "target-expired",
+      "set": {
+        "target.session_live": false
+      },
+      "expect": "restricted"
+    },
+    {
+      "name": "invalid-verification",
+      "set": {
+        "source.verified": false
+      },
+      "expect": "restricted"
+    },
+    {
+      "name": "source-denies",
+      "set": {
+        "source.scope_ok": false
+      },
+      "expect": "restricted"
+    },
+    {
+      "name": "target-denies",
+      "set": {
+        "target.scope_ok": false
+      },
+      "expect": "restricted"
+    },
+    {
+      "name": "untrusted-machine",
+      "set": {
+        "source.kind": "service"
+      },
+      "expect": "restricted"
+    },
+    {
+      "name": "tenant-missing",
+      "set": {
+        "source.tenant": ""
+      },
+      "expect": "restricted"
+    },
+    {
+      "name": "person-missing",
+      "set": {
+        "source.person": ""
+      },
+      "expect": "restricted"
+    },
+    {
+      "name": "old-reference",
+      "set": {
+        "current_generation": false
+      },
+      "expect": "restricted"
+    },
+    {
+      "name": "target-changed",
+      "set": {
+        "same_evidence": false
+      },
+      "expect": "restricted"
+    },
+    {
+      "name": "unknown-major",
+      "set": {
+        "version": 2
+      },
+      "expect": "disabled"
+    },
+    {
+      "name": "feature-off",
+      "set": {
+        "enabled": false
+      },
+      "expect": "disabled"
+    },
+    {
+      "name": "directory-offline",
+      "set": {
+        "directory_available": false
+      },
+      "expect": "unavailable"
+    },
+    {
+      "name": "self-approval-alias",
+      "set": {
+        "operation": "review",
+        "reviewer_person": "person-a"
+      },
+      "expect": "restricted"
+    },
+    {
+      "name": "absent-reviewer",
+      "set": {
+        "operation": "review",
+        "reviewer_person": ""
+      },
+      "expect": "restricted"
+    },
+    {
+      "name": "reviewer-lost-role",
+      "set": {
+        "operation": "review",
+        "reviewer_authorized": false
+      },
+      "expect": "restricted"
+    },
+    {
+      "name": "second-reviewer-only",
+      "set": {
+        "operation": "review"
+      },
+      "expect": "reviewer_distinct"
+    },
+    {
+      "name": "unsupported-write",
+      "set": {
+        "operation": "write"
+      },
+      "expect": "restricted"
+    }
+  ]
+}

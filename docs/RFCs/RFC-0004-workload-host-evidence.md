@@ -5,6 +5,8 @@
 - 2026-12-28 UTC，由年度规划 B05 整理。追踪 [TuxBuddy#47](https://github.com/tuxbuddy/TuxBuddy/issues/47)，范围沿用 [ADR-0003](../ADRs/ADR-0003-product-scope.md)。
 - 涉及 ku-service、ku-sdk、ku-frontend、manage-service、manage-frontend 和 deploy。本文只定义评审输入，不分配新接口地址或变更现行规范。
 
+用户侧的身份、旧账号迁移和撤权规则见 [RFC-0005](RFC-0005-user-identity.md)。身份匹配后仍须验证本提案的资源与证据条件。
+
 ## 为什么暂缓
 
 值班人员需要回答「这次告警发生时，哪个 Pod 位于哪台主机」。现在打开集群页面能查到的是当前对象。名称复用、迟到样本和跨部门授权都可能让当前页面给出错误答案。

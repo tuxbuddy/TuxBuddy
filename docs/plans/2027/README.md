@@ -2,7 +2,7 @@
 
 **2026 年 12 月 27 日 · 14 个仓库 · 30 项任务 · 90 天滚动计划**
 
-[年度总议题 #36](https://github.com/tuxbuddy/TuxBuddy/issues/36) · [执行清单与负责人分工](execution.md) · [跨产品设计](contracts.md) · [代码与发布证据](evidence.md) · [现行路线图](../../ROADMAP.md)
+[年度总议题 #36](https://github.com/tuxbuddy/TuxBuddy/issues/36) · [执行清单与负责人分工](execution.md) · [跨产品设计](contracts.md) · [通用用户标准草案](../../RFCs/RFC-0005-user-identity.md) · [代码与发布证据](evidence.md) · [现行路线图](../../ROADMAP.md)
 
 本计划把 2027 年的工作拆到各仓，进展和验收记录以议题为准。组织范围、跨仓契约和正式支持结论仍按[治理流程](../../GOVERNANCE.md)评审。采纳日记作第 1 天。分发决定、接口变更与上线各有独立的验收条件。
 
