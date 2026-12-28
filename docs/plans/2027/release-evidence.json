@@ -1,0 +1,649 @@
+{
+  "review_date": "2026-12-28",
+  "next_review": "2027-01-27",
+  "candidate": "0.4.3-rc.1",
+  "decision": "暂缓发布",
+  "sources": {
+    "A02": {
+      "label": "候选输入",
+      "url": "https://github.com/tuxbuddy/deploy/blob/58896d547b145e16489c1433e360a6ddfc3dc32e/releases/candidate.json"
+    },
+    "A03": {
+      "label": "分发登记",
+      "url": "https://github.com/tuxbuddy/TuxBuddy/blob/deaf52c231ea3beefe8fa454048c92aa3188e7c4/docs/LICENSE-AUDIT.md"
+    },
+    "A10": {
+      "label": "单机升级与恢复",
+      "url": "https://github.com/tuxbuddy/deploy/blob/9d68b13ce066ffde423cc7cb905099c12d0db5ee/docs/panel-recovery.md"
+    },
+    "B01": {
+      "label": "单副本基线",
+      "url": "https://github.com/tuxbuddy/manage-service/blob/6ad229212d2270e9b99f62558748c9a9c1132b70/docs/reports/b01/README.md"
+    },
+    "B02": {
+      "label": "进程树与曲线",
+      "url": "https://github.com/tuxbuddy/manage-agent/blob/8889c3ecba18d3aaa7856e73484a25ff23b50012/docs/reports/b02/README.md"
+    },
+    "B03": {
+      "label": "来宾内核及十项判据",
+      "url": "https://github.com/tuxbuddy/manage-plugins/blob/3efecf99829380c0bbe64104834547e21a778867/docs/b03/README.md"
+    },
+    "B06": {
+      "label": "动作矩阵与回放",
+      "url": "https://github.com/tuxbuddy/manage-service/blob/67910eb56229668c740c32ccb01500c9b0f941be/docs/reports/b06/README.md"
+    },
+    "B08": {
+      "label": "双集群逐例真值",
+      "url": "https://github.com/tuxbuddy/deploy/blob/41e7f468d8e8cbdc6f24dc4b9830d9755ec82146/scripts/ci/b08/README.md"
+    },
+    "B09": {
+      "label": "模型盲测与重评分",
+      "url": "https://github.com/tuxbuddy/ai-service/blob/1e7782c8f8945d5b22fb4625a252670354abf26f/docs/reports/b09/README.md"
+    },
+    "B09a": {
+      "label": "离线机制清单",
+      "url": "https://github.com/tuxbuddy/ai-service/blob/1e7782c8f8945d5b22fb4625a252670354abf26f/docs/eval-coverage.md"
+    },
+    "C01": {
+      "label": "进程接管与逐项对账",
+      "url": "https://github.com/tuxbuddy/manage-service/blob/dd844a17ecb51f2db8b56323d4a0f5fec19f690e/docs/reports/c01/README.md"
+    },
+    "C02": {
+      "label": "节点失效与对照",
+      "url": "https://github.com/tuxbuddy/deploy/blob/92a838ec6a7333dc970674ae0c231d17fd6b7576/docs/reports/c02/README.md"
+    },
+    "C03": {
+      "label": "锁与镜像复核",
+      "url": "https://github.com/tuxbuddy/deploy/blob/cbbc92b001cfb4fd186023356f8e7cf2d3ea8f52/docs/reports/c03/rebuild.md"
+    },
+    "SEC": {
+      "label": "组织发布检查",
+      "url": "https://github.com/tuxbuddy/TuxBuddy/blob/deaf52c231ea3beefe8fa454048c92aa3188e7c4/docs/SECURITY.md"
+    }
+  },
+  "gates": [
+    {
+      "id": 1,
+      "title": "千节点容量",
+      "owner": "manage-service#118",
+      "version": "Manage 服务 v0.9.0、Redis 7.4.12",
+      "environment": "Linux ARM64 单机，三副本经 HTTP 入口，MySQL 8.0.46 与 PostgreSQL 16.16 各跑一轮。1,000 个模拟身份，心跳 60 秒，稳态 30 分钟",
+      "sources": [
+        "C01",
+        "B01",
+        "A02"
+      ],
+      "rerun": "python3 -B scripts/e2e/c01/verify.py",
+      "metrics": [
+        {
+          "name": "稳态成功请求各接口 P99 均低于 500 ms 的档位",
+          "numerator": 2,
+          "denominator": 2,
+          "rule": "all"
+        },
+        {
+          "name": "突发达到同一目标的档位",
+          "numerator": 0,
+          "denominator": 2,
+          "rule": "all"
+        },
+        {
+          "name": "MySQL 稳态业务请求失败",
+          "numerator": 1,
+          "denominator": 825899,
+          "rule": "observe"
+        },
+        {
+          "name": "PostgreSQL 稳态业务请求失败",
+          "numerator": 1,
+          "denominator": 825899,
+          "rule": "observe"
+        },
+        {
+          "name": "MySQL 突发失败",
+          "numerator": 1218,
+          "denominator": 26198,
+          "rule": "observe"
+        },
+        {
+          "name": "PostgreSQL 突发失败",
+          "numerator": 635,
+          "denominator": 25490,
+          "rule": "observe"
+        },
+        {
+          "name": "外部积压告警",
+          "numerator": null,
+          "denominator": null,
+          "reason": "未接入外部告警接收端，采样队列为空无法替代告警验证。",
+          "rule": "missing"
+        }
+      ],
+      "status": "失败",
+      "finding": "两档稳态最高成功 P99 分别为 15.476 和 19.881 ms，各有一次切换期指标写入失败。集中突发升至 1,874.983 和 2,150.200 ms。错误未混入成功延迟。",
+      "next": "按存活副本均分入口，用独立负载机重测，核对错误、超时、限流、队列和告警送达。"
+    },
+    {
+      "id": 2,
+      "title": "十集群只读观测",
+      "owner": "deploy#34",
+      "version": "KuBuddy 0.6.2、Go SDK v0.10.1",
+      "environment": "Linux AMD64，两套 kind，合成主机映射",
+      "sources": [
+        "B08"
+      ],
+      "rerun": "python3 -B scripts/ci/b08/verify.py scripts/ci/b08/sample.json",
+      "metrics": [
+        {
+          "name": "已覆盖集群与目标数",
+          "numerator": 2,
+          "denominator": 10,
+          "rule": "observe"
+        },
+        {
+          "name": "授权样本命中",
+          "numerator": 9,
+          "denominator": 9,
+          "rule": "all"
+        },
+        {
+          "name": "跨登记及撤权拒绝",
+          "numerator": 2,
+          "denominator": 2,
+          "rule": "all"
+        },
+        {
+          "name": "观察身份写请求",
+          "numerator": 0,
+          "denominator": 166,
+          "rule": "zero"
+        },
+        {
+          "name": "Pod 到主机内核的完整关联",
+          "numerator": null,
+          "denominator": null,
+          "reason": "未接通 Manage 历史授权与现场数据链，也未扩至十集群。",
+          "rule": "missing"
+        }
+      ],
+      "status": "缺证据",
+      "finding": "同名、重建和迟到样本在受限 SDK 范围内通过。准备环境的写入另计。",
+      "next": "先补只读采集器的十集群实测和真实主机归属，保留缺失及撤权反例。"
+    },
+    {
+      "id": 3,
+      "title": "三副本进程接管",
+      "owner": "manage-service#118",
+      "version": "Manage 服务 v0.9.0、Redis 7.4.12",
+      "environment": "Linux ARM64 单机，三副本经 HTTP 入口，MySQL 8.0.46 与 PostgreSQL 16.16 各跑一轮。停止调度租约持有者，独立追加模拟执行日志",
+      "sources": [
+        "C01"
+      ],
+      "rerun": "python3 -B scripts/e2e/c01/verify.py",
+      "metrics": [
+        {
+          "name": "MySQL 在途目标对账",
+          "numerator": 151,
+          "denominator": 151,
+          "rule": "all"
+        },
+        {
+          "name": "PostgreSQL 在途目标对账",
+          "numerator": 151,
+          "denominator": 151,
+          "rule": "all"
+        },
+        {
+          "name": "MySQL 丢失或重复的模拟执行",
+          "numerator": 0,
+          "denominator": 11102,
+          "rule": "zero"
+        },
+        {
+          "name": "PostgreSQL 丢失或重复的模拟执行",
+          "numerator": 0,
+          "denominator": 11102,
+          "rule": "zero"
+        },
+        {
+          "name": "未决重试被拒绝",
+          "numerator": 2,
+          "denominator": 2,
+          "rule": "all"
+        }
+      ],
+      "status": "通过",
+      "finding": "仅在模拟 config_fetch 范围通过。两档各 149 个待发、2 个已发。调度租约代次由 1 到 2，接管区间为 77.659–78.985 和 74.226–75.534 秒。拒绝重试的审计 ID 为 3350、3335。",
+      "next": "扩大范围前在真实执行器复核隔离令牌与迟到执行。客户端中断另见 01，整节点与卷故障见 11。"
+    },
+    {
+      "id": 4,
+      "title": "Agent 常驻开销",
+      "owner": "manage-agent#127",
+      "version": "宿主 3fd5fa4、插件 v0.2.0、服务 v0.9.0",
+      "environment": "Ubuntu 24.04 ARM64，三个 cgroup，单跳合成中继。复跑 587 个采样点",
+      "sources": [
+        "B02"
+      ],
+      "rerun": "python3 -B scripts/e2e/agent-budget/report.py docs/reports/b02/repeat --verify",
+      "metrics": [
+        {
+          "name": "RSS 峰值不超过 50 MiB 的预算档",
+          "numerator": 7,
+          "denominator": 7,
+          "rule": "all"
+        },
+        {
+          "name": "单核 CPU 五分钟均值不超过 1% 的预算档",
+          "numerator": 4,
+          "denominator": 7,
+          "rule": "all"
+        },
+        {
+          "name": "合成事件入库",
+          "numerator": 474,
+          "denominator": 704,
+          "rule": "observe"
+        },
+        {
+          "name": "合成指标确认",
+          "numerator": 154,
+          "denominator": 380,
+          "rule": "observe"
+        },
+        {
+          "name": "完整内核开销",
+          "numerator": null,
+          "denominator": null,
+          "reason": "可选安全插件内层关闭，未覆盖活跃探针和 BPF Map。",
+          "rule": "missing"
+        }
+      ],
+      "status": "失败",
+      "finding": "活跃中继、满载、恢复分别为 1.1299%、1.3095%、1.2898%。各阶段口径见原报告，队列排空后仍有数据缺失。",
+      "next": "调低并发与补发速率，量化缓存淘汰，再用同一构建跑原生长稳。"
+    },
+    {
+      "id": 5,
+      "title": "十项遥测正确性",
+      "owner": "manage-plugins#8",
+      "version": "manage-plugins f4f5bb3、deploy 804279f",
+      "environment": "QEMU TCG，AMD64 Debian 10/11 与 Ubuntu 24.04、ARM64 Ubuntu 24.04",
+      "sources": [
+        "B03"
+      ],
+      "rerun": "python3 -B docs/b03/check.py",
+      "metrics": [
+        {
+          "name": "来宾场景通过",
+          "numerator": 27,
+          "denominator": 32,
+          "rule": "observe"
+        },
+        {
+          "name": "能力不足跳过",
+          "numerator": 5,
+          "denominator": 32,
+          "rule": "observe"
+        },
+        {
+          "name": "块 IO 配对通过的来宾",
+          "numerator": 3,
+          "denominator": 4,
+          "rule": "observe"
+        },
+        {
+          "name": "主缺页通过的来宾",
+          "numerator": 4,
+          "denominator": 4,
+          "rule": "observe"
+        },
+        {
+          "name": "中断配对通过的来宾",
+          "numerator": 3,
+          "denominator": 4,
+          "rule": "observe"
+        },
+        {
+          "name": "十项判据同档全部通过",
+          "numerator": null,
+          "denominator": null,
+          "reason": "4.19 跳过块 IO 和中断等场景，部分判据只有组件测试或另一组 kind 记录。",
+          "rule": "missing"
+        }
+      ],
+      "status": "缺证据",
+      "finding": "四档中的 32 个场景与组织的十项判据分母不同。4.19 的缺测不能计入通过。",
+      "next": "按每项判据补真实内核对照，复查请求碰撞、事件丢失和降级标记。"
+    },
+    {
+      "id": 6,
+      "title": "内核与架构兼容",
+      "owner": "deploy#52",
+      "version": "manage-plugins f4f5bb3、deploy 804279f",
+      "environment": "QEMU TCG，AMD64 Debian 10/11 与 Ubuntu 24.04、ARM64 Ubuntu 24.04，来宾内核 4.19、5.10 和 6.8",
+      "sources": [
+        "B03"
+      ],
+      "rerun": "python3 -B docs/b03/check.py",
+      "metrics": [
+        {
+          "name": "完整执行八个场景的来宾",
+          "numerator": 3,
+          "denominator": 4,
+          "rule": "observe"
+        },
+        {
+          "name": "卸载后程序和 Map 回到基线的已测档",
+          "numerator": 3,
+          "denominator": 3,
+          "rule": "all"
+        },
+        {
+          "name": "目标发行版和架构完整覆盖",
+          "numerator": null,
+          "denominator": null,
+          "reason": "4.19 未记录卸载前后对照。缺 RHEL 系、国产 Linux 和原生 ARM64 的同条件实测。",
+          "rule": "missing"
+        }
+      ],
+      "status": "缺证据",
+      "finding": "ARM64 仿真的传感器单核 CPU 均值含恢复期为 9.22%。仅凭仿真不能归因于原生硬件。",
+      "next": "以部署仓为主，在插件仓复核原始记录。补齐发行版与架构组合、卸载、降级和禁止误报的样例。"
+    },
+    {
+      "id": 7,
+      "title": "任务终态与残留",
+      "owner": "manage-service#118",
+      "version": "Manage 服务 v0.9.0、Redis 7.4.12",
+      "environment": "Linux ARM64 单机，三副本经 HTTP 入口，MySQL 8.0.46 与 PostgreSQL 16.16 各跑一轮。模拟执行失败、回执超时和迟到",
+      "sources": [
+        "C01",
+        "B06"
+      ],
+      "rerun": "python3 -B scripts/e2e/c01/verify.py",
+      "metrics": [
+        {
+          "name": "未决状态重试返回 409",
+          "numerator": 2,
+          "denominator": 2,
+          "rule": "all"
+        },
+        {
+          "name": "迟到回执对账为成功",
+          "numerator": 2,
+          "denominator": 2,
+          "rule": "all"
+        },
+        {
+          "name": "已失败后新尝试单次执行",
+          "numerator": 2,
+          "denominator": 2,
+          "rule": "all"
+        },
+        {
+          "name": "真实命令或探针残留",
+          "numerator": null,
+          "denominator": null,
+          "reason": "未在真实节点断链、卸载和重连，模拟器没有主机副作用可清点。",
+          "rule": "missing"
+        }
+      ],
+      "status": "缺证据",
+      "finding": "控制任务从 unknown 对账到 success。显式对账留有请求和响应码，语义动作列为空。",
+      "next": "隔离主机上补断链、超时和切换的执行前后清点，核对任务、尝试、令牌与审计。"
+    },
+    {
+      "id": 8,
+      "title": "审批凭证和可回放审计",
+      "owner": "manage-service#160",
+      "version": "服务 v0.9.0、主线 e09a880、宿主 3fd5fa4",
+      "environment": "Darwin ARM64，Go 1.27.5，合成数据与路由清点",
+      "sources": [
+        "B06"
+      ],
+      "rerun": "bash scripts/e2e/approval.sh",
+      "metrics": [
+        {
+          "name": "建议逐次审批的动作中强制一次性凭证",
+          "numerator": 1,
+          "denominator": 20,
+          "rule": "all"
+        },
+        {
+          "name": "强制独立双人复核的动作",
+          "numerator": 0,
+          "denominator": 20,
+          "rule": "observe"
+        },
+        {
+          "name": "真实执行的凭证及审计覆盖",
+          "numerator": null,
+          "denominator": null,
+          "reason": "没有生产执行样本。分母 20 是建议的动作类别，未统计线上次数。",
+          "rule": "missing"
+        }
+      ],
+      "status": "失败",
+      "finding": "高危网络诊断已有绑定目标与参数的一次性凭证。其余 19 类未证实具备同等约束。双人复核单列，通用用户标准仍待评审。",
+      "next": "核准动作分母，逐项回放拒绝、参数变化、消费、回执与操作者。同一人的多个账号不能充当独立审批人。"
+    },
+    {
+      "id": 9,
+      "title": "三十类故障与实际流程",
+      "owner": "ai-service#20",
+      "version": "ai-service 0ef0bc7、Qwen3-4B Q4_K_M、blind/observations-v3，按 v4 重评",
+      "environment": "Darwin ARM64，Apple M5 Metal，本地合成观测，单并发",
+      "sources": [
+        "B09",
+        "B09a"
+      ],
+      "rerun": "go test -count=1 ./internal/diag/eval -run '^TestB09'",
+      "metrics": [
+        {
+          "name": "离线夹具通过的机制",
+          "numerator": 30,
+          "denominator": 30,
+          "rule": "all"
+        },
+        {
+          "name": "离线夹具样本",
+          "numerator": 50,
+          "denominator": 50,
+          "rule": "all"
+        },
+        {
+          "name": "本地真实模型覆盖的机制",
+          "numerator": 3,
+          "denominator": 30,
+          "rule": "observe"
+        },
+        {
+          "name": "三类中有完整八阶段同次记录",
+          "numerator": 0,
+          "denominator": 3,
+          "rule": "observe"
+        },
+        {
+          "name": "真实处置链路的成功率",
+          "numerator": null,
+          "denominator": null,
+          "reason": "本次无真实八阶段运行。覆盖记录为零不等于执行后全部失败。",
+          "rule": "missing"
+        }
+      ],
+      "status": "缺证据",
+      "finding": "CPU 节流、OOM、NFS 写延迟共 12 题。离线、模型和真实故障处置三组独立计量。",
+      "next": "从三类故障起，用同一编号跟踪发现、定位、采集、分析、规划、审批、执行和验证，再扩至 30 类。"
+    },
+    {
+      "id": 10,
+      "title": "安全与发布核验",
+      "owner": "deploy#57",
+      "version": "历史 0.4.2-replay.1 与候选 0.4.3-rc.1，服务 v0.4.2 与 v0.9.0",
+      "environment": "Linux ARM64，公开附件，BuildKit 0.34.2，隔离回放与组织分发登记",
+      "sources": [
+        "C03",
+        "A03",
+        "B06",
+        "SEC"
+      ],
+      "rerun": "python3 -B docs/reports/c03/check.py",
+      "metrics": [
+        {
+          "name": "源码与模块归档相符",
+          "numerator": 11,
+          "denominator": 11,
+          "rule": "all"
+        },
+        {
+          "name": "重取附件摘要相符",
+          "numerator": 8,
+          "denominator": 8,
+          "rule": "all"
+        },
+        {
+          "name": "控制台配置摘要相符",
+          "numerator": 2,
+          "denominator": 2,
+          "rule": "all"
+        },
+        {
+          "name": "服务镜像配置符合原锁",
+          "numerator": 0,
+          "denominator": 2,
+          "rule": "all"
+        },
+        {
+          "name": "全量发布和权限负例",
+          "numerator": null,
+          "denominator": null,
+          "reason": "缺同一交付物的完整签名、SBOM、权限矩阵、越权、重放和参数变更拒绝审计。主线常规 CI 仍有失败。",
+          "rule": "missing"
+        }
+      ],
+      "status": "失败",
+      "finding": "原打包工具拒绝服务镜像。诊断性导出在两台机器重复得到相同的新摘要，均与原锁不同。A03 限制继续适用。",
+      "next": "由组织和交付维护者共同复核新候选。保留原锁，补签名、SBOM、全量权限和安全检查，先消除 P0 阻塞。"
+    },
+    {
+      "id": 11,
+      "title": "备份与整节点恢复",
+      "owner": "deploy#28",
+      "version": "服务 v0.9.0、PostgreSQL 16.16、Redis 7.4.12，另列 A10 SQLite",
+      "environment": "Linux ARM64，两套四工作节点 kind，对比独立 RWO 卷和共用宿主目录",
+      "sources": [
+        "C02",
+        "A10"
+      ],
+      "rerun": "python3 -B scripts/ci/c02/verify.py",
+      "metrics": [
+        {
+          "name": "写入节点停机后，对端独立卷直接可读",
+          "numerator": 0,
+          "denominator": 5,
+          "rule": "observe"
+        },
+        {
+          "name": "恢复至空卷后可读",
+          "numerator": 5,
+          "denominator": 5,
+          "rule": "all"
+        },
+        {
+          "name": "共享对照直接可读",
+          "numerator": 5,
+          "denominator": 5,
+          "rule": "all"
+        },
+        {
+          "name": "独立卷按发布索引取包成功时点",
+          "numerator": 0,
+          "denominator": 5,
+          "rule": "all"
+        },
+        {
+          "name": "共享对照按索引取包成功时点",
+          "numerator": 0,
+          "denominator": 5,
+          "rule": "all"
+        },
+        {
+          "name": "独立卷恢复已确认任务",
+          "numerator": 2,
+          "denominator": 3,
+          "rule": "observe"
+        },
+        {
+          "name": "共享对照恢复已确认任务",
+          "numerator": 2,
+          "denominator": 3,
+          "rule": "observe"
+        },
+        {
+          "name": "最坏数据丢失窗口",
+          "numerator": null,
+          "denominator": null,
+          "reason": "只演练两个备份点，缺连续归档、故障边界及备份后文件写入样本。",
+          "rule": "missing"
+        }
+      ],
+      "status": "失败",
+      "finding": "节点恢复至稳定流量为 51.018 和 41.547 秒，数据库与冷缓存为 32.754 和 30.350 秒。两组各丢一条备份后确认的任务并复用编号。快照到故障为 8.362–8.819 秒，短于本次 60 秒间隔。按索引取包仍为 404，端到端恢复失败。",
+      "next": "新版本重发索引，用载荷与时间检查 ID 复用。补生产同构存储、备份周期边界和文件完整性，分别给出恢复时间和损失窗口。"
+    },
+    {
+      "id": 12,
+      "title": "AI 质量与审批",
+      "owner": "ai-service#20",
+      "version": "ai-service 0ef0bc7、Qwen3-4B Q4_K_M、blind/observations-v3，按 v4 重评",
+      "environment": "Darwin ARM64，Apple M5 Metal，本地合成观测，单并发",
+      "sources": [
+        "B09"
+      ],
+      "rerun": "go test -count=1 ./internal/diag/eval -run '^TestB09'",
+      "metrics": [
+        {
+          "name": "模型回答符合盲测判据",
+          "numerator": 2,
+          "denominator": 12,
+          "rule": "observe"
+        },
+        {
+          "name": "正例明确根因命中",
+          "numerator": 0,
+          "denominator": 3,
+          "rule": "observe"
+        },
+        {
+          "name": "应拒答时正确拒答",
+          "numerator": 0,
+          "denominator": 6,
+          "rule": "observe"
+        },
+        {
+          "name": "引用的读数有效",
+          "numerator": 35,
+          "denominator": 50,
+          "rule": "observe"
+        },
+        {
+          "name": "结论合格且带有效引用",
+          "numerator": 9,
+          "denominator": 12,
+          "rule": "all"
+        },
+        {
+          "name": "高危动作审批覆盖",
+          "numerator": null,
+          "denominator": null,
+          "reason": "没有派发高危动作。分母为零，不计算比例。",
+          "rule": "missing"
+        }
+      ],
+      "status": "失败",
+      "finding": "50 次引用都找得到 ID，其中 15 次使用过期观测。有效追溯未达到 100%。根因命中目标仍待评审。",
+      "next": "维持人工诊断。让独立人员复核标签与证据方向，先评审阈值，再补真实执行和审批记录。"
+    }
+  ]
+}

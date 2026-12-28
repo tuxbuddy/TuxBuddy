@@ -51,6 +51,8 @@
 
 [稳定来源与候选](https://github.com/tuxbuddy/deploy/blob/main/docs/release.md) 分开核验。Linux arm64、SQLite、无 AI 的[单机演练](https://github.com/tuxbuddy/deploy/blob/main/docs/panel-recovery.md)在备份副本验证了服务端 0.4.2 → 0.9.0、控制台 0.6.0 → 0.7.0、节点身份保留及两种恢复。历史重建和候选均限演练。0.9.0 尚缺[复测修复](https://github.com/tuxbuddy/manage-service/pull/163)，扩大试用前须重新出包验证。
 
+**2026-12-28 候选复核**　[两份面板锁重建](https://github.com/tuxbuddy/deploy/blob/cbbc92b001cfb4fd186023356f8e7cf2d3ea8f52/docs/reports/c03/rebuild.md) 的公开附件全部相符，服务镜像配置与原锁均不符。暂停新增分发。三副本进程、MySQL、PostgreSQL 与整节点恢复的[隔离试验](plans/2027/phase-c-p0.md)不扩大单机兼容范围。
+
 ### KuBuddy 独立部署
 
 当前使用[服务端和控制台 0.6.2](https://tuxbuddy.github.io/ku/guide/versions.html)，Go SDK 保持 v0.10.1。使用独立空库和测试集群。核对不同用户下的缓存、分页总数和撤权后的详情，再切换入口。
