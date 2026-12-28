@@ -67,6 +67,14 @@
     "C02a": {
       "label": "上传索引修复后重跑两种卷布局",
       "url": "https://github.com/tuxbuddy/deploy/blob/5dce13c6c5216cd36dc5fe5227ff0e0158c41dbd/docs/reports/c02/retest/README.md"
+    },
+    "C01a": {
+      "label": "进程接管复测、突发错误与告警链",
+      "url": "https://github.com/tuxbuddy/manage-service/blob/2e4b1050b84146c77d3d86ba0ecef94cfa5db7d8/docs/reports/c01/observed/README.md"
+    },
+    "C01b": {
+      "label": "创建、领取和结果回传的失联对照",
+      "url": "https://github.com/tuxbuddy/manage-service/blob/2e4b1050b84146c77d3d86ba0ecef94cfa5db7d8/docs/reports/c01/delivery/README.md"
     }
   },
   "gates": [
@@ -75,8 +83,9 @@
       "title": "千节点容量",
       "owner": "manage-service#118",
       "version": "Manage 服务 v0.9.0、Redis 7.4.12",
-      "environment": "Linux ARM64 单机，三副本经 HTTP 入口，MySQL 8.0.46 与 PostgreSQL 16.16 各跑一轮。1,000 个模拟身份，心跳 60 秒，稳态 30 分钟",
+      "environment": "Linux ARM64 单机，三副本经 HTTP 入口，MySQL 8.0.46 与 PostgreSQL 16.16 各测两轮容量。1,000 个模拟身份，心跳 60 秒，稳态 30 分钟",
       "sources": [
+        "C01a",
         "C01",
         "B01",
         "A02"
@@ -84,52 +93,94 @@
       "rerun": "python3 -B scripts/e2e/c01/verify.py",
       "metrics": [
         {
-          "name": "稳态成功请求各接口 P99 均低于 500 ms 的档位",
+          "name": "首轮 · 稳态成功请求各接口 P99 均低于 500 ms 的档位",
           "numerator": 2,
           "denominator": 2,
           "rule": "all"
         },
         {
-          "name": "突发达到同一目标的档位",
+          "name": "首轮 · 突发达到同一目标的档位",
           "numerator": 0,
           "denominator": 2,
           "rule": "all"
         },
         {
-          "name": "MySQL 稳态业务请求失败",
+          "name": "首轮 · MySQL 稳态业务请求失败",
           "numerator": 1,
           "denominator": 825899,
           "rule": "observe"
         },
         {
-          "name": "PostgreSQL 稳态业务请求失败",
+          "name": "首轮 · PostgreSQL 稳态业务请求失败",
           "numerator": 1,
           "denominator": 825899,
           "rule": "observe"
         },
         {
-          "name": "MySQL 突发失败",
+          "name": "首轮 · MySQL 突发失败",
           "numerator": 1218,
           "denominator": 26198,
           "rule": "observe"
         },
         {
-          "name": "PostgreSQL 突发失败",
+          "name": "首轮 · PostgreSQL 突发失败",
           "numerator": 635,
           "denominator": 25490,
           "rule": "observe"
         },
         {
-          "name": "外部积压告警",
+          "name": "复测 · 稳态各接口成功 P99 均低于 500 ms 的档位",
+          "numerator": 2,
+          "denominator": 2,
+          "rule": "all"
+        },
+        {
+          "name": "复测 · MySQL稳态业务请求失败",
+          "numerator": 1,
+          "denominator": 825886,
+          "rule": "observe"
+        },
+        {
+          "name": "复测 · PostgreSQL稳态业务请求失败",
+          "numerator": 1,
+          "denominator": 825898,
+          "rule": "observe"
+        },
+        {
+          "name": "复测 · 突发各接口成功 P99 均低于 500 ms 的档位",
+          "numerator": 0,
+          "denominator": 2,
+          "rule": "all"
+        },
+        {
+          "name": "复测 · MySQL突发业务请求失败",
+          "numerator": 1894,
+          "denominator": 24996,
+          "rule": "observe"
+        },
+        {
+          "name": "复测 · PostgreSQL突发业务请求失败",
+          "numerator": 735,
+          "denominator": 23898,
+          "rule": "observe"
+        },
+        {
+          "name": "复测 · 稳态审计队列无积压或丢弃告警且阳性对照送达的档位",
+          "numerator": 2,
+          "denominator": 2,
+          "rule": "all"
+        },
+        {
+          "name": "生产告警通道及其他队列",
+          "rule": "missing",
           "numerator": null,
           "denominator": null,
-          "reason": "未接入外部告警接收端，采样队列为空无法替代告警验证。",
-          "rule": "missing"
+          "reason": "首轮只采集了队列指标。复测使用隔离规则和接收端，5 秒采样可能漏掉瞬时峰值。"
         }
       ],
       "status": "失败",
-      "finding": "两档稳态最高成功 P99 分别为 15.476 和 19.881 ms，各有一次切换期指标写入失败。集中突发升至 1,874.983 和 2,150.200 ms。错误未混入成功延迟。",
-      "next": "按存活副本均分入口，用独立负载机重测，核对错误、超时、限流、队列和告警送达。"
+      "finding": "首轮两档稳态最高成功 P99 分别为 15.476 和 19.881 ms，各有一次切换期指标写入失败。集中突发升至 1,874.983 和 2,150.200 ms。错误未混入成功延迟。复测改为存活副本轮询并增加同机监测。稳态为 31.349 和 26.553 ms，切换各丢一次遥测。每档 756 个队列样本，积压和丢弃对照各收到 30 次。突发为 3,871.371 和 4,377.546 ms，超时和 429 均为零。",
+      "next": "分离负载机和监控，分段追踪 5xx、认证失败与入口无可用后端。同时记录计划、实发、落库和客户端确认。按实际部署复查告警送达。"
     },
     {
       "id": 2,
@@ -183,46 +234,66 @@
       "title": "三副本进程接管",
       "owner": "manage-service#118",
       "version": "Manage 服务 v0.9.0、Redis 7.4.12",
-      "environment": "Linux ARM64 单机，三副本经 HTTP 入口，MySQL 8.0.46 与 PostgreSQL 16.16 各跑一轮。停止调度租约持有者，独立追加模拟执行日志",
+      "environment": "Linux ARM64 单机，三副本经 HTTP 入口，MySQL 8.0.46 与 PostgreSQL 16.16 各测两轮容量。停止调度租约持有者，独立追加模拟执行日志。失联对照每档另用 12 个模拟身份和新库",
       "sources": [
+        "C01a",
+        "C01b",
         "C01"
       ],
-      "rerun": "python3 -B scripts/e2e/c01/verify.py",
+      "rerun": "python3 -B scripts/e2e/c01/verify.py && python3 -B scripts/e2e/c01/delivery_review.py",
       "metrics": [
         {
-          "name": "MySQL 在途目标对账",
+          "name": "首轮 · MySQL 在途目标对账",
           "numerator": 151,
           "denominator": 151,
           "rule": "all"
         },
         {
-          "name": "PostgreSQL 在途目标对账",
+          "name": "首轮 · PostgreSQL 在途目标对账",
           "numerator": 151,
           "denominator": 151,
           "rule": "all"
         },
         {
-          "name": "MySQL 丢失或重复的模拟执行",
+          "name": "首轮 · MySQL 丢失或重复的模拟执行",
           "numerator": 0,
           "denominator": 11102,
           "rule": "zero"
         },
         {
-          "name": "PostgreSQL 丢失或重复的模拟执行",
+          "name": "首轮 · PostgreSQL 丢失或重复的模拟执行",
           "numerator": 0,
           "denominator": 11102,
           "rule": "zero"
         },
         {
-          "name": "未决重试被拒绝",
+          "name": "首轮 · 未决重试被拒绝",
           "numerator": 2,
           "denominator": 2,
           "rule": "all"
+        },
+        {
+          "name": "复测 · MySQL停主前在途目标逐个核对且仅执行一次",
+          "numerator": 150,
+          "denominator": 150,
+          "rule": "all"
+        },
+        {
+          "name": "复测 · PostgreSQL停主前在途目标逐个核对且仅执行一次",
+          "numerator": 149,
+          "denominator": 149,
+          "rule": "all"
+        },
+        {
+          "name": "失联对照 · 停主时已丢失领取响应并且最终仍未确认的目标",
+          "numerator": 2,
+          "denominator": 4,
+          "rule": "observe"
         }
       ],
       "status": "通过",
-      "finding": "仅在模拟 config_fetch 范围通过。两档各 149 个待发、2 个已发。调度租约代次由 1 到 2，接管区间为 77.659–78.985 和 74.226–75.534 秒。拒绝重试的审计 ID 为 3350、3335。",
-      "next": "扩大范围前在真实执行器复核隔离令牌与迟到执行。客户端中断另见 01，整节点与卷故障见 11。"
+      "finding": "仅评估容量试验单独停主时已在途的模拟 config_fetch。首轮两档各 149 个待发、2 个已发。调度租约代次由 1 到 2，接管区间为 77.659–78.985 和 74.226–75.534 秒。拒绝重试的审计 ID 为 3350、3335。复测接管区间为 93.629–95.115 和 89.597–91.052 秒，停主快照仍无丢失或重复模拟执行。切换以后的突发与停主前另行截断领取响应的对照不能据此判为通过。后者有任务记录但未确认执行，计入 07。",
+      "next": "扩大范围前在真实执行器验证隔离令牌、重复投递及迟到执行。客户端中断见 01，失联见 07，整节点与卷故障见 11。"
     },
     {
       "id": 4,
@@ -364,28 +435,66 @@
       "title": "任务终态与残留",
       "owner": "manage-service#118",
       "version": "Manage 服务 v0.9.0、Redis 7.4.12",
-      "environment": "Linux ARM64 单机，三副本经 HTTP 入口，MySQL 8.0.46 与 PostgreSQL 16.16 各跑一轮。模拟执行失败、回执超时和迟到",
+      "environment": "Linux ARM64 单机，三副本经 HTTP 入口，MySQL 8.0.46 与 PostgreSQL 16.16 各测两轮容量。模拟执行失败、回执超时和迟到。失联对照每档另用 12 个模拟身份和新库",
       "sources": [
+        "C01b",
+        "C01a",
         "C01",
         "B06"
       ],
-      "rerun": "python3 -B scripts/e2e/c01/verify.py",
+      "rerun": "python3 -B scripts/e2e/c01/verify.py && python3 -B scripts/e2e/c01/delivery_review.py",
       "metrics": [
         {
-          "name": "未决状态重试返回 409",
+          "name": "首轮 · 未决状态重试返回 409",
           "numerator": 2,
           "denominator": 2,
           "rule": "all"
         },
         {
-          "name": "迟到回执对账为成功",
+          "name": "首轮 · 迟到回执对账为成功",
           "numerator": 2,
           "denominator": 2,
           "rule": "all"
         },
         {
-          "name": "已失败后新尝试单次执行",
+          "name": "首轮 · 已失败后新尝试单次执行",
           "numerator": 2,
+          "denominator": 2,
+          "rule": "all"
+        },
+        {
+          "name": "复测 · MySQL 未获确认的创建请求",
+          "numerator": 3,
+          "denominator": 1110,
+          "rule": "observe"
+        },
+        {
+          "name": "复测 · PostgreSQL 排空后仍为 sent 的目标",
+          "numerator": 2,
+          "denominator": 11070,
+          "rule": "observe"
+        },
+        {
+          "name": "独立失联 · 创建响应遗失后凭节点原始载荷与回执完成",
+          "numerator": 2,
+          "denominator": 2,
+          "rule": "all"
+        },
+        {
+          "name": "独立失联 · 未决重试被拒绝",
+          "numerator": 4,
+          "denominator": 4,
+          "rule": "all"
+        },
+        {
+          "name": "独立失联 · 已执行后只补回执取得确定结果",
+          "numerator": 2,
+          "denominator": 2,
+          "rule": "all"
+        },
+        {
+          "name": "独立失联 · 领取响应丢失后经对账取得确定结果",
+          "numerator": 0,
           "denominator": 2,
           "rule": "all"
         },
@@ -397,9 +506,9 @@
           "rule": "missing"
         }
       ],
-      "status": "缺证据",
-      "finding": "控制任务从 unknown 对账到 success。显式对账留有请求和响应码，语义动作列为空。",
-      "next": "隔离主机上补断链、超时和切换的执行前后清点，核对任务、尝试、令牌与审计。"
+      "status": "失败",
+      "finding": "门槛要求从 unknown 经对账取得确定结果。失联对照在 120 秒仍为 sent，约 710 秒首次读到 unknown。没有执行证据的两次领取在两次对账后均未明确结果。保留 unknown 和拒绝重试符合服务约定，但没有满足发布要求。主动对账审计有请求和响应码，语义动作列为空。突发的 MySQL 任务 1097 不能精确关联原请求，PostgreSQL 任务 1083 的两个目标仅观测至排空结束，不能据此认定永久丢失。",
+      "next": "分别核对持久化请求标识、领取记录与原回执，避免重新执行。用隔离主机补断链、超时、切换及执行器残留清点。"
     },
     {
       "id": 8,
@@ -532,7 +641,7 @@
         }
       ],
       "status": "失败",
-      "finding": "原打包工具拒绝服务镜像。诊断性导出在两台机器重复得到相同的新摘要，均与原锁不同。A03 限制继续适用。 主线依赖变更后，源码构建、安装、升级样例、备份和恢复通过。此轮 CI 未使用两个历史锁定的服务镜像。",
+      "finding": "原打包工具拒绝服务镜像。诊断性导出在两台机器重复得到相同的新摘要，均与原锁不同。A03 限制继续适用。主线依赖变更后，源码构建、安装、升级样例、备份和恢复通过。此轮 CI 未使用两个历史锁定的服务镜像。",
       "next": "由组织和交付维护者共同复核新候选。保留原锁，补签名、SBOM、全量权限和安全检查，先消除 P0 阻塞。"
     },
     {
@@ -635,7 +744,7 @@
         }
       ],
       "status": "失败",
-      "finding": "原包节点恢复至稳定流量为 51.018 和 41.547 秒，数据库与冷缓存为 32.754 和 30.350 秒。两组各丢一条备份后确认的任务并复用编号。快照到故障为 8.362–8.819 秒，短于本次 60 秒间隔。按索引取包仍为 404，端到端恢复失败。 修复后独立卷在写入端和两次恢复后可读，对端在恢复前两次仍为 404。共用目录五个时点均可读。两组冷恢复仍各丢一条并复用编号。",
+      "finding": "原包节点恢复至稳定流量为 51.018 和 41.547 秒，数据库与冷缓存为 32.754 和 30.350 秒。两组各丢一条备份后确认的任务并复用编号。快照到故障为 8.362–8.819 秒，短于本次 60 秒间隔。按索引取包仍为 404，端到端恢复失败。修复后独立卷在写入端和两次恢复后可读，对端在恢复前两次仍为 404。共用目录五个时点均可读。两组冷恢复仍各丢一条并复用编号。",
       "next": "保留旧候选失败判定。新候选重新发布索引并核对安装。按业务内容核对编号复用，补生产同构存储、备份周期边界和文件完整性。"
     },
     {
