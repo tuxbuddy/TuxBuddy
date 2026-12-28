@@ -72,7 +72,7 @@ A、B、C 分别对应采纳后第 1–30、31–60、61–90 天。表内链接
 | 验证再切换 | 重新登录，核对正例和无权反例、受限对象树、旧会话失效与审计。按使用方核准范围切换，单独开放写操作。复查安装页、静态资源和首次使用入口 | 任何错误授权、错对象、遗留在途写任务或恢复验证不通过 |
 | 回切 | 冻结新提交，对账在途变更和真实集群状态，再将访问入口与消费方切回原实例。新库隔离保留并记录差异 | 已发生的集群变更不能靠切回旧数据库撤回，须按原审批流程逐项处理 |
 
-**实测结果**　0.6.0 和 0.6.1 均验证了同版静态包、独立空库、重新授权和回切。MySQL、PostgreSQL 分别测过，浏览器使用 PostgreSQL 入口。已发行版本只限隔离可信试用。共享环境等待服务端和控制台重新同版出包并复测。Go 消费方保留[三组配对记录](https://github.com/tuxbuddy/ku-sdk/blob/a6b8abbb84dd5bdbc84d9fc24916e0e7d87fdd52/go/examples/release-pair/README.md)，当前[独立样例](https://github.com/tuxbuddy/ku-sdk/blob/d037a50bef5e22974c4b988f66713e191c9ce945/go/examples/release-pair/README.md)验证 v0.10.1。
+**实测结果**　0.6.0 和 0.6.1 均验证了同版静态包、独立空库、重新授权和回切。MySQL、PostgreSQL 分别测过，浏览器使用 PostgreSQL 入口。这两版仅限可信隔离试用。新装按[0.6.2 配对说明](https://tuxbuddy.github.io/ku/guide/versions.html)复验列表权限和撤权后的详情清理。Go 消费方保留[三组配对记录](https://github.com/tuxbuddy/ku-sdk/blob/a6b8abbb84dd5bdbc84d9fc24916e0e7d87fdd52/go/examples/release-pair/README.md)，当前[独立样例](https://github.com/tuxbuddy/ku-sdk/blob/83e633203602628f6557de05140892010b78b1b4/go/examples/release-pair/README.md)验证 v0.10.1。
 
 **兼容范围**　[ADR-0003](../../ADRs/ADR-0003-product-scope.md) 已确认跨仓契约沿用[破坏性变更流程](../../COMPATIBILITY.md#5-破坏性变更流程)。本次只验同代新装与原实例回切。未批准就地升级、旧版下线或省略适配与兼容窗口。
 

@@ -53,9 +53,11 @@
 
 ### KuBuddy 独立部署
 
-[服务端 0.6.0、0.6.1](https://github.com/tuxbuddy/ku-service/issues/149) 与[同版控制台](https://github.com/tuxbuddy/ku-frontend/issues/119)配对测试通过。两版服务端分别使用 MySQL 和 PostgreSQL 独立空库，均需重新登记集群和授权。两版暂限隔离可信试用。先以新的同版制品复验命名空间隔离和撤权后的页面清理，再评估共享使用。
+当前使用[服务端和控制台 0.6.2](https://tuxbuddy.github.io/ku/guide/versions.html)，Go SDK 保持 v0.10.1。使用独立空库和测试集群。核对不同用户下的缓存、分页总数和撤权后的详情，再切换入口。
 
-按 [ADR-0003](./ADRs/ADR-0003-product-scope.md) 保留原实例、原 Web 和原 SDK，禁止混库或就地替换。[Go 配对记录](https://github.com/tuxbuddy/ku-sdk/blob/a6b8abbb84dd5bdbc84d9fc24916e0e7d87fdd52/go/examples/release-pair/README.md) 分别验证 v0.9.0、v0.10.0 和更名后的 v0.10.1。[当前样例](https://github.com/tuxbuddy/ku-sdk/blob/d037a50bef5e22974c4b988f66713e191c9ce945/go/examples/release-pair/README.md)只构建 v0.10.1。回切需预留原制品和消费方，保留各版本声明的模块路径。旧实例下线及后续破坏性变更均执行 §5。
+[服务端 0.6.0、0.6.1](https://github.com/tuxbuddy/ku-service/issues/149) 与[同版控制台](https://github.com/tuxbuddy/ku-frontend/issues/119)配对测试通过。两版服务端分别使用 MySQL 和 PostgreSQL 独立空库，均需重新登记集群和授权。这两版存在列表越权和会话失效后旧详情残留的问题，禁止用于共享访问。
+
+按 [ADR-0003](./ADRs/ADR-0003-product-scope.md) 保留原实例、原 Web 和原 SDK，禁止混库或就地替换。[Go 配对记录](https://github.com/tuxbuddy/ku-sdk/blob/a6b8abbb84dd5bdbc84d9fc24916e0e7d87fdd52/go/examples/release-pair/README.md) 分别验证 v0.9.0、v0.10.0 和更名后的 v0.10.1。[当前样例](https://github.com/tuxbuddy/ku-sdk/blob/83e633203602628f6557de05140892010b78b1b4/go/examples/release-pair/README.md)只构建 v0.10.1。回切需预留原制品和消费方，保留各版本声明的模块路径。旧实例下线及后续破坏性变更均执行 §5。
 
 ## 5. 破坏性变更流程
 
