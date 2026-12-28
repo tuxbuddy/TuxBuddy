@@ -25,6 +25,8 @@ TuxBuddy 面向 Linux 和 Kubernetes 运维团队。Manage 负责 Linux 主机�
 
 交付分工　[绑定与受限引用](https://github.com/tuxbuddy/ku-service/issues/150) · [Go 消费与双集群样例](https://github.com/tuxbuddy/ku-sdk/issues/21) · [Manage 端重验](https://github.com/tuxbuddy/manage-service/issues/162) · [控制台往返](https://github.com/tuxbuddy/ku-frontend/issues/120) · [十集群验证](https://github.com/tuxbuddy/deploy/issues/34)
 
+**B05 复核**　[最新评审稿 RFC-0004](../../RFCs/RFC-0004-workload-host-evidence.md) 列出实测字段、绑定依据和双方撤权条件。暂缓试点，尚无获准版本。下文为最初提案。
+
 ### 2.1 能先复用什么
 
 - Manage 现有资源类型包括 `linux.host`、`k8s.node`、`container.instance`。将授权项目内的 Agent UUID 用作稳定主机 ID。节点侧上报容器 ID 与可选 Pod UID，控制面记录 `pod.uid` 等字段。现有 `cluster_id` 指 Manage 环境，不能从这个数字推出 KuBuddy 集群 UID。[资源约定](https://github.com/tuxbuddy/manage-service/blob/5955289c521a869737aef60075b13b90aabf45c6/docs/RESOURCE_CONTRACT.md) · [上报结构](https://github.com/tuxbuddy/manage-service/blob/5955289c521a869737aef60075b13b90aabf45c6/internal/app/k8s/service.go) · [资源投影](https://github.com/tuxbuddy/manage-service/blob/5955289c521a869737aef60075b13b90aabf45c6/internal/app/resource/provider_k8s.go)
