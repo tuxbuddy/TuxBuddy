@@ -80,6 +80,8 @@ TuxBuddy 面向 Linux 和 Kubernetes 运维团队。Manage 负责 Linux 主机�
 
 ## 3. 单条告警里的 AI 建议与人工复测　L2 草案
 
+[本轮技术评审与反例](../../RFCs/RFC-0006-alert-advice.md)已整理为 RFC-0006。当前暂缓试点，下文保留最初提案。
+
 交付分工　[输入和拒答样例](https://github.com/tuxbuddy/ai-service/issues/50) · [实际模型校准](https://github.com/tuxbuddy/ai-service/issues/20) · [请求与复测关联](https://github.com/tuxbuddy/manage-service/issues/161) · [建议与人工判断](https://github.com/tuxbuddy/manage-frontend/issues/41)
 
 **对应 [TuxBuddy#37](https://github.com/tuxbuddy/TuxBuddy/issues/37)。建议先接受只读的、用户主动请求的试点范围。** 自动执行、自动判定根因成立、把模型回复改写成告警状态均不在本次提案内。
