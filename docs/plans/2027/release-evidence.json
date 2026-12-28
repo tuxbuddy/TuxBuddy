@@ -59,6 +59,14 @@
     "SEC": {
       "label": "组织发布检查",
       "url": "https://github.com/tuxbuddy/TuxBuddy/blob/deaf52c231ea3beefe8fa454048c92aa3188e7c4/docs/SECURITY.md"
+    },
+    "C03a": {
+      "label": "主线全链路复跑与交付边界",
+      "url": "https://github.com/tuxbuddy/deploy/blob/dd25e0b8cf339b43e563509f29b70c0c384a3f86/docs/panel-readiness.md"
+    },
+    "C02a": {
+      "label": "上传索引修复后重跑两种卷布局",
+      "url": "https://github.com/tuxbuddy/deploy/blob/5dce13c6c5216cd36dc5fe5227ff0e0158c41dbd/docs/reports/c02/retest/README.md"
     }
   },
   "gates": [
@@ -484,6 +492,7 @@
       "environment": "Linux ARM64，公开附件，BuildKit 0.34.2，隔离回放与组织分发登记",
       "sources": [
         "C03",
+        "C03a",
         "A03",
         "B06",
         "SEC"
@@ -518,64 +527,101 @@
           "name": "全量发布和权限负例",
           "numerator": null,
           "denominator": null,
-          "reason": "缺同一交付物的完整签名、SBOM、权限矩阵、越权、重放和参数变更拒绝审计。主线常规 CI 仍有失败。",
+          "reason": "缺同一交付物的完整签名、SBOM、权限矩阵、越权、重放和参数变更拒绝审计。",
           "rule": "missing"
         }
       ],
       "status": "失败",
-      "finding": "原打包工具拒绝服务镜像。诊断性导出在两台机器重复得到相同的新摘要，均与原锁不同。A03 限制继续适用。",
+      "finding": "原打包工具拒绝服务镜像。诊断性导出在两台机器重复得到相同的新摘要，均与原锁不同。A03 限制继续适用。 主线依赖变更后，源码构建、安装、升级样例、备份和恢复通过。此轮 CI 未使用两个历史锁定的服务镜像。",
       "next": "由组织和交付维护者共同复核新候选。保留原锁，补签名、SBOM、全量权限和安全检查，先消除 P0 阻塞。"
     },
     {
       "id": 11,
       "title": "备份与整节点恢复",
       "owner": "deploy#28",
-      "version": "服务 v0.9.0、PostgreSQL 16.16、Redis 7.4.12，另列 A10 SQLite",
-      "environment": "Linux ARM64，两套四工作节点 kind，对比独立 RWO 卷和共用宿主目录",
+      "version": "服务 v0.9.0、PostgreSQL 16.16、Redis 7.4.12，另列 A10 SQLite。复测程序为 v0.9.0 源码叠加服务 #171 两个文件，未发布",
+      "environment": "Linux ARM64，每轮两套四工作节点 kind，对比独立 RWO 卷和共用宿主目录",
       "sources": [
+        "C02a",
         "C02",
         "A10"
       ],
       "rerun": "python3 -B scripts/ci/c02/verify.py",
       "metrics": [
         {
-          "name": "写入节点停机后，对端独立卷直接可读",
+          "name": "原包 · 写入节点停机后，对端独立卷直接可读",
           "numerator": 0,
           "denominator": 5,
           "rule": "observe"
         },
         {
-          "name": "恢复至空卷后可读",
+          "name": "原包 · 恢复至空卷后可读",
           "numerator": 5,
           "denominator": 5,
           "rule": "all"
         },
         {
-          "name": "共享对照直接可读",
+          "name": "原包 · 共享对照直接可读",
           "numerator": 5,
           "denominator": 5,
           "rule": "all"
         },
         {
-          "name": "独立卷按发布索引取包成功时点",
+          "name": "原包 · 独立卷按发布索引取包成功时点",
           "numerator": 0,
           "denominator": 5,
           "rule": "all"
         },
         {
-          "name": "共享对照按索引取包成功时点",
+          "name": "原包 · 共享对照按索引取包成功时点",
           "numerator": 0,
           "denominator": 5,
           "rule": "all"
         },
         {
-          "name": "独立卷恢复已确认任务",
+          "name": "原包 · 独立卷恢复已确认任务",
           "numerator": 2,
           "denominator": 3,
           "rule": "observe"
         },
         {
-          "name": "共享对照恢复已确认任务",
+          "name": "原包 · 共享对照恢复已确认任务",
+          "numerator": 2,
+          "denominator": 3,
+          "rule": "observe"
+        },
+        {
+          "name": "修复复测 · 独立卷按索引下载并核对摘要的成功时点",
+          "numerator": 3,
+          "denominator": 5,
+          "rule": "observe"
+        },
+        {
+          "name": "修复复测 · 独立卷在原写入节点停机后直接可读",
+          "numerator": 0,
+          "denominator": 5,
+          "rule": "observe"
+        },
+        {
+          "name": "修复复测 · 独立卷恢复已确认任务",
+          "numerator": 2,
+          "denominator": 3,
+          "rule": "observe"
+        },
+        {
+          "name": "修复复测 · 共用目录按索引下载并核对摘要的成功时点",
+          "numerator": 5,
+          "denominator": 5,
+          "rule": "observe"
+        },
+        {
+          "name": "修复复测 · 共用目录在原写入节点停机后直接可读",
+          "numerator": 5,
+          "denominator": 5,
+          "rule": "observe"
+        },
+        {
+          "name": "修复复测 · 共用目录恢复已确认任务",
           "numerator": 2,
           "denominator": 3,
           "rule": "observe"
@@ -589,8 +635,8 @@
         }
       ],
       "status": "失败",
-      "finding": "节点恢复至稳定流量为 51.018 和 41.547 秒，数据库与冷缓存为 32.754 和 30.350 秒。两组各丢一条备份后确认的任务并复用编号。快照到故障为 8.362–8.819 秒，短于本次 60 秒间隔。按索引取包仍为 404，端到端恢复失败。",
-      "next": "新版本重发索引，用载荷与时间检查 ID 复用。补生产同构存储、备份周期边界和文件完整性，分别给出恢复时间和损失窗口。"
+      "finding": "原包节点恢复至稳定流量为 51.018 和 41.547 秒，数据库与冷缓存为 32.754 和 30.350 秒。两组各丢一条备份后确认的任务并复用编号。快照到故障为 8.362–8.819 秒，短于本次 60 秒间隔。按索引取包仍为 404，端到端恢复失败。 修复后独立卷在写入端和两次恢复后可读，对端在恢复前两次仍为 404。共用目录五个时点均可读。两组冷恢复仍各丢一条并复用编号。",
+      "next": "保留旧候选失败判定。新候选重新发布索引并核对安装。按业务内容核对编号复用，补生产同构存储、备份周期边界和文件完整性。"
     },
     {
       "id": 12,

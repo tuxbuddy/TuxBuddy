@@ -7,13 +7,13 @@
 | 工作 | 可以采取的行动 | 仍受限制的范围 |
 | --- | --- | --- |
 | [C01 · 进程接管](https://github.com/tuxbuddy/manage-service/pull/170) | 对照任务、尝试、租约代次、回执和独立执行记录复算 | 模拟任务切换收敛。切换时有业务错误，不能承诺无中断或真实主机零残留 |
-| [C02 · 整节点和数据恢复](https://github.com/tuxbuddy/deploy/pull/66) | 在空卷恢复文件，先按载荷、时间、身份核对，再决定是否重试 | 共享目录仅为对照。数据库恢复后编号复用。上传包按发布索引下载仍为 404，[修复](https://github.com/tuxbuddy/manage-service/pull/171)需另发候选复测 |
+| [C02 · 整节点和数据恢复](https://github.com/tuxbuddy/deploy/pull/66) | 在空卷恢复文件，先按载荷、时间、身份核对，再决定是否重试 | 共享目录仅为对照。数据库恢复后编号复用。原包按索引下载为 404。[修复](https://github.com/tuxbuddy/manage-service/pull/171)后的独立构建在文件可见时可下载，跨副本分卷和已确认写入丢失仍未解决 |
 | [C09 · 本页](https://github.com/tuxbuddy/TuxBuddy/issues/36) | 从每一项的原议题、固定提交及复核命令查证据 | 计数按试验分别登记。源码测试、仿真和已发布二进制的结果不能互换 |
-| [C03 · 候选交付](https://github.com/tuxbuddy/deploy/pull/67) | 复核 A10 已验的单机备份与回退路径，按原锁拒绝不一致的导出 | 两组服务镜像重建均与原锁不符。集中部署限隔离容量试验，高可用与可选联动暂缓 |
+| [C03 · 候选交付](https://github.com/tuxbuddy/deploy/pull/67) | 复核 A10 已验的单机备份与回退路径，按原锁拒绝不一致的导出 | 主线源码全链路复跑通过。两组服务镜像重建仍与原锁不符，高可用与可选联动暂缓 |
 
 [第一阶段](p0-results.md) 的无 AI 单机记录只覆盖 Linux ARM64、Compose 和 SQLite 的受控副本。[第二阶段 P0](phase-b-p0.md) 与 [P1](phase-b-p1.md) 保留独立版本和采样环境。A03 的[分发限制](../../LICENSE-AUDIT.md)继续有效。A09 暂停，B10 无真人结论。跨产品用户绑定、只读跳转和 AI 建议仍待各自评审。未签发组件版本或组织发布决定。
 
-## C09 · 首轮复盘
+## C09 · 首轮复盘与同日复测
 
 下表按本轮实际测量范围判断。**通过**只覆盖所列动作和条件。**失败**表示已有反例，即使同一项还有未测部分，也保留失败。**缺证据**表示覆盖尚不足。后两种状态都阻塞组织发布。表中分数可以是事件发生数、失败数或通过数，按左侧指标读取。未执行的试验不计作零次成功。
 
@@ -32,8 +32,8 @@
 | [07　任务终态与残留](#gate-07) | **缺证据** | [manage-service#118](https://github.com/tuxbuddy/manage-service/issues/118) | [C01](https://github.com/tuxbuddy/manage-service/blob/dd844a17ecb51f2db8b56323d4a0f5fec19f690e/docs/reports/c01/README.md) · [B06](https://github.com/tuxbuddy/manage-service/blob/67910eb56229668c740c32ccb01500c9b0f941be/docs/reports/b06/README.md) |
 | [08　审批凭证和可回放审计](#gate-08) | **失败** | [manage-service#160](https://github.com/tuxbuddy/manage-service/issues/160) | [B06](https://github.com/tuxbuddy/manage-service/blob/67910eb56229668c740c32ccb01500c9b0f941be/docs/reports/b06/README.md) |
 | [09　三十类故障与实际流程](#gate-09) | **缺证据** | [ai-service#20](https://github.com/tuxbuddy/ai-service/issues/20) | [B09](https://github.com/tuxbuddy/ai-service/blob/1e7782c8f8945d5b22fb4625a252670354abf26f/docs/reports/b09/README.md) · [B09a](https://github.com/tuxbuddy/ai-service/blob/1e7782c8f8945d5b22fb4625a252670354abf26f/docs/eval-coverage.md) |
-| [10　安全与发布核验](#gate-10) | **失败** | [deploy#57](https://github.com/tuxbuddy/deploy/issues/57) | [C03](https://github.com/tuxbuddy/deploy/blob/cbbc92b001cfb4fd186023356f8e7cf2d3ea8f52/docs/reports/c03/rebuild.md) · [A03](https://github.com/tuxbuddy/TuxBuddy/blob/deaf52c231ea3beefe8fa454048c92aa3188e7c4/docs/LICENSE-AUDIT.md) · [B06](https://github.com/tuxbuddy/manage-service/blob/67910eb56229668c740c32ccb01500c9b0f941be/docs/reports/b06/README.md) · [SEC](https://github.com/tuxbuddy/TuxBuddy/blob/deaf52c231ea3beefe8fa454048c92aa3188e7c4/docs/SECURITY.md) |
-| [11　备份与整节点恢复](#gate-11) | **失败** | [deploy#28](https://github.com/tuxbuddy/deploy/issues/28) | [C02](https://github.com/tuxbuddy/deploy/blob/92a838ec6a7333dc970674ae0c231d17fd6b7576/docs/reports/c02/README.md) · [A10](https://github.com/tuxbuddy/deploy/blob/9d68b13ce066ffde423cc7cb905099c12d0db5ee/docs/panel-recovery.md) |
+| [10　安全与发布核验](#gate-10) | **失败** | [deploy#57](https://github.com/tuxbuddy/deploy/issues/57) | [C03](https://github.com/tuxbuddy/deploy/blob/cbbc92b001cfb4fd186023356f8e7cf2d3ea8f52/docs/reports/c03/rebuild.md) · [C03a](https://github.com/tuxbuddy/deploy/blob/dd25e0b8cf339b43e563509f29b70c0c384a3f86/docs/panel-readiness.md) · [A03](https://github.com/tuxbuddy/TuxBuddy/blob/deaf52c231ea3beefe8fa454048c92aa3188e7c4/docs/LICENSE-AUDIT.md) · [B06](https://github.com/tuxbuddy/manage-service/blob/67910eb56229668c740c32ccb01500c9b0f941be/docs/reports/b06/README.md) · [SEC](https://github.com/tuxbuddy/TuxBuddy/blob/deaf52c231ea3beefe8fa454048c92aa3188e7c4/docs/SECURITY.md) |
+| [11　备份与整节点恢复](#gate-11) | **失败** | [deploy#28](https://github.com/tuxbuddy/deploy/issues/28) | [C02a](https://github.com/tuxbuddy/deploy/blob/5dce13c6c5216cd36dc5fe5227ff0e0158c41dbd/docs/reports/c02/retest/README.md) · [C02](https://github.com/tuxbuddy/deploy/blob/92a838ec6a7333dc970674ae0c231d17fd6b7576/docs/reports/c02/README.md) · [A10](https://github.com/tuxbuddy/deploy/blob/9d68b13ce066ffde423cc7cb905099c12d0db5ee/docs/panel-recovery.md) |
 | [12　AI 质量与审批](#gate-12) | **失败** | [ai-service#20](https://github.com/tuxbuddy/ai-service/issues/20) | [B09](https://github.com/tuxbuddy/ai-service/blob/1e7782c8f8945d5b22fb4625a252670354abf26f/docs/reports/b09/README.md) |
 
 ## 逐项复核
@@ -208,9 +208,9 @@ CPU 节流、OOM、NFS 写延迟共 12 题。离线、模型和真实故障处�
 - 重取附件摘要相符　8/8
 - 控制台配置摘要相符　2/2
 - 服务镜像配置符合原锁　0/2
-- 全量发布和权限负例　未测。缺同一交付物的完整签名、SBOM、权限矩阵、越权、重放和参数变更拒绝审计。主线常规 CI 仍有失败。
+- 全量发布和权限负例　未测。缺同一交付物的完整签名、SBOM、权限矩阵、越权、重放和参数变更拒绝审计。
 
-原打包工具拒绝服务镜像。诊断性导出在两台机器重复得到相同的新摘要，均与原锁不同。A03 限制继续适用。
+原打包工具拒绝服务镜像。诊断性导出在两台机器重复得到相同的新摘要，均与原锁不同。A03 限制继续适用。 主线依赖变更后，源码构建、安装、升级样例、备份和恢复通过。此轮 CI 未使用两个历史锁定的服务镜像。
 
 **下一步**　由组织和交付维护者共同复核新候选。保留原锁，补签名、SBOM、全量权限和安全检查，先消除 P0 阻塞。
 
@@ -220,22 +220,28 @@ CPU 节流、OOM、NFS 写延迟共 12 题。离线、模型和真实故障处�
 
 ### 11　备份与整节点恢复 · 失败
 
-服务 v0.9.0、PostgreSQL 16.16、Redis 7.4.12，另列 A10 SQLite。Linux ARM64，两套四工作节点 kind，对比独立 RWO 卷和共用宿主目录。
+服务 v0.9.0、PostgreSQL 16.16、Redis 7.4.12，另列 A10 SQLite。复测程序为 v0.9.0 源码叠加服务 #171 两个文件，未发布。Linux ARM64，每轮两套四工作节点 kind，对比独立 RWO 卷和共用宿主目录。
 
-- 写入节点停机后，对端独立卷直接可读　0/5
-- 恢复至空卷后可读　5/5
-- 共享对照直接可读　5/5
-- 独立卷按发布索引取包成功时点　0/5
-- 共享对照按索引取包成功时点　0/5
-- 独立卷恢复已确认任务　2/3
-- 共享对照恢复已确认任务　2/3
+- 原包 · 写入节点停机后，对端独立卷直接可读　0/5
+- 原包 · 恢复至空卷后可读　5/5
+- 原包 · 共享对照直接可读　5/5
+- 原包 · 独立卷按发布索引取包成功时点　0/5
+- 原包 · 共享对照按索引取包成功时点　0/5
+- 原包 · 独立卷恢复已确认任务　2/3
+- 原包 · 共享对照恢复已确认任务　2/3
+- 修复复测 · 独立卷按索引下载并核对摘要的成功时点　3/5
+- 修复复测 · 独立卷在原写入节点停机后直接可读　0/5
+- 修复复测 · 独立卷恢复已确认任务　2/3
+- 修复复测 · 共用目录按索引下载并核对摘要的成功时点　5/5
+- 修复复测 · 共用目录在原写入节点停机后直接可读　5/5
+- 修复复测 · 共用目录恢复已确认任务　2/3
 - 最坏数据丢失窗口　未测。只演练两个备份点，缺连续归档、故障边界及备份后文件写入样本。
 
-节点恢复至稳定流量为 51.018 和 41.547 秒，数据库与冷缓存为 32.754 和 30.350 秒。两组各丢一条备份后确认的任务并复用编号。快照到故障为 8.362–8.819 秒，短于本次 60 秒间隔。按索引取包仍为 404，端到端恢复失败。
+原包节点恢复至稳定流量为 51.018 和 41.547 秒，数据库与冷缓存为 32.754 和 30.350 秒。两组各丢一条备份后确认的任务并复用编号。快照到故障为 8.362–8.819 秒，短于本次 60 秒间隔。按索引取包仍为 404，端到端恢复失败。 修复后独立卷在写入端和两次恢复后可读，对端在恢复前两次仍为 404。共用目录五个时点均可读。两组冷恢复仍各丢一条并复用编号。
 
-**下一步**　新版本重发索引，用载荷与时间检查 ID 复用。补生产同构存储、备份周期边界和文件完整性，分别给出恢复时间和损失窗口。
+**下一步**　保留旧候选失败判定。新候选重新发布索引并核对安装。按业务内容核对编号复用，补生产同构存储、备份周期边界和文件完整性。
 
-在[节点失效与对照](https://github.com/tuxbuddy/deploy/blob/92a838ec6a7333dc970674ae0c231d17fd6b7576/docs/reports/c02/README.md)所在仓库对应提交复核　`python3 -B scripts/ci/c02/verify.py`
+在[上传索引修复后重跑两种卷布局](https://github.com/tuxbuddy/deploy/blob/5dce13c6c5216cd36dc5fe5227ff0e0158c41dbd/docs/reports/c02/retest/README.md)所在仓库对应提交复核　`python3 -B scripts/ci/c02/verify.py`
 
 <a id="gate-12"></a>
 
