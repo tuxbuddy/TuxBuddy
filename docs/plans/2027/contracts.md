@@ -6,6 +6,8 @@
 
 组织范围由 [TuxBuddy#36](https://github.com/tuxbuddy/TuxBuddy/issues/36) 记录。只读跳转在 [TuxBuddy#47](https://github.com/tuxbuddy/TuxBuddy/issues/47) 评审，单告警建议沿 [TuxBuddy#37](https://github.com/tuxbuddy/TuxBuddy/issues/37)，资产归属沿 [TuxBuddy#38](https://github.com/tuxbuddy/TuxBuddy/issues/38)。正式接口与状态以[组织 RFC 目录](../../RFCs/README.md)及通过评审的规范为准。
 
+**各产品怎样识别同一用户**　[通用用户身份草案](../../RFCs/RFC-0005-user-identity.md)提出统一登录身份、分开管理会话与授权。已验证的签发者和主体用于识别账号，跨客户端标识不同时按经复核的组织内绑定核对。两端权限、退出投递、账号迁移和 [31 个对照样例](../../RFCs/examples/user-identity-v1.json)均须在产品适配层复验。
+
 ## 1. 组织级决策草案　L3
 
 ### 建议写入治理文档的文字
