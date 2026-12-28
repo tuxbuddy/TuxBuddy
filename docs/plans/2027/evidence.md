@@ -6,6 +6,8 @@
 
 > **第二阶段补测**　[四项 P0 结果](phase-b-p0.md) 补充门槛 1、2、3、4、7、8 和 10 的实测、反例与未测项。以下是原始基线，当前结论请结合后续报告阅读。
 
+> **第二阶段 P1**　[五项结果和一项待复测](phase-b-p1.md) 补充门槛 2、5、6、9 和 12 的证据。双集群、模拟内核环境、合成观测的本地模型实测各有独立分母。
+
 **基线时间为 2026-12-27 12:42 UTC。** 以[组织仓库列表](https://github.com/orgs/tuxbuddy/repositories)和 GitHub API 核对公开仓的默认分支、发布、标签和议题。排除 Rust 项目后，13 个仓库在写入本计划前共有 14 个开放议题和 6 个开放 PR。下表保留当时数据以便复查。最新进展见[执行清单](execution.md)中的议题。
 
 > **同日发布补记（13:21 UTC）**　12:50 发布了 [KuBuddy 控制台 0.6.0](https://github.com/tuxbuddy/ku-frontend/commit/5512871d2a237b596102b2de529b1363c7bd40fc)。官方 ZIP 共 4,077,706 字节，校验和一致，605 项均可读取，含根目录 `index.html`。13:01 [服务端 #148](https://github.com/tuxbuddy/ku-service/pull/148) 修复合入，13:16 [服务端 0.6.0](https://github.com/tuxbuddy/ku-service/commit/7d433dcaae4d9e38ef5b6fb74024f7cfa4870b96) 正式发布，标签指向 `7d433dc`。此时 Go SDK 最新正式发布仍为 go/v0.9.0。下文的服务端测试针对快照提交。新库首次登录、空时间语义、同版实装与回切需按 [kubuddy-service#149](https://github.com/tuxbuddy/ku-service/issues/149)、[kubuddy-frontend#119](https://github.com/tuxbuddy/ku-frontend/issues/119) 验证，[kubuddy-sdk#21](https://github.com/tuxbuddy/ku-sdk/issues/21) 另验 Go 模块。
