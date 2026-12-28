@@ -64,7 +64,7 @@ Manage 关注的是部门、主机、告警和运维任务。KuBuddy 关注的�
 | [manage-agent](https://github.com/tuxbuddy/manage-agent) | 注册、采集通道、插件生命周期、本地策略、执行与回执 | 拆仓前后版本互验，断报和中继活跃态压力测试 | 节点有最终拒绝权。不上另一条远程执行通道 |
 | [manage-plugins](https://github.com/tuxbuddy/manage-plugins) | 插件 SDK、协议、策略库和具体探针 | 给出默认开关、开销与内核降级矩阵。承接安全传感器样例 | 宿主管生命周期，插件提供能力和证据，避免两份采集实现 |
 | [manage-frontend](https://github.com/tuxbuddy/manage-frontend) | 值班工作台和主机处置入口 | 让同一条告警容纳证据、归属、建议和复测。测两轮新用户 | 保留深链与部门上下文，禁止前端自行推导权限 |
-| [ku-service](https://github.com/tuxbuddy/ku-service) | 集群接入、资源、变更计划和集群侧审计 | 0.6.0、0.6.1 独立安装与回切验证，受限观察与集群身份绑定试点 | 集群写权限留在 KuBuddy，Manage 不能替用户批准变更 |
+| [ku-service](https://github.com/tuxbuddy/ku-service) | 集群接入、资源、变更计划和集群侧审计 | 0.6.2 同版安装与回切验收，受限观察与集群身份绑定试点 | 集群写权限留在 KuBuddy，Manage 不能替用户批准变更 |
 | [ku-frontend](https://github.com/tuxbuddy/ku-frontend) | 集群与工作负载控制台 | 验收同版静态包、重新登录和权限，给 Pod 增加受限的主机证据入口 | 跳转失败可回到原工作负载。主版本升级独立排期 |
 | [ku-sdk](https://github.com/tuxbuddy/ku-sdk) | 机器集成与语言无关契约 | 分别验旧 Go 路径和新版本接入，复测受限观察与聚合能力。保留 Go 样例 | 先让一个真实消费方稳定接入，再扩其他语言 |
 | [ku](https://github.com/tuxbuddy/ku) | KuBuddy 安装与版本文档 | 在 A11 维护快速开始、同版配对、回切说明和旧地址 | 发布记录与站点文档分开，旧入口保留可追溯的版本 |
@@ -79,7 +79,7 @@ Manage 关注的是部门、主机、告警和运维任务。KuBuddy 关注的�
 
 **新用户先试一台主机。** [无 AI 单机面板](https://tuxbuddy.github.io/deploy/guide/panel-recovery.html)已验证 Linux arm64、SQLite 的隔离安装与恢复。服务端和控制台通过 Compose 运行，Agent 使用同一 Docker 主机的独立容器。[常规快速开始](https://tuxbuddy.github.io/deploy/guide/quickstart.html)沿用多仓构建路径，默认包含 AI 服务，本机 Agent 需另接。A09 将另测首次登录、找到证据和解释复测的耗时。
 
-**已管理集群的用户从 [KuBuddy 独立入口](https://tuxbuddy.github.io/ku/guide/quickstart.html) 开始。** 先读[版本限制](https://tuxbuddy.github.io/ku/guide/versions.html)。使用独立空库和同版制品，重新登记，按[回切步骤](https://github.com/tuxbuddy/ku-service/issues/149)保留旧实例。首项任务是只读核对一个 Deployment 的实际状态。暂缓共享控制台和跨产品跳转。
+**已管理集群的用户从 [KuBuddy 独立入口](https://tuxbuddy.github.io/ku/guide/quickstart.html) 开始。** 先读[版本限制](https://tuxbuddy.github.io/ku/guide/versions.html)。使用独立空库和同版制品，重新登记，按[回切步骤](https://github.com/tuxbuddy/ku-service/issues/149)保留旧实例。先只读核对一个 Deployment 的实际状态，在共享前检查列表范围和会话失效后的页面清理。跨产品跳转暂缓。
 
 **从某个组件来的人保留直达路径。** 官网保留面向开发者的 SDK、插件、API 与贡献入口。Ark 和 AI 既有各自的安装说明，也应在告警示例旁展示启用前后的效果差异、所需权限和关闭方式。每个入口展示适用版本、最后验证日和受限条件，发版时一起检查链接。
 

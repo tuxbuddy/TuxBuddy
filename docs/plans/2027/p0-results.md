@@ -9,7 +9,7 @@
 | 入口 | 本轮验证到哪一步 | 扩大使用前还需什么 |
 | --- | --- | --- |
 | [Manage 单机面板](https://tuxbuddy.github.io/deploy/guide/panel-recovery.html) | Linux arm64、Compose、SQLite、无 AI。历史重建与 0.4.3-rc.1 候选均完成新装和注册。另在副本验证升级、告警复测与回退 | 服务端 0.9.0 未包含 [#163](https://github.com/tuxbuddy/manage-service/pull/163)。用含修复的新制品复验重复采样和诊断对象绑定，再核对升级与恢复。生产库、其他架构和高可用单独验证 |
-| [KuBuddy 独立集群](https://tuxbuddy.github.io/ku/guide/quickstart.html) | 0.6.0 和 0.6.1 仅限可信隔离环境。服务端与 Web 同版，独立空库，重新登记授权，保留旧实例 | 共享控制台暂缓。两版都缺少[列表隔离](https://github.com/tuxbuddy/ku-service/pull/152)及[撤权后页面清理](https://github.com/tuxbuddy/ku-frontend/pull/122)。等新同版制品复测登录、跨命名空间拒绝、撤权与回切 |
+| [KuBuddy 独立集群](https://tuxbuddy.github.io/ku/guide/quickstart.html) | 服务端与 Web 使用 0.6.2，Go SDK 使用 0.10.1。隔离试用，独立空库，重新登记授权，保留旧实例 | 0.6.0 和 0.6.1 都缺少[列表隔离](https://github.com/tuxbuddy/ku-service/pull/152)及[撤权后页面清理](https://github.com/tuxbuddy/ku-frontend/pull/122)。共享前在目标环境复测登录、跨命名空间拒绝、撤权与回切 |
 | [Ark 资产示例](https://tuxbuddy.github.io/try/#ark) | 源码快照 [b46690f](https://github.com/tuxbuddy/ark/tree/b46690fe7ed868d5b0d84c9f6569da1df84d9f42)，内存示例有 24 台主机、3 位负责人 | 在 A08 复核真实同步、撤回和部门隔离 |
 | [AI 服务独立启动](https://tuxbuddy.github.io/try/#ai) | v0.3.0 断网容器验证构建标识和健康接口，主分支已[修复构建](https://github.com/tuxbuddy/ai-service/pull/51) | 未调用模型。建议与告警的关联及真实模型评测分别按 B04、B09 验收 |
 
@@ -29,7 +29,7 @@
 | A10 [deploy#57](https://github.com/tuxbuddy/deploy/issues/57) | 在停写备份副本将服务端 0.4.2 直升 0.9.0，控制台 0.6.0 升至 0.7.0。新旧 Agent 沿用同一身份。模拟启动失败后分别验证同卷回退与空卷恢复 | [步骤与数据](https://github.com/tuxbuddy/deploy/blob/9d68b13ce066ffde423cc7cb905099c12d0db5ee/docs/panel-recovery.md) · [只读检查器](https://github.com/tuxbuddy/deploy/blob/9d68b13ce066ffde423cc7cb905099c12d0db5ee/scripts/check_panel_recovery.py) |
 | A11 [官网#4](https://github.com/tuxbuddy/tuxbuddy.github.io/issues/4) | 四条正式入口和备用页均通过。Chrome 在本地模拟四次主链接失效，备用页均返回 200。复查 13 条旧路径跳转和 0.6.0 历史页 | [站点记录](https://github.com/tuxbuddy/tuxbuddy.github.io/blob/6ad85efd11390b6c422f3c7b91cf96719518fc05/README.md) · [集群文档](https://github.com/tuxbuddy/ku/pull/15) · [线上检查](https://github.com/tuxbuddy/tuxbuddy.github.io/blob/6ad85efd11390b6c422f3c7b91cf96719518fc05/.github/scripts/check-guides.py) |
 
-**KuBuddy 回切前先保留制品。** 本轮使用的服务端 0.5.5、Web 0.5.3 和 Go SDK 0.9.0 的历史标签已无法从现仓解析。[原始记录](evidence.md) 保留对应提交，源码链接不能替代原二进制、ZIP 或备份。复核时[当前 Go 样例](https://github.com/tuxbuddy/ku-sdk/blob/d037a50bef5e22974c4b988f66713e191c9ce945/go/examples/release-pair/README.md)单独验证 v0.10.1，构建与模块校验通过。三组配对表仍按 A04 的验收快照查阅。
+**KuBuddy 回切前先保留制品。** 本轮使用的服务端 0.5.5、Web 0.5.3 和 Go SDK 0.9.0 的历史标签已无法从现仓解析。[原始记录](evidence.md) 保留对应提交，源码链接不能替代原二进制、ZIP 或备份。当时复核的[Go 样例](https://github.com/tuxbuddy/ku-sdk/blob/d037a50bef5e22974c4b988f66713e191c9ce945/go/examples/release-pair/README.md)单独验证 v0.10.1，构建与模块校验通过。三组配对表仍按 A04 的验收快照查阅。
 
 ## 两个容易误判的结果
 
