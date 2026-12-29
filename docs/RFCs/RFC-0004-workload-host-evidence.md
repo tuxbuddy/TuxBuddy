@@ -3,7 +3,7 @@
 - 状态：Review
 - 本轮技术评审结论为**暂缓试点**，允许试点的版本集合为空。尚无双方维护者的 L2 采纳记录。
 - 2026-12-28 UTC，由年度规划 B05 整理。追踪 [TuxBuddy#47](https://github.com/tuxbuddy/TuxBuddy/issues/47)，范围沿用 [ADR-0003](../ADRs/ADR-0003-product-scope.md)。
-- 涉及 ku-service、ku-sdk、ku-frontend、manage-service、manage-frontend 和 deploy。本文只定义评审输入，不分配新接口地址或变更现行规范。
+- 涉及 kubuddy-service、kubuddy-sdk、kubuddy-frontend、manage-service、manage-frontend 和 deploy。本文只定义评审输入，不分配新接口地址或变更现行规范。
 
 用户侧的身份、旧账号迁移和撤权规则见 [RFC-0005](RFC-0005-user-identity.md)。身份匹配后仍须验证本提案的资源与证据条件。
 
@@ -11,7 +11,7 @@
 
 值班人员需要回答「这次告警发生时，哪个 Pod 位于哪台主机」。现在打开集群页面能查到的是当前对象。名称复用、迟到样本和跨部门授权都可能让当前页面给出错误答案。
 
-[KuBuddy 受限复验](https://github.com/tuxbuddy/ku-service/issues/150) 用 0.6.2 观察策略、临时数据库和回环 HTTPS 验证了本地登记、授权范围和 UID 链。原登记失效后，即使名称、地址及资源 UID 全部相同，旧授权也不能读取另一条登记。观察者没有来源实例的跨站登记、物理集群身份凭据、宿主 UUID、运行时容器 ID 或最终用户在另一站的权限。
+[KuBuddy 受限复验](https://github.com/tuxbuddy/kubuddy-service/issues/150) 用 0.6.2 观察策略、临时数据库和回环 HTTPS 验证了本地登记、授权范围和 UID 链。原登记失效后，即使名称、地址及资源 UID 全部相同，旧授权也不能读取另一条登记。观察者没有来源实例的跨站登记、物理集群身份凭据、宿主 UUID、运行时容器 ID 或最终用户在另一站的权限。
 
 [Manage 0.9.0 的节点上报](https://github.com/tuxbuddy/manage-service/blob/2ba74293b723f689224e5a9be7e9fbae681aee4d/internal/app/k8s/service.go) 可以携带节点 UID、容器 ID、可选的 Pod UID 和采集时间。[资源投影](https://github.com/tuxbuddy/manage-service/blob/2ba74293b723f689224e5a9be7e9fbae681aee4d/internal/app/resource/provider_k8s.go) 里的 cluster_id 指本地环境。两份当前视图无法证明事件时刻存在唯一、获准的跨站关系。
 
@@ -62,7 +62,7 @@ sequenceDiagram
 
 ## 逐例判定
 
-下表是评审预期。仅 KuBuddy 受限分支的取值和拒绝经过[本地用例](https://github.com/tuxbuddy/ku-service/issues/150)验证。双方兑换和历史绑定均未实施，表内命中数不能计作 B08 或发布门槛的实测分子。
+下表是评审预期。仅 KuBuddy 受限分支的取值和拒绝经过[本地用例](https://github.com/tuxbuddy/kubuddy-service/issues/150)验证。双方兑换和历史绑定均未实施，表内命中数不能计作 B08 或发布门槛的实测分子。
 
 设 A 站登记 CA 上 work/web 通过 D1 → R1 → P1 关联节点 N1、主机 H1、容器 X1。绑定 v1 覆盖 09:00 至 10:02，v2 从 10:02 开始，所有人和主机均用合成编号。除表中变化外，假设双边授权、时间、样本完整性和启用条件满足。
 
@@ -94,8 +94,8 @@ sequenceDiagram
 | 角色 | 下一步与证据 |
 | --- | --- |
 | 组织维护者、KuBuddy 与 Manage 提供方和消费方 | 在 [#47](https://github.com/tuxbuddy/TuxBuddy/issues/47) 记录具名 L2 意见、被采纳的版本和范围。若采纳，同步更新相应规范 |
-| KuBuddy 服务和 SDK、部署维护者 | [#150](https://github.com/tuxbuddy/ku-service/issues/150) 保留签发前置条件。[B08](https://github.com/tuxbuddy/ku-sdk/issues/21) 先按两个独立集群逐例比对，后续 [deploy#34](https://github.com/tuxbuddy/deploy/issues/34) 保留十集群验证 |
-| Manage 服务、两端控制台和值班人员 | L2 和 B08 均通过后才考虑 [C04](https://github.com/tuxbuddy/manage-service/issues/162) 的受控验证。验签发、兑换、拒绝、双边审计与撤回。C07 [页面往返](https://github.com/tuxbuddy/ku-frontend/issues/120) 只验证用户路径 |
+| KuBuddy 服务和 SDK、部署维护者 | [#150](https://github.com/tuxbuddy/kubuddy-service/issues/150) 保留签发前置条件。[B08](https://github.com/tuxbuddy/kubuddy-sdk/issues/21) 先按两个独立集群逐例比对，后续 [deploy#34](https://github.com/tuxbuddy/deploy/issues/34) 保留十集群验证 |
+| Manage 服务、两端控制台和值班人员 | L2 和 B08 均通过后才考虑 [C04](https://github.com/tuxbuddy/manage-service/issues/162) 的受控验证。验签发、兑换、拒绝、双边审计与撤回。C07 [页面往返](https://github.com/tuxbuddy/kubuddy-frontend/issues/120) 只验证用户路径 |
 | 交付与发布人员 | 每轮逐项记录预期命中、正确、缺失、误归属、应拒绝、实际拒绝和越权展示。正例全部正确，反例全部拒绝，误归属与越权均为零，缺口可解释，回退验证通过后再申请试点 |
 
 如无可核准的稳定登记、历史样本或用户映射，继续独立交付。此结论不阻塞两站各自的只读观察。

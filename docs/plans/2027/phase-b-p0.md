@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | B01　千节点 | 两种数据库均完成 30 分钟稳态和突发对照。三副本接管未测 | [报告与原始数据](https://github.com/tuxbuddy/manage-service/blob/6ad229212d2270e9b99f62558748c9a9c1132b70/docs/reports/b01/README.md) · [#118](https://github.com/tuxbuddy/manage-service/issues/118) · [PR #168](https://github.com/tuxbuddy/manage-service/pull/168) |
 | B02　节点开销 | 完成 11 段采样。活跃开销超标，满载后存在丢失 | [报告与曲线](https://github.com/tuxbuddy/manage-agent/blob/8889c3ecba18d3aaa7856e73484a25ff23b50012/docs/reports/b02/README.md) · [#127](https://github.com/tuxbuddy/manage-agent/issues/127) · [#138](https://github.com/tuxbuddy/manage-agent/issues/138) · [PR #144](https://github.com/tuxbuddy/manage-agent/pull/144) |
-| B05　集群和用户归属 | 只读观察链完成隔离验证。允许试点的版本为空 | [KuBuddy 证据](https://github.com/tuxbuddy/ku-service/blob/c07df6f7d99f0241bb6d41e3421ef0870e64c6a5/docs/observer-identity.md) · [#150](https://github.com/tuxbuddy/ku-service/issues/150) · [#47](https://github.com/tuxbuddy/TuxBuddy/issues/47) · [RFC-0004](../../RFCs/RFC-0004-workload-host-evidence.md) |
+| B05　集群和用户归属 | 只读观察链完成隔离验证。允许试点的版本为空 | [KuBuddy 证据](https://github.com/tuxbuddy/kubuddy-service/blob/c07df6f7d99f0241bb6d41e3421ef0870e64c6a5/docs/observer-identity.md) · [#150](https://github.com/tuxbuddy/kubuddy-service/issues/150) · [#47](https://github.com/tuxbuddy/TuxBuddy/issues/47) · [RFC-0004](../../RFCs/RFC-0004-workload-host-evidence.md) |
 | B06　审批与审计 | 建议逐次审批的 20 类动作中，1 类强制一次性凭证，0 类强制独立双人复核 | [矩阵与隔离回放](https://github.com/tuxbuddy/manage-service/blob/67910eb56229668c740c32ccb01500c9b0f941be/docs/reports/b06/README.md) · [#160](https://github.com/tuxbuddy/manage-service/issues/160) · [#35](https://github.com/tuxbuddy/TuxBuddy/issues/35) · [PR #169](https://github.com/tuxbuddy/manage-service/pull/169) |
 
 ## 千节点在什么负载下达标
@@ -44,7 +44,7 @@
 
 ## 同一个用户打开同一个对象需要哪些证明
 
-[KuBuddy #157](https://github.com/tuxbuddy/ku-service/pull/157) 合入的用例通过受限 RPC、内存 SQLite 与回环 HTTPS 核对对象树。只有 Deployment 权限、选错授权目标或撤销策略后，均未读取上游明细。Pod 同名重建后只见新 UID，旧选择必须失效。登记行和节点名不足以证明历史集群、主机和容器的关系。本轮没有连接真实集群。
+[KuBuddy #157](https://github.com/tuxbuddy/kubuddy-service/pull/157) 合入的用例通过受限 RPC、内存 SQLite 与回环 HTTPS 核对对象树。只有 Deployment 权限、选错授权目标或撤销策略后，均未读取上游明细。Pod 同名重建后只见新 UID，旧选择必须失效。登记行和节点名不足以证明历史集群、主机和容器的关系。本轮没有连接真实集群。
 
 [关联提案 #57](https://github.com/tuxbuddy/TuxBuddy/pull/57) 与[通用用户标准 #58](https://github.com/tuxbuddy/TuxBuddy/pull/58) 均已合入文档，状态为 Review。以值班人员从 KuBuddy 查看一条 Manage 主机证据为例。
 

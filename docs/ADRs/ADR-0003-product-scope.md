@@ -5,7 +5,7 @@
 - 决策层级：L3（产品范围与写权限）
 - 关联：[年度规划 A01](https://github.com/tuxbuddy/TuxBuddy/issues/36) · [原有只读边界](https://github.com/tuxbuddy/TuxBuddy/issues/9) · [规划](../plans/2027/README.md) · [兼容规则](../COMPATIBILITY.md)
 
-> **仓名补记**　下文保留决策时的仓名。原 kubuddy-service、kubuddy-frontend、kubuddy-sdk 现为 ku-service、ku-frontend、ku-sdk。安装站由 ku 仓维护，见[仓库地图](../GOVERNANCE.md)。
+> **仓名补记**　下文保留决策时的仓名。三个组件仓已恢复 kubuddy-service、kubuddy-frontend、kubuddy-sdk 名称。安装站由 kubuddy 仓维护，见[仓库地图](../GOVERNANCE.md)。
 
 ## 背景
 
@@ -32,4 +32,4 @@
 
 1. [集群关联 #47](https://github.com/tuxbuddy/TuxBuddy/issues/47)、[单告警 AI #37](https://github.com/tuxbuddy/TuxBuddy/issues/37) 与 [Ark #38](https://github.com/tuxbuddy/TuxBuddy/issues/38) 分别记录 L2 结论。新联动在批准和授权反例通过前关闭。已有试运行范围不扩大。发现串项目或错绑时立即停止相应关联。
 2. 组织兼容规则适用于加入后的跨仓契约。KuBuddy 0.6.0 只按同代新装验收。保留旧实例及旧 Go 消费方，不混用新旧库、令牌或 API。没有批准跳过适配与兼容窗口。以新旧并行替代适配层、下线旧版或宣称就地升级，均须先按[破坏性变更流程](../COMPATIBILITY.md#5-破坏性变更流程)另行评审。
-3. 维护角色按[仓库地图](../GOVERNANCE.md)执行。组织维护者在采纳后第 30 天结合 [A04](https://github.com/tuxbuddy/ku-service/issues/149)、[A05](https://github.com/tuxbuddy/ku-frontend/issues/119) 和 [A11](https://github.com/tuxbuddy/tuxbuddy.github.io/issues/4) 复核，或在首次跨产品试点前提前复核。未通过的部分继续独立交付。产品归属不改变许可证和分发权限。
+3. 维护角色按[仓库地图](../GOVERNANCE.md)执行。组织维护者在采纳后第 30 天结合 [A04](https://github.com/tuxbuddy/kubuddy-service/issues/149)、[A05](https://github.com/tuxbuddy/kubuddy-frontend/issues/119) 和 [A11](https://github.com/tuxbuddy/tuxbuddy.github.io/issues/4) 复核，或在首次跨产品试点前提前复核。未通过的部分继续独立交付。产品归属不改变许可证和分发权限。

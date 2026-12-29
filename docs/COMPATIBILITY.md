@@ -55,11 +55,13 @@
 
 ### KuBuddy 独立部署
 
-当前使用[服务端和控制台 0.6.2](https://tuxbuddy.github.io/ku/guide/versions.html)，Go SDK 保持 v0.10.1。使用独立空库和测试集群。核对不同用户下的缓存、分页总数和撤权后的详情，再切换入口。
+当前使用[服务端和控制台 0.6.6](https://tuxbuddy.github.io/kubuddy/guide/versions.html)，新项目使用 [Go SDK v0.10.2](https://github.com/tuxbuddy/kubuddy-sdk/releases/tag/go/v0.10.2)。使用独立空库和测试集群。核对不同用户下的缓存、分页总数和撤权后的详情，再切换入口。
 
-[服务端 0.6.0、0.6.1](https://github.com/tuxbuddy/ku-service/issues/149) 与[同版控制台](https://github.com/tuxbuddy/ku-frontend/issues/119)配对测试通过。两版服务端分别使用 MySQL 和 PostgreSQL 独立空库，均需重新登记集群和授权。这两版存在列表越权和会话失效后旧详情残留的问题，禁止用于共享访问。
+[服务端 0.6.0、0.6.1](https://github.com/tuxbuddy/kubuddy-service/issues/149) 与[同版控制台](https://github.com/tuxbuddy/kubuddy-frontend/issues/119)配对测试通过。两版服务端分别使用 MySQL 和 PostgreSQL 独立空库，均需重新登记集群和授权。这两版存在列表越权和会话失效后旧详情残留的问题，禁止用于共享访问。
 
-按 [ADR-0003](./ADRs/ADR-0003-product-scope.md) 保留原实例、原 Web 和原 SDK，禁止混库或就地替换。[Go 配对记录](https://github.com/tuxbuddy/ku-sdk/blob/a6b8abbb84dd5bdbc84d9fc24916e0e7d87fdd52/go/examples/release-pair/README.md) 分别验证 v0.9.0、v0.10.0 和更名后的 v0.10.1。[当前样例](https://github.com/tuxbuddy/ku-sdk/blob/83e633203602628f6557de05140892010b78b1b4/go/examples/release-pair/README.md)只构建 v0.10.1。回切需预留原制品和消费方，保留各版本声明的模块路径。旧实例下线及后续破坏性变更均执行 §5。
+按 [ADR-0003](./ADRs/ADR-0003-product-scope.md) 保留原实例、原 Web 和原 SDK，禁止混库或就地替换。[Go 配对记录](https://github.com/tuxbuddy/kubuddy-sdk/blob/a6b8abbb84dd5bdbc84d9fc24916e0e7d87fdd52/go/examples/release-pair/README.md) 分别验证 v0.9.0、v0.10.0 和更名后的 v0.10.1。[短名样例](https://github.com/tuxbuddy/kubuddy-sdk/blob/83e633203602628f6557de05140892010b78b1b4/go/examples/release-pair/README.md)只构建 v0.10.1。回切需预留原制品和消费方，保留各版本声明的模块路径。旧实例下线及后续破坏性变更均执行 §5。
+
+**短名兼容**　旧 Go 项目固定 `github.com/tuxbuddy/ku-sdk/go@v0.10.1`，升级时一次性替换导入为 `github.com/tuxbuddy/kubuddy-sdk/go` 并选择 v0.10.2。原 `/ku/` 站点保留迁移入口。v0.6.6 同时提供新旧文件名。镜像只使用 `ghcr.io/tuxbuddy/kubuddy-service`，回退到 v0.6.5、v0.6.3 或 v0.6.2 时沿用原摘要。迁移前[核对工作负载选择器和 Nacos 注册名](https://tuxbuddy.github.io/kubuddy/guide/versions.html#从短名版本迁移)，不要让两套实例同时连接同一库。
 
 ## 5. 破坏性变更流程
 

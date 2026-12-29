@@ -8,10 +8,10 @@
 
 | 工作 | 证据与结果 | 尚未满足的条件 |
 | --- | --- | --- |
-| C04 · [从工作负载选择事件](https://github.com/tuxbuddy/ku-service/issues/150)与[核对主机](https://github.com/tuxbuddy/manage-service/issues/162) | [来源记录](https://github.com/tuxbuddy/ku-service/blob/6970ddad925185fd47fcac007ea6f43b12593319/scripts/review/c04/README.md)与[目标记录](https://github.com/tuxbuddy/manage-service/blob/edd63b9a4d2660989dc51519125440931f91f93d/scripts/review/c04/README.md)匹配 9 个原始窗口。24 个来源拒绝加 36 个接收方反例均无详情 | [组织 #47](https://github.com/tuxbuddy/TuxBuddy/issues/47) 采纳、真实双边授权、历史存储和一次性兑换 |
+| C04 · [从工作负载选择事件](https://github.com/tuxbuddy/kubuddy-service/issues/150)与[核对主机](https://github.com/tuxbuddy/manage-service/issues/162) | [来源记录](https://github.com/tuxbuddy/kubuddy-service/blob/6970ddad925185fd47fcac007ea6f43b12593319/scripts/review/c04/README.md)与[目标记录](https://github.com/tuxbuddy/manage-service/blob/edd63b9a4d2660989dc51519125440931f91f93d/scripts/review/c04/README.md)匹配 9 个原始窗口。24 个来源拒绝加 36 个接收方反例均无详情 | [组织 #47](https://github.com/tuxbuddy/TuxBuddy/issues/47) 采纳、真实双边授权、历史存储和一次性兑换 |
 | C05 · [告警、建议与复测](https://github.com/tuxbuddy/manage-service/issues/161) | [固定快照和回归](https://github.com/tuxbuddy/manage-service/blob/19301faf1c4b5c3e75561ed0c4d07ac1670c3423/scripts/review/c05/README.md)保留同一告警与独立尝试。40 次并发仅模拟发送一次，3 个过期答复中的 15 次引用全部拒绝 | [组织 #37](https://github.com/tuxbuddy/TuxBuddy/issues/37) 采纳、模型校准、跨进程去重和真实留存 |
 | C06 · [安全事件样例](https://github.com/tuxbuddy/TuxBuddy/issues/35) | [五仓对照](https://github.com/tuxbuddy/deploy/blob/bd0b905a7286b6b602211113cac6e9133743c3c5/scripts/ci/c06/README.md)中，12 条合成输入在测试台账入账 5 条，重复 2 条，无效 5 条。测试告警 3 条，全量重投新增 0 条 | 常规通道、正式分级、真实引擎、审批与部署验收。候选插件包不含本次传感器 |
-| C07 · [工作负载到主机往返](https://github.com/tuxbuddy/ku-frontend/issues/120) | [浏览器记录](https://github.com/tuxbuddy/ku-frontend/blob/e320070f00ee701c2c1a29a3d9c99c937d7f2da3/tools/c07/report.json)与[逐集群复算](https://github.com/tuxbuddy/deploy/blob/359a4f25470da12c9d588bb46daad0f39b55bc8a/scripts/ci/c07/README.md)对齐，9/9 正确往返，13 类不可用场景均无目标详情 | C04 真实联调、现场返回与撤权，以及 [deploy#34](https://github.com/tuxbuddy/deploy/issues/34) 至少十集群验收 |
+| C07 · [工作负载到主机往返](https://github.com/tuxbuddy/kubuddy-frontend/issues/120) | [浏览器记录](https://github.com/tuxbuddy/kubuddy-frontend/blob/e320070f00ee701c2c1a29a3d9c99c937d7f2da3/tools/c07/report.json)与[逐集群复算](https://github.com/tuxbuddy/deploy/blob/359a4f25470da12c9d588bb46daad0f39b55bc8a/scripts/ci/c07/README.md)对齐，9/9 正确往返，13 类不可用场景均无目标详情 | C04 真实联调、现场返回与撤权，以及 [deploy#34](https://github.com/tuxbuddy/deploy/issues/34) 至少十集群验收 |
 | C08 · [核对引用和人工判断](https://github.com/tuxbuddy/manage-frontend/issues/41) | [浏览器记录](https://github.com/tuxbuddy/manage-frontend/blob/732add820761fde0d405818b0d5677e4cbedcce0/review/c08/report.json)中，选全时 3/3 可核验，原文、意见、复测分别显示。缺少一条引用时隐藏原答 | C05 实际关联、[B09](https://github.com/tuxbuddy/ai-service/issues/20) 达标与真实用户验证 |
 
 ## 何时停止展示
@@ -24,7 +24,7 @@
 
 1. [B08 两站原件](https://github.com/tuxbuddy/deploy/blob/e24f4a341b906a82491f5e984f1968c95b9b1002/scripts/ci/b08/README.md)来自两套临时 kind 集群。A 一次受限脉冲增加 41 个节流周期，B 前后对照均为 0。观察者共读 166 次、写 0 次，测试准备另计。9 个有效窗口无漏采，停用 CRI 的 18 次对照无解析结果。原件来自节点 `cpu.stat`，主机代号由实验环境提供。
 2. 按[工作负载与主机证据草案](../../RFCs/RFC-0004-workload-host-evidence.md)离线复算，时间窗左闭右开。同一进程 40 次并发只有一次消费成功。E06 晚到 17.57 秒，仍返回旧对象。缺少历史链时拒绝，不能移到同名新根 E07。
-3. 从[控制台回放目录](https://github.com/tuxbuddy/ku-frontend/blob/e320070f00ee701c2c1a29a3d9c99c937d7f2da3/tools/c07/REVIEW.md)打开独立页面。先用关闭状态核对单站，再选双端授权。按完整 UID、容器和纳秒时刻对账。改动 12 个匹配字段或重复回执均拒绝。换站、关停、回程撤权和回程重建都不回显旧详情。打开和返回中位数分别为 66、69 ms。取自离线浏览器驱动，未测真实跳转、网络或人员耗时。
+3. 从[控制台回放目录](https://github.com/tuxbuddy/kubuddy-frontend/blob/e320070f00ee701c2c1a29a3d9c99c937d7f2da3/tools/c07/REVIEW.md)打开独立页面。先用关闭状态核对单站，再选双端授权。按完整 UID、容器和纳秒时刻对账。改动 12 个匹配字段或重复回执均拒绝。换站、关停、回程撤权和回程重建都不回显旧详情。打开和返回中位数分别为 66、69 ms。取自离线浏览器驱动，未测真实跳转、网络或人员耗时。
 
 ### C05 和 C08 · 把解释与复测分开
 
@@ -50,9 +50,9 @@
 
 | 仓库 | 命令 |
 | --- | --- |
-| ku-service | `python3 -B scripts/review/c04/replay.py` |
+| kubuddy-service | `python3 -B scripts/review/c04/replay.py` |
 | manage-service | `python3 -B scripts/review/c04/replay.py` 与 `python3 -B scripts/review/c05/replay.py` |
-| ku-frontend | `python3 -B tools/c07/prepare.py ..` 与 `node tools/c07/check.mjs` |
+| kubuddy-frontend | `python3 -B tools/c07/prepare.py ..` 与 `node tools/c07/check.mjs` |
 | manage-frontend | `node review/c06/check.mjs` 与 `node review/c08/check.mjs` |
 | deploy | `python3 -B scripts/ci/c06/verify.py --workspace ..` 与 `python3 -B scripts/ci/c07/verify.py --workspace ..` |
 
