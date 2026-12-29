@@ -50,7 +50,7 @@ Manage 负责主机管理、告警通知与处置。[Ark](docs/specs/2026-12-19-
 
 ## Roadmap
 
-[2027 项目家族规划](docs/plans/2027/README.md) · [90 天执行清单](docs/plans/2027/execution.md) · [第一阶段 P0 验收与试用限制](docs/plans/2027/p0-results.md) · [归属与终端验收、首次诊断试用](docs/plans/2027/a08-a09.md) · [第三阶段 P0 与 12 项门槛](docs/plans/2027/phase-c-p0.md) · [年度总议题 #36](https://github.com/tuxbuddy/TuxBuddy/issues/36)
+[2027 项目家族规划](docs/plans/2027/README.md) · [90 天执行清单](docs/plans/2027/execution.md) · [第一阶段 P0 验收与试用限制](docs/plans/2027/p0-results.md) · [归属与终端验收、首次诊断试用](docs/plans/2027/a08-a09.md) · [第三阶段 P0 与 12 项门槛](docs/plans/2027/phase-c-p0.md) · [第三阶段 P1 样例与试点条件](docs/plans/2027/phase-c-p1.md) · [年度总议题 #36](https://github.com/tuxbuddy/TuxBuddy/issues/36)
 
 | Phase | Scope | Status |
 |---|---|---|
