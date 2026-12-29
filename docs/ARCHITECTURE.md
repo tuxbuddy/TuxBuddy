@@ -61,10 +61,10 @@ TuxBuddy 是 **AI-Native Linux 系统可观测与故障诊断生态**（AI-Nativ
 | ai-agent | Go（TUI） | ① 交互 + ② AI | 终端原生 Agent（沙箱执行/MCP/技能/多子代理）；规划收敛到 goagent-kernel/goagent-runtime（#1） | 活跃开发 |
 | system-monitor | Rust + egui/TUI | ④ 节点平面 | Linux 主机观测/调度/探针/诊断会话；MCP 暴露 33 个工具；Evidence Contract 首个实现（#39） | 活跃开发 |
 | [tuxbuddy/ark](https://github.com/tuxbuddy/ark) | Go · Hertz + oekit · GORM | 五平面外，独立部署 | 同步 Manage 主机与环境，维护业务归属与变更历史，使用 Zeus 登录 | v0.3.0 |
-| [ku-service](https://github.com/tuxbuddy/ku-service) | Go | 独立服务 | 集群身份、资源、权限、变更计划与审批 | 独立发布 |
-| [ku-frontend](https://github.com/tuxbuddy/ku-frontend) | Vue | 独立控制台 | 工作负载查询和变更交互 | 与服务端同版 |
-| [ku-sdk](https://github.com/tuxbuddy/ku-sdk) | 契约与客户端 | 集成 | 按服务端版本和授权范围访问资源 | 按客户端版本验证 |
-| [ku](https://github.com/tuxbuddy/ku) | VuePress | 文档站 | 安装、版本与回切指南 | [独立站点](https://tuxbuddy.github.io/ku/) |
+| [kubuddy-service](https://github.com/tuxbuddy/kubuddy-service) | Go | 独立服务 | 集群身份、资源、权限、变更计划与审批 | 独立发布 |
+| [kubuddy-frontend](https://github.com/tuxbuddy/kubuddy-frontend) | Vue | 独立控制台 | 工作负载查询和变更交互 | 与服务端同版 |
+| [kubuddy-sdk](https://github.com/tuxbuddy/kubuddy-sdk) | 契约与客户端 | 集成 | 按服务端版本和授权范围访问资源 | 按客户端版本验证 |
+| [kubuddy](https://github.com/tuxbuddy/kubuddy) | VuePress | 文档站 | 安装、版本与回切指南 | [独立站点](https://tuxbuddy.github.io/kubuddy/) |
 | TuxBuddy（本仓） | — | 治理 | 品牌、治理文档、契约规范、ADR/RFC | 活跃 |
 | tuxbuddy.github.io | HTML/CSS | 门户 | 官网（定位/生态地图/使用路径） | 活跃 |
 

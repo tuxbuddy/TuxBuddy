@@ -35,7 +35,7 @@ TuxBuddy 是 AI 原生的 **Linux 系统可观测与故障诊断生态**：eBPF 
 | 使用场景 | 入口 |
 | --- | --- |
 | 管理多台主机 | [无 AI 单机面板演练](https://tuxbuddy.github.io/deploy/guide/panel-recovery.html) · [常规安装](https://tuxbuddy.github.io/deploy/guide/quickstart.html) · [控制台指南](https://tuxbuddy.github.io/deploy/user-guide/) |
-| 管理集群和工作负载 | [KuBuddy 0.6.2 隔离试用](https://tuxbuddy.github.io/ku/guide/quickstart.html) · [同版安装和验收](https://tuxbuddy.github.io/ku/guide/versions.html) · [切换验收](https://github.com/tuxbuddy/ku-service/issues/149) |
+| 管理集群和工作负载 | [KuBuddy 0.6.6 隔离试用](https://tuxbuddy.github.io/kubuddy/guide/quickstart.html) · [同版安装和验收](https://tuxbuddy.github.io/kubuddy/guide/versions.html) · [切换验收](https://github.com/tuxbuddy/kubuddy-service/issues/149) |
 | 查看应用、负责人和变更 | [Ark 内存示例](https://tuxbuddy.github.io/try/#ark) · [Ark CMDB](https://github.com/tuxbuddy/ark) · [接入 Manage](https://tuxbuddy.github.io/deploy/guide/architecture.html) |
 | 独立运行 AI 或终端助手 | [验证 AI 服务启动](https://tuxbuddy.github.io/try/#ai) · [部署 AI 服务](https://github.com/tuxbuddy/deploy/tree/main/ai) · [AI 终端助手](https://github.com/tuxbuddy/ai-agent) |
 | 排查单机性能 | [System Monitor](https://github.com/tuxbuddy/system-monitor) |

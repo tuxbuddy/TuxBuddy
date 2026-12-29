@@ -6,7 +6,7 @@
 
 ## 1. 仓库地图与所有权
 
-下表列出组织的 15 个活跃仓。按 [ADR-0003](./ADRs/ADR-0003-product-scope.md) 纳入的 KuBuddy 三个组件仓已从 `kubuddy-*` 更名为 `ku-*`，独立文档站由 `ku` 仓维护。原 `manage` 仓已改名为 `deploy`，保留原提交、标签和议题。旧 `ai` 私有仓已只读归档，仍可按原权限检出。新部署、备份和安装测试在 `deploy/ai` 维护。产品与页面分工见 [RFC-0003](./RFCs/RFC-0003-product-repositories-console.md)。
+下表列出组织的 15 个活跃仓。按 [ADR-0003](./ADRs/ADR-0003-product-scope.md) 纳入的 KuBuddy 三个组件仓已恢复 `kubuddy-*` 名称，独立文档站由 `kubuddy` 仓维护。原短名仓库地址保留跳转，避免复用原名。原 `manage` 仓已改名为 `deploy`，保留原提交、标签和议题。旧 `ai` 私有仓已只读归档，仍可按原权限检出。新部署、备份和安装测试在 `deploy/ai` 维护。产品与页面分工见 [RFC-0003](./RFCs/RFC-0003-product-repositories-console.md)。
 
 | 仓库 | 定位 | 维护归属 |
 | --- | --- | --- |
@@ -21,10 +21,10 @@
 | [ai-agent](https://github.com/TuxBuddy/ai-agent) | AI 原生 Linux 终端助手（TUI，Go） | AI 套件维护者 |
 | [system-monitor](https://github.com/TuxBuddy/system-monitor) | 专业系统性能诊断工具（Rust + MCP） | system-monitor 维护者 |
 | [tuxbuddy/ark](https://github.com/tuxbuddy/ark) | 独立维护和发布的轻量 CMDB，仓库公开，管理业务归属、关系和变更。详见 [Ark 实施基线](./specs/2026-12-19-cmdb-ark-design.md) | 组织维护者 |
-| [ku-service](https://github.com/tuxbuddy/ku-service) | 独立集群接入、权限、变更计划、审批与审计 | KuBuddy 服务端维护者 |
-| [ku-frontend](https://github.com/tuxbuddy/ku-frontend) | 集群控制台、工作负载视图及授权交互 | KuBuddy 控制台维护者 |
-| [ku-sdk](https://github.com/tuxbuddy/ku-sdk) | 对外契约、受限观察客户端与兼容样例 | KuBuddy SDK 维护者 |
-| [ku](https://github.com/tuxbuddy/ku) | 集群产品文档、安装模板、配对版本与旧入口迁移 | KuBuddy 文档维护者 |
+| [kubuddy-service](https://github.com/tuxbuddy/kubuddy-service) | 独立集群接入、权限、变更计划、审批与审计 | KuBuddy 服务端维护者 |
+| [kubuddy-frontend](https://github.com/tuxbuddy/kubuddy-frontend) | 集群控制台、工作负载视图及授权交互 | KuBuddy 控制台维护者 |
+| [kubuddy-sdk](https://github.com/tuxbuddy/kubuddy-sdk) | 对外契约、受限观察客户端与兼容样例 | KuBuddy SDK 维护者 |
+| [kubuddy](https://github.com/tuxbuddy/kubuddy) | 集群产品文档、安装模板、配对版本与旧入口迁移 | KuBuddy 文档维护者 |
 
 规则：
 

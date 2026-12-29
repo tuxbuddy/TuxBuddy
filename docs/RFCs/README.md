@@ -25,7 +25,7 @@ RFC（Request for Comments）用于在**实现之前**讨论跨仓的接口、�
 | [RFC-0001](./RFC-0001-unified-telemetry-storage.md) | 统一遥测存储的跨仓契约（分层、分位口径、时间语义、幂等与进程级 Top-K） | **Implemented**（补记） | [ADR-0002](../ADRs/ADR-0002-unified-system-telemetry-storage.md)、[TuxBuddy#12](https://github.com/tuxbuddy/TuxBuddy/issues/12)、[TuxBuddy#27](https://github.com/tuxbuddy/TuxBuddy/issues/27) |
 | [RFC-0002](./RFC-0002-manage-ark.md) | 在 Manage 查看资产归属与变更 | **Review** | [TuxBuddy#38](https://github.com/tuxbuddy/TuxBuddy/issues/38) · 单部门试运行 · [Ark 实施基线](../specs/2026-12-19-cmdb-ark-design.md) · [资源契约](../specs/resource-contract.md) |
 | [RFC-0003](./RFC-0003-product-repositories-console.md) | 产品入口、仓库分工与控制台导航 | **Review** | [仓库地图](../GOVERNANCE.md) · [RFC-0002](./RFC-0002-manage-ark.md) · [控制台导航](https://github.com/tuxbuddy/manage-frontend/blob/a20a683/src/manage/nav.ts) |
-| [RFC-0004](./RFC-0004-workload-host-evidence.md) | KuBuddy 工作负载与 Manage 主机证据的只读关联 | **Review** | [TuxBuddy#47](https://github.com/tuxbuddy/TuxBuddy/issues/47) · 暂缓试点 · [字段和授权复验](https://github.com/tuxbuddy/ku-service/issues/150) |
+| [RFC-0004](./RFC-0004-workload-host-evidence.md) | KuBuddy 工作负载与 Manage 主机证据的只读关联 | **Review** | [TuxBuddy#47](https://github.com/tuxbuddy/TuxBuddy/issues/47) · 暂缓试点 · [字段和授权复验](https://github.com/tuxbuddy/kubuddy-service/issues/150) |
 | [RFC-0005](./RFC-0005-user-identity.md) | 通用用户身份与各产品的授权边界 | **Review** | [年度规划 #36](https://github.com/tuxbuddy/TuxBuddy/issues/36) · [联动 #47](https://github.com/tuxbuddy/TuxBuddy/issues/47) · [36 个对照样例](./examples/user-identity-v1.json) |
 | [RFC-0006](./RFC-0006-alert-advice.md) | 单条告警的只读建议、人工判断与复测 | **Review** | [TuxBuddy#37](https://github.com/tuxbuddy/TuxBuddy/issues/37) · [AI 样例](https://github.com/tuxbuddy/ai-service/issues/50) · 暂缓试点 |
 

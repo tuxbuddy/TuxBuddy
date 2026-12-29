@@ -51,8 +51,8 @@ A、B、C 分别对应采纳后第 1–30、31–60、61–90 天。表内链接
 | A01 P0 | 平台 · [TuxBuddy#36](https://github.com/tuxbuddy/TuxBuddy/issues/36) | 评审产品范围与写权限 | — | 2 | 记录 L3 结论和各仓维护角色。未通过时只做各产品独立发布与验证。 |
 | A02 P0 | 交付 · [deploy#57](https://github.com/tuxbuddy/deploy/issues/57) | 分开稳定版与候选清单 | — | 5 | 保留原标签。稳定版可还原，候选版单列。CI 拒绝同一稳定号指向两组摘要。 |
 | A03 P0 | 集成 · [TuxBuddy#36](https://github.com/tuxbuddy/TuxBuddy/issues/36) | 登记三仓的分发范围 | — | 3 | 逐项列来源、授权人、允许分发的制品与依据。未决组件退出公开组合包，记录责任角色。 |
-| A04 P0 | 平台 · [ku-service#149](https://github.com/tuxbuddy/ku-service/issues/149) · [ku-sdk#21](https://github.com/tuxbuddy/ku-sdk/issues/21) | 验证 KuBuddy 新旧安装边界 | — | 3 | 分别验证旧 Go 路径与新 SDK。0.6.0 用独立空库安装，重建授权。旧实例保持可回切。 |
-| A05 P0 | 集成 · [ku-frontend#119](https://github.com/tuxbuddy/ku-frontend/issues/119) · [ku-frontend#62](https://github.com/tuxbuddy/ku-frontend/issues/62) | 验收同版本控制台和服务端 | A04 | 3 | 核对 0.6.0 同版静态包与摘要。重登录后测只读、权限拒绝和回切。缺产物则保留未测。 |
+| A04 P0 | 平台 · [kubuddy-service#149](https://github.com/tuxbuddy/kubuddy-service/issues/149) · [kubuddy-sdk#21](https://github.com/tuxbuddy/kubuddy-sdk/issues/21) | 验证 KuBuddy 新旧安装边界 | — | 3 | 分别验证旧 Go 路径与新 SDK。0.6.0 用独立空库安装，重建授权。旧实例保持可回切。 |
+| A05 P0 | 集成 · [kubuddy-frontend#119](https://github.com/tuxbuddy/kubuddy-frontend/issues/119) · [kubuddy-frontend#62](https://github.com/tuxbuddy/kubuddy-frontend/issues/62) | 验收同版本控制台和服务端 | A04 | 3 | 核对 0.6.0 同版静态包与摘要。重登录后测只读、权限拒绝和回切。缺产物则保留未测。 |
 | A06 P0 | 交付 · [manage-agent#139](https://github.com/tuxbuddy/manage-agent/issues/139) | 核对插件拆仓前后的版本 | A02 | 4 | 分别重建旧版内置插件、候选独立插件。记录宿主、子模块和清单摘要，验证禁用及回退。 |
 | A07 P0 | 平台 · [manage-service#159](https://github.com/tuxbuddy/manage-service/issues/159) | 复跑告警与复测的四类结果 | A02 | 4 | 同对象改善、未改善、缺测和人工关闭分别验收。晚到、重建和跨部门样本不得替代原对象。 |
 | A08 P1 | 平台 · [ark#5](https://github.com/tuxbuddy/ark/issues/5) · [ai-agent#19](https://github.com/tuxbuddy/ai-agent/issues/19) · [TuxBuddy#38](https://github.com/tuxbuddy/TuxBuddy/issues/38) | 复核归属摘要和 SDK 消费端 | — | 4 | 复核六种状态、撤回、跨部门与 Ark 同步。个人终端验证临时读故障、授权拒绝及退出清理。 |
@@ -68,11 +68,11 @@ A、B、C 分别对应采纳后第 1–30、31–60、61–90 天。表内链接
 |---|---|---|
 | 保留现状 | 记录原实例的服务端、静态包、数据库、集群清单、角色、回调、观察凭据引用和下游 SDK。保留授权范围内的备份和历史审计 | 旧实例无法独立恢复，或对现有使用者影响不明 |
 | 核对发布制品 | 分别核实 0.6.0 控制台 ZIP 与校验文件、同版服务端镜像摘要、Go 消费方使用的新模块路径和标签。旧消费者单独用固定版本复跑 | 只有主分支版本号，静态包与镜像不配套，或要求的新 SDK 无法解析 |
-| 并行安装 | 新建独立实例。对每种拟支持的数据库分别用空库跑首次登录、改密、注销、无初始口令重启。复核未登录与未审批事件时间为空，参见 [#148](https://github.com/tuxbuddy/ku-service/pull/148)。再登记集群、回调、组、角色和机器身份。首轮仅做只读验收 | 登录异常、时间被误填、旧库复用、旧权限直接继承、集群身份不唯一，或新旧两边同时有变更任务 |
+| 并行安装 | 新建独立实例。对每种拟支持的数据库分别用空库跑首次登录、改密、注销、无初始口令重启。复核未登录与未审批事件时间为空，参见 [#148](https://github.com/tuxbuddy/kubuddy-service/pull/148)。再登记集群、回调、组、角色和机器身份。首轮仅做只读验收 | 登录异常、时间被误填、旧库复用、旧权限直接继承、集群身份不唯一，或新旧两边同时有变更任务 |
 | 验证再切换 | 重新登录，核对正例和无权反例、受限对象树、旧会话失效与审计。按使用方核准范围切换，单独开放写操作。复查安装页、静态资源和首次使用入口 | 任何错误授权、错对象、遗留在途写任务或恢复验证不通过 |
 | 回切 | 冻结新提交，对账在途变更和真实集群状态，再将访问入口与消费方切回原实例。新库隔离保留并记录差异 | 已发生的集群变更不能靠切回旧数据库撤回，须按原审批流程逐项处理 |
 
-**实测结果**　0.6.0 和 0.6.1 均验证了同版静态包、独立空库、重新授权和回切。MySQL、PostgreSQL 分别测过，浏览器使用 PostgreSQL 入口。这两版仅限可信隔离试用。新装按[0.6.2 配对说明](https://tuxbuddy.github.io/ku/guide/versions.html)复验列表权限和撤权后的详情清理。Go 消费方保留[三组配对记录](https://github.com/tuxbuddy/ku-sdk/blob/a6b8abbb84dd5bdbc84d9fc24916e0e7d87fdd52/go/examples/release-pair/README.md)，当前[独立样例](https://github.com/tuxbuddy/ku-sdk/blob/83e633203602628f6557de05140892010b78b1b4/go/examples/release-pair/README.md)验证 v0.10.1。
+**实测结果**　0.6.0 和 0.6.1 均验证了同版静态包、独立空库、重新授权和回切。MySQL、PostgreSQL 分别测过，浏览器使用 PostgreSQL 入口。这两版仅限可信隔离试用。新装按[当前配对说明](https://tuxbuddy.github.io/kubuddy/guide/versions.html)复验列表权限和撤权后的详情清理。Go 消费方保留[三组配对记录](https://github.com/tuxbuddy/kubuddy-sdk/blob/a6b8abbb84dd5bdbc84d9fc24916e0e7d87fdd52/go/examples/release-pair/README.md)，当前[独立样例](https://github.com/tuxbuddy/kubuddy-sdk/blob/83e633203602628f6557de05140892010b78b1b4/go/examples/release-pair/README.md)验证 v0.10.1。
 
 **兼容范围**　[ADR-0003](../../ADRs/ADR-0003-product-scope.md) 已确认跨仓契约沿用[破坏性变更流程](../../COMPATIBILITY.md#5-破坏性变更流程)。本次只验同代新装与原实例回切。未批准就地升级、旧版下线或省略适配与兼容窗口。
 
@@ -88,10 +88,10 @@ A、B、C 分别对应采纳后第 1–30、31–60、61–90 天。表内链接
 | B02 P0 | 交付 · [manage-agent#127](https://github.com/tuxbuddy/manage-agent/issues/127) · [manage-agent#138](https://github.com/tuxbuddy/manage-agent/issues/138) | 测插件与中继故障开销 | A06 | 4 | 覆盖活跃中继、断报积压、插件重启、恢复排空。进程树与 cgroup 分开记账，附开销曲线。 |
 | B03 P1 | 交付 · [manage-plugins#8](https://github.com/tuxbuddy/manage-plugins/issues/8) · [deploy#52](https://github.com/tuxbuddy/deploy/issues/52) | 补真实内核的正确性证据 | A06 | 4 | 在两种架构抽查配对、开销、降级。逐项列出十项判据中尚缺的真实环境结果。 |
 | B04 P1 | 平台 · [ai-service#50](https://github.com/tuxbuddy/ai-service/issues/50) · [TuxBuddy#37](https://github.com/tuxbuddy/TuxBuddy/issues/37) | 评审单条告警 AI 建议 | A07、A08 | 3 | 冻结可见输入、证据引用、人工反馈及撤权规则。一个正例和五个反例有评审记录。 |
-| B05 P0 | 平台 · [ku-service#150](https://github.com/tuxbuddy/ku-service/issues/150) · [TuxBuddy#47](https://github.com/tuxbuddy/TuxBuddy/issues/47) | 评审集群身份和授权映射 | A01、A05 | 4 | 确定来源、集群 UID、绑定有效期、Pod UID 和用户范围。授权缺失时停止返回详情。 |
+| B05 P0 | 平台 · [kubuddy-service#150](https://github.com/tuxbuddy/kubuddy-service/issues/150) · [TuxBuddy#47](https://github.com/tuxbuddy/TuxBuddy/issues/47) | 评审集群身份和授权映射 | A01、A05 | 4 | 确定来源、集群 UID、绑定有效期、Pod UID 和用户范围。授权缺失时停止返回详情。 |
 | B06 P0 | 平台 · [manage-service#160](https://github.com/tuxbuddy/manage-service/issues/160) · [TuxBuddy#35](https://github.com/tuxbuddy/TuxBuddy/issues/35) | 梳理高危动作与审批缺口 | A07 | 4 | 列出动作、凭证、节点拒绝权及审计覆盖。无证据的动作保持受限，出具待补清单。 |
 | B07 P1 | 平台 · [ark#5](https://github.com/tuxbuddy/ark/issues/5) · [TuxBuddy#38](https://github.com/tuxbuddy/TuxBuddy/issues/38) | 验证归属数据的质量 | A08 | 3 | 按权限统计未归属、冲突和过期。项目迁移后不返回旧关系。验证停用与重新启用。 |
-| B08 P1 | 集成 · [ku-sdk#21](https://github.com/tuxbuddy/ku-sdk/issues/21) · [deploy#34](https://github.com/tuxbuddy/deploy/issues/34) | 在两集群验证同名对象 | B05 | 6 | 以隔离样本核对同名、重建、重调度、迟到、撤权。报告命中、漏采和误归属。误归属为零。 |
+| B08 P1 | 集成 · [kubuddy-sdk#21](https://github.com/tuxbuddy/kubuddy-sdk/issues/21) · [deploy#34](https://github.com/tuxbuddy/deploy/issues/34) | 在两集群验证同名对象 | B05 | 6 | 以隔离样本核对同名、重建、重调度、迟到、撤权。报告命中、漏采和误归属。误归属为零。 |
 | B09 P1 | 集成 · [ai-service#20](https://github.com/tuxbuddy/ai-service/issues/20) | 校准三类真实模型结果 | B04 | 4 | CPU 节流、OOM 和写延迟采用脱敏样本。实测命中、反证、误判、拒答与引用。缺授权则保留未测。 |
 | B10 P1 | 集成 · [manage-frontend#40](https://github.com/tuxbuddy/manage-frontend/issues/40) | 复测改进后的首次体验 | A09、A11 | 3 | 另请 5 名新手复测。记录 10 分钟内找到证据的人数，分别复核未改善、缺测和关闭。 |
 
@@ -108,10 +108,10 @@ A、B、C 分别对应采纳后第 1–30、31–60、61–90 天。表内链接
 | C01 P0 | 交付 · [manage-service#118](https://github.com/tuxbuddy/manage-service/issues/118) | 验证三副本接管 | B01 | 6 | 隔离环境经负载均衡器切换主副本，按尝试编号逐条对账。列明丢失、重复副作用及接管耗时。 |
 | C02 P0 | 交付 · [deploy#28](https://github.com/tuxbuddy/deploy/issues/28) | 实测节点故障与数据恢复 | A10 | 5 | 跨副本核对制品、仓库和附件，再模拟节点失效。独立记录数据库恢复时间、数据损失及限制。 |
 | C03 P0 | 交付 · [deploy#57](https://github.com/tuxbuddy/deploy/issues/57) | 核验候选组合的交付条件 | C01、C02、C09 | 3 | 回填可选试点与演练结果。按部署类型复核材料和摘要，记录可发布组合。单节点与高可用分开判断。 |
-| C04 P1 | 平台 · [ku-service#150](https://github.com/tuxbuddy/ku-service/issues/150) · [manage-service#162](https://github.com/tuxbuddy/manage-service/issues/162) · [TuxBuddy#47](https://github.com/tuxbuddy/TuxBuddy/issues/47) | 试做受限的只读跳转 | B08 | 4 | 仅在 L2 通过后实现短时引用和双侧复核。验证重建、过期、撤权与停用。无共享凭据。 |
+| C04 P1 | 平台 · [kubuddy-service#150](https://github.com/tuxbuddy/kubuddy-service/issues/150) · [manage-service#162](https://github.com/tuxbuddy/manage-service/issues/162) · [TuxBuddy#47](https://github.com/tuxbuddy/TuxBuddy/issues/47) | 试做受限的只读跳转 | B08 | 4 | 仅在 L2 通过后实现短时引用和双侧复核。验证重建、过期、撤权与停用。无共享凭据。 |
 | C05 P1 | 平台 · [manage-service#161](https://github.com/tuxbuddy/manage-service/issues/161) · [TuxBuddy#37](https://github.com/tuxbuddy/TuxBuddy/issues/37) | 试做告警证据与反馈关联 | B04、B09 | 4 | 仅在 L2 通过后绑定告警、诊断尝试、最小证据与反馈。重复提交不重复推理，不提供执行入口。 |
 | C06 P1 | 平台 · [manage-plugins#9](https://github.com/tuxbuddy/manage-plugins/issues/9) · [manage-agent#138](https://github.com/tuxbuddy/manage-agent/issues/138) · [manage-service#153](https://github.com/tuxbuddy/manage-service/issues/153) · [manage-frontend#39](https://github.com/tuxbuddy/manage-frontend/issues/39) · [deploy#52](https://github.com/tuxbuddy/deploy/issues/52) · [TuxBuddy#35](https://github.com/tuxbuddy/TuxBuddy/issues/35) | 验证安全事件样例和降级 | B02、B06 | 5 | 确定插件与宿主职责，用样例核对事件 46、默认关闭、去重和审计。保留真实内核测试清单。 |
-| C07 P1 | 集成 · [ku-frontend#120](https://github.com/tuxbuddy/ku-frontend/issues/120) · [deploy#34](https://github.com/tuxbuddy/deploy/issues/34) | 验证工作负载到主机证据 | C04 | 5 | 在两集群试点只读跳转及返回。无权、禁用或不唯一时保持原流程，零跨范围展示。 |
+| C07 P1 | 集成 · [kubuddy-frontend#120](https://github.com/tuxbuddy/kubuddy-frontend/issues/120) · [deploy#34](https://github.com/tuxbuddy/deploy/issues/34) | 验证工作负载到主机证据 | C04 | 5 | 在两集群试点只读跳转及返回。无权、禁用或不唯一时保持原流程，零跨范围展示。 |
 | C08 P1 | 集成 · [manage-frontend#41](https://github.com/tuxbuddy/manage-frontend/issues/41) · [TuxBuddy#37](https://github.com/tuxbuddy/TuxBuddy/issues/37) | 试用可核对的 AI 建议 | C05 | 5 | 展示支持、反证、缺失、引用和人工判断。断开模型仍能复测，撤权后旧内容不可见。 |
 | C09 P0 | 集成 · [TuxBuddy#36](https://github.com/tuxbuddy/TuxBuddy/issues/36) | 编制发布证据索引 | A03、A10、B03、B06 | 3 | 逐项登记 12 项门槛的版本、环境、证据和缺口，未出结果的项保留未测。C03 汇总最后结果。 |
 
@@ -162,9 +162,9 @@ A、B、C 分别对应采纳后第 1–30、31–60、61–90 天。表内链接
 | [ai-agent](https://github.com/tuxbuddy/ai-agent/issues) | [#19](https://github.com/tuxbuddy/ai-agent/issues/19) A08 |
 | [ai-service](https://github.com/tuxbuddy/ai-service/issues) | [官网 #4](https://github.com/tuxbuddy/tuxbuddy.github.io/issues/4) A11 [构建修复](https://github.com/tuxbuddy/ai-service/pull/51)　·　[#50](https://github.com/tuxbuddy/ai-service/issues/50) B04　·　[#20](https://github.com/tuxbuddy/ai-service/issues/20) B09 |
 | [ark](https://github.com/tuxbuddy/ark/issues) | [#5](https://github.com/tuxbuddy/ark/issues/5) A08、B07 |
-| [ku-frontend](https://github.com/tuxbuddy/ku-frontend/issues) | [#119](https://github.com/tuxbuddy/ku-frontend/issues/119) A05　·　[#62](https://github.com/tuxbuddy/ku-frontend/issues/62) 关联工具链，独立验收　·　[#120](https://github.com/tuxbuddy/ku-frontend/issues/120) C07 |
-| [ku-service](https://github.com/tuxbuddy/ku-service/issues) | [#149](https://github.com/tuxbuddy/ku-service/issues/149) A04　·　[#150](https://github.com/tuxbuddy/ku-service/issues/150) B05、C04 |
-| [ku-sdk](https://github.com/tuxbuddy/ku-sdk/issues) | [#21](https://github.com/tuxbuddy/ku-sdk/issues/21) A04、B08 |
-| [ku](https://github.com/tuxbuddy/ku) | [官网 #4](https://github.com/tuxbuddy/tuxbuddy.github.io/issues/4) A11，由 [ku#15](https://github.com/tuxbuddy/ku/pull/15) 补齐集群文档 |
+| [kubuddy-frontend](https://github.com/tuxbuddy/kubuddy-frontend/issues) | [#119](https://github.com/tuxbuddy/kubuddy-frontend/issues/119) A05　·　[#62](https://github.com/tuxbuddy/kubuddy-frontend/issues/62) 关联工具链，独立验收　·　[#120](https://github.com/tuxbuddy/kubuddy-frontend/issues/120) C07 |
+| [kubuddy-service](https://github.com/tuxbuddy/kubuddy-service/issues) | [#149](https://github.com/tuxbuddy/kubuddy-service/issues/149) A04　·　[#150](https://github.com/tuxbuddy/kubuddy-service/issues/150) B05、C04 |
+| [kubuddy-sdk](https://github.com/tuxbuddy/kubuddy-sdk/issues) | [#21](https://github.com/tuxbuddy/kubuddy-sdk/issues/21) A04、B08 |
+| [kubuddy](https://github.com/tuxbuddy/kubuddy) | [官网 #4](https://github.com/tuxbuddy/tuxbuddy.github.io/issues/4) A11，由 [kubuddy#15](https://github.com/tuxbuddy/kubuddy/pull/15) 补齐集群文档 |
 
-同一议题内的多个检查点可分别回填，例如 [deploy#57](https://github.com/tuxbuddy/deploy/issues/57) 的 A02 验收后，A06 和 A07 即可开始。跨仓任务先在各自议题登记证据，再将结论回链 [TuxBuddy#36](https://github.com/tuxbuddy/TuxBuddy/issues/36)。A05 关联的 [ku-frontend#62](https://github.com/tuxbuddy/ku-frontend/issues/62) 沿原工具链计划推进。C06 的样例验收不会关闭安全二期的整体验收。
+同一议题内的多个检查点可分别回填，例如 [deploy#57](https://github.com/tuxbuddy/deploy/issues/57) 的 A02 验收后，A06 和 A07 即可开始。跨仓任务先在各自议题登记证据，再将结论回链 [TuxBuddy#36](https://github.com/tuxbuddy/TuxBuddy/issues/36)。A05 关联的 [kubuddy-frontend#62](https://github.com/tuxbuddy/kubuddy-frontend/issues/62) 沿原工具链计划推进。C06 的样例验收不会关闭安全二期的整体验收。

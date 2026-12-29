@@ -16,7 +16,7 @@
 | 位置 | 当前能确认的行为 | 接入前要补的证据 |
 | --- | --- | --- |
 | [Manage 登录映射](https://github.com/tuxbuddy/manage-service/blob/e09a880a0667fb4c21c1c1305a02868218db9615/internal/app/auth/oidc.go#L558) | 按签发者与主体查找，保留可选邮箱绑定和新用户建档路径 | 关闭自动按邮箱绑定，核对旧记录的来源、绑定唯一性与禁用状态。新建普通账号不带跨站授权 |
-| [KuBuddy 账号关联](https://github.com/tuxbuddy/ku-service/blob/c07df6f7d99f0241bb6d41e3421ef0870e64c6a5/biz/service/oidc_impl.go#L710) | 既有流程可用受信邮箱或用户名及来源寻找本地账号，另有主体冲突检查 | 历史预绑定、同名和重名账号单独复核。不能把本地匹配结果直接当作跨站证明 |
+| [KuBuddy 账号关联](https://github.com/tuxbuddy/kubuddy-service/blob/c07df6f7d99f0241bb6d41e3421ef0870e64c6a5/biz/service/oidc_impl.go#L710) | 既有流程可用受信邮箱或用户名及来源寻找本地账号，另有主体冲突检查 | 历史预绑定、同名和重名账号单独复核。不能把本地匹配结果直接当作跨站证明 |
 | [Ark 会话](https://github.com/tuxbuddy/ark/blob/b46690fe7ed868d5b0d84c9f6569da1df84d9f42/internal/identity/identity.go) | 身份域含签发者与客户端，主体、会话和资产所属部门分别处理 | 不比较两个应用的散列字符串，不以部门或资产负责人替代访问许可 |
 | [个人终端](https://github.com/tuxbuddy/ai-agent/blob/bdc3e21b882f7dcca85514f4b35817fc71527dcd/docs/personal-session-check.md) | 已隔离验证换人后清单、取消和本地模式 | 重新登录须清掉旧主体的项目、缓存、待用引用和工具上下文，服务端同步重验 |
 | [A08 退出实测](../plans/2027/a08-a09.md) | 主动退出当下只有本应用失效，另一端在收到匹配的通知后才失效 | 生产签发方投递、重试、跨版本撤销和故障期间的失效上界均未验证。需按现行 SDK 重新测试 |
@@ -52,7 +52,7 @@
 | 产品 | 接入规则 | 沿用的评审入口 |
 | --- | --- | --- |
 | Manage 服务端与前端 | 服务端认证和项目、主机、操作授权。前端显示当前组织与账号，换人清除旧缓存。无权时不回显关联对象 | [#36](https://github.com/tuxbuddy/TuxBuddy/issues/36) · [审批 #160](https://github.com/tuxbuddy/manage-service/issues/160) |
-| KuBuddy 服务端、SDK 与前端 | 管理集群、命名空间、资源和本地变更审批。专用观察身份与真实发起人分别记录。集群权限不下发给 Manage | [#47](https://github.com/tuxbuddy/TuxBuddy/issues/47) · [ku-service#150](https://github.com/tuxbuddy/ku-service/issues/150) |
+| KuBuddy 服务端、SDK 与前端 | 管理集群、命名空间、资源和本地变更审批。专用观察身份与真实发起人分别记录。集群权限不下发给 Manage | [#47](https://github.com/tuxbuddy/TuxBuddy/issues/47) · [kubuddy-service#150](https://github.com/tuxbuddy/kubuddy-service/issues/150) |
 | Ark | 项目密钥负责同步，用户单独获准查看当前归属。迁移时重新校验原部门、目标部门和时间 | [#38](https://github.com/tuxbuddy/TuxBuddy/issues/38) |
 | AI 服务与个人终端 | 建议服务只接收获准的脱敏证据。个人终端按当前账号查询，模型输出不构成授权、审批或复测 | [#37](https://github.com/tuxbuddy/TuxBuddy/issues/37) · [个人终端记录](https://github.com/tuxbuddy/ai-agent/issues/19) |
 | Agent、插件与中继 | 设备、插件、同步器和服务均为独立机器身份，不能代替人审批。节点有最终拒绝权，离线及降级不得绕开策略 | [安全分期 #35](https://github.com/tuxbuddy/TuxBuddy/issues/35) |
