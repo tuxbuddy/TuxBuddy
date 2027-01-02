@@ -129,3 +129,8 @@
 **复核办法**　核对相应提交的根文件、README、实际交付物和内嵌来源。各仓维护者补齐授权主体、可公开引用的依据、适用版本与摘要、可分发渠道、必要声明、有效期与撤回条件。涉及非公开文件时仅登记受控索引。由组织维护者复核并在 A03 留痕，交付维护者再通过 PR 修改组合包清单和测试。版本、来源、授权或渠道变化后重新核对。
 
 **交付检查**　组合发行的实际制品清单、离线包内镜像和安装默认服务必须一致。未决组件不得借由旧输出目录、镜像自动拉取或默认安装重新进入。现有产品独立运行方式与本条的打包范围分开，见 [deploy #57](https://github.com/tuxbuddy/deploy/issues/57)。
+
+## 10. 2027-01-02　kubuddy-service 补充 MIT 许可证
+
+- [kubuddy-service v0.10.0](https://github.com/tuxbuddy/kubuddy-service/releases/tag/v0.10.0) 在根目录补充 MIT `LICENSE`（版权行 `Copyright (c) 2026 yi-nology (KuBuddy)`，与 kubuddy-sdk、kubuddy 同文本），README 增加 License 节并以相对链接指向仓内文件（tuxbuddy/kubuddy-service#176）。
+- §9 中 v0.6.0 标签未见 LICENSE 的记录仅适用于该历史版本。本条仅登记许可文件的补齐，不代替维护者对权利来源和第三方依赖分发范围的确认。
